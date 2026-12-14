@@ -11,6 +11,11 @@
   <meta property="og:description" content="Building digital products through product strategy, business analysis and fintech integrations." />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://hebibovi.github.io/" />
+  <meta property="og:image" content="https://hebibovi.github.io/og.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Ismayil Habibov — Product Owner, Business Analyst, Fintech" />
+  <meta name="twitter:card" content="summary_large_image" />
   <link rel="canonical" href="https://hebibovi.github.io/" />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 48 48%22%3E%3Crect width=%2248%22 height=%2248%22 rx=%2212%22 fill=%22%231c0d12%22/%3E%3Cpath d=%22M12.5 15h7M16 15v18M12.5 33h7M25.5 15v18M35.5 15v18M25.5 24h10%22 stroke=%22%23f6eee8%22 stroke-width=%222.6%22 stroke-linecap=%22round%22 fill=%22none%22/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -71,6 +76,11 @@
     .pill img{width:20px;height:20px;border-radius:5px;flex:none}
     .pill .tag{font-size:12px;color:var(--ink-3);border-left:1px solid var(--rule-2);padding-left:9px}
     
+.mailgrp{display:inline-flex;gap:6px}
+    .pill.icon{width:44px;padding:0;justify-content:center}
+    .toast{position:fixed;left:50%;bottom:28px;z-index:10;transform:translate(-50%,16px);opacity:0;pointer-events:none;padding:10px 18px;border-radius:999px;
+      background:var(--ink);color:var(--bg);font-size:14px;font-weight:500;transition:opacity .3s,transform .4s var(--ease)}
+    .toast.show{opacity:1;transform:translate(-50%,0)}
     .note{font-size:13px;color:var(--ink-3)}
     .foot{position:relative;z-index:1;text-align:center;padding:0 20px 28px;font-size:13px;color:var(--ink-3)}
 
@@ -129,7 +139,7 @@
     <nav class="row rise" style="--d:4" aria-label="Profiles and email" data-i18n-aria="linksAria">
       <a class="pill" href="https://www.linkedin.com/in/ismayil-habibov-phd-c-50933b212/" target="_blank" rel="noopener noreferrer"><svg class="s" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.2 8.5H2.3V21h2.9V8.5ZM3.75 2.5a1.7 1.7 0 1 0 0 3.4 1.7 1.7 0 0 0 0-3.4ZM21.7 13.8c0-3.7-2-5.4-4.7-5.4-2.2 0-3.2 1.2-3.7 2V8.5h-2.9V21h2.9v-6.2c0-1.6.3-3.1 2.3-3.1s2.1 1.8 2.1 3.2V21h3v-7.2Z"/></svg>LinkedIn</a>
       <a class="pill" href="https://medium.com/@hebibov.2000" target="_blank" rel="noopener noreferrer"><svg class="s" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 6.2c0-.3-.1-.6-.4-.8L.2 3.7V3.4h7.1l5.5 12.1 4.8-12.1H24v.3l-1.2 1.2c-.1.1-.2.3-.2.5v13.2c0 .2.1.4.2.5l1.2 1.2v.3h-7.5v-.3l1.3-1.3c.1-.1.1-.2.1-.4V7.9l-5.7 12.5h-.8L4.8 7.9v8.9c-.1.3 0 .7.2.9l1.7 2v.3H1.9v-.3l1.7-2c.2-.2.3-.6.2-.9V6.5c0-.1-.1-.2-.2-.3Z"/></svg>Medium</a>
-      <a class="pill" href="mailto:ismayil.hebibov00@gmail.com"><svg class="o" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m4.5 7 7.5 6 7.5-6"/></svg>Email</a>
+      <span class="mailgrp"><a class="pill" href="mailto:ismayil.hebibov00@gmail.com"><svg class="o" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m4.5 7 7.5 6 7.5-6"/></svg>Email</a><button class="pill icon" type="button" id="copyEmail" aria-label="Copy email" data-i18n-aria="copy"><svg class="o" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M15 9V6.5A2.5 2.5 0 0 0 12.5 4h-6A2.5 2.5 0 0 0 4 6.5v6A2.5 2.5 0 0 0 6.5 15H9"/></svg></button></span>
     </nav>
 
 
@@ -139,6 +149,7 @@
       <span class="note" id="projectsNote" data-i18n="more" hidden>More projects are on the way.</span>
     </section>
   </main>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <footer class="foot">© <span id="year"></span> Ismayil Habibov</footer>
 
   <dialog id="sheet" aria-labelledby="sheetTitle">
@@ -168,9 +179,9 @@
     ];
 
     const T={
-      en:{role:'Product Owner · Business Analyst · Fintech',intro:'Building digital products through product strategy, business analysis and fintech integrations.',projects:'Projects',more:'More projects are on the way.',close:'Close',open:'Open site ↗',linksAria:'Profiles and email',langAria:'Language',toLight:'Switch to light theme',toDark:'Switch to dark theme'},
-      az:{role:'Product Owner · Biznes Analitik · Fintex',intro:'Məhsul strategiyası, biznes analizi və fintex inteqrasiyaları vasitəsilə rəqəmsal məhsulların yaradılması.',projects:'Layihələr',more:'Yeni layihələr tezliklə əlavə olunacaq.',close:'Bağla',open:'Sayta keç ↗',linksAria:'Profillər və email',langAria:'Dil',toLight:'Açıq temaya keç',toDark:'Tünd temaya keç'},
-      ru:{role:'Product Owner · Бизнес-аналитик · Финтех',intro:'Создаю цифровые продукты через продуктовую стратегию, бизнес-анализ и финтех-интеграции.',projects:'Проекты',more:'Новые проекты скоро появятся.',close:'Закрыть',open:'Открыть сайт ↗',linksAria:'Профили и email',langAria:'Язык',toLight:'Светлая тема',toDark:'Тёмная тема'}
+      en:{role:'Product Owner · Business Analyst · Fintech',intro:'Building digital products through product strategy, business analysis and fintech integrations.',projects:'Projects',more:'More projects are on the way.',close:'Close',open:'Open site ↗',linksAria:'Profiles and email',langAria:'Language',toLight:'Switch to light theme',toDark:'Switch to dark theme',copy:'Copy email',copied:'Email copied ✓',copyFail:'Copy failed. Email: '},
+      az:{role:'Product Owner · Biznes Analitik · Fintex',intro:'Məhsul strategiyası, biznes analizi və fintex inteqrasiyaları vasitəsilə rəqəmsal məhsulların yaradılması.',projects:'Layihələr',more:'Yeni layihələr tezliklə əlavə olunacaq.',close:'Bağla',open:'Sayta keç ↗',linksAria:'Profillər və email',langAria:'Dil',toLight:'Açıq temaya keç',toDark:'Tünd temaya keç',copy:'Email-i kopyala',copied:'Email kopyalandı ✓',copyFail:'Kopyalanmadı. Email: '},
+      ru:{role:'Product Owner · Бизнес-аналитик · Финтех',intro:'Создаю цифровые продукты через продуктовую стратегию, бизнес-анализ и финтех-интеграции.',projects:'Проекты',more:'Новые проекты скоро появятся.',close:'Закрыть',open:'Открыть сайт ↗',linksAria:'Профили и email',langAria:'Язык',toLight:'Светлая тема',toDark:'Тёмная тема',copy:'Скопировать email',copied:'Email скопирован ✓',copyFail:'Не удалось скопировать. Email: '}
     };
     let lang='en';
     const pick=v=>v&&typeof v==='object'&&!Array.isArray(v)?(v[lang]??v.en):v;
@@ -205,6 +216,13 @@
       if(isLight())delete root.dataset.theme;else root.dataset.theme='light';
       try{localStorage.setItem('theme',isLight()?'light':'dark');}catch(e){}
       syncTheme();
+    });
+    const EMAIL='ismayil.hebibov00@gmail.com',toast=$('toast');let tt;
+    const say=m=>{toast.textContent=m;toast.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>toast.classList.remove('show'),2200);};
+    const fallbackCopy=t=>{const a=document.createElement('textarea');a.value=t;a.setAttribute('readonly','');a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.select();let ok=false;try{ok=document.execCommand('copy');}catch(e){}a.remove();return ok;};
+    $('copyEmail').addEventListener('click',async()=>{
+      let ok=false;try{await navigator.clipboard.writeText(EMAIL);ok=true;}catch(e){ok=fallbackCopy(EMAIL);}
+      say(ok?T[lang].copied:T[lang].copyFail+EMAIL);
     });
     const setLang=l=>{
       lang=T[l]?l:'en';
