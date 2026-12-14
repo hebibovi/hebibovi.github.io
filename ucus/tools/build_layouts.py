@@ -217,6 +217,49 @@ def run(icao, cfg):
                                aircraft=ALLOWED[s['code']],
                                position=dict(lat=lat, lon=lon), nose_heading=round(s['hdg'], 1),
                                pushback_m=s['pushback_m'], taxi_out=s['taxi']))
+    # ---- 3D aeroport üçün həndəsə ----
+    R6 = lambda p: [round(p[0], 6), round(p[1], 6)]
+    aero = [proj(f['geometry']) for f in feats if f['class'] in ('international_airport', 'airport', 'aerodrome')]
+    aero_area = unary_union(aero).buffer(60) if aero else apron.buffer(800)
+    apron_out = []
+    for g in ([apron] if apron.geom_type == 'Polygon' else list(apron.geoms)):
+        g = g.simplify(1.0)
+        apron_out.append([R6(U(*c)) for c in g.exterior.coords])
+    taxi_out = []
+    for g, t in taxi:
+        if t.get('ref') == 'Out Of Operation': continue
+        g = g.simplify(0.8)
+        taxi_out.append(dict(ref=t.get('ref', ''), w=float(t.get('width', 0) or 0) or 23.0, pts=[R6(U(*c)) for c in g.coords]))
+    near = unary_union([apron.buffer(350), unary_union(rw_lines).buffer(400)]).intersection(aero_area.buffer(150))
+    bl_out = []
+    for b in blds[icao]:
+        try: g = proj(b['geometry'])
+        except ValueError: continue
+        if g.geom_type != 'Polygon' or g.area < 40 or not g.intersects(near): continue
+        nm = (b.get('names') or {}).get('primary') or ''
+        cls = b.get('class') or ''
+        low = nm.lower()
+        if 'terminal' in low or 'termianl' in low: h, kind = (24 if g.area > 20000 else 16), 'terminal'
+        elif cls == 'hangar' or 'hangar' in low or g.area > 6000: h, kind = 18, 'hangar'
+        else: h, kind = (10 if g.area > 1500 else 6), 'building'
+        g = g.simplify(0.6)
+        bl_out.append(dict(name=nm, kind=kind, h=h, poly=[R6(U(*c)) for c in g.exterior.coords]))
+    extra_rw = []
+    main_ids = set(cfg['runway']['ends'])
+    by_ref = {}
+    for f in feats:
+        if f['class'] == 'runway':
+            by_ref.setdefault(f['source_tags'].get('ref', ''), []).append((proj(f['geometry']), f['source_tags']))
+    for ref, parts in by_ref.items():
+        ids = ref.split('/')
+        if len(ids) != 2 or set(ids) & main_ids: continue
+        cs = [c for g, _ in parts for c in g.coords]
+        a0, b0 = max(((p, q) for p in cs for q in cs), key=lambda pq: math.dist(*pq))
+        brg = (math.degrees(math.atan2(b0[0] - a0[0], b0[1] - a0[1])) + 360) % 360   # a0 → b0 istiqaməti
+        first = ids[0] if abs(((int(ids[0]) * 10 - brg) + 540) % 360 - 180) < 90 else ids[1]
+        other = ids[1] if first == ids[0] else ids[0]
+        extra_rw.append(dict(id=ref, width_m=float(parts[0][1].get('width', 45)),
+                             ends={first: dict(zip(('lat', 'lon'), U(*a0))), other: dict(zip(('lat', 'lon'), U(*b0)))}))
     rw = cfg['runway']
     doc = {
         'icao': icao, 'name': cfg['name'], 'city': cfg['city'], 'elevation_m': cfg['elev'],
@@ -224,11 +267,16 @@ def run(icao, cfg):
         'notes': 'position = burun dayanma nöqtəsi (stop line); nose_heading = burnun baxdığı istiqamət, dərəcə, həqiqi şimaldan saat əqrəbi ilə. '
                  'taxi_out = stand-dan zolağa taksi marşrutu (lat, lon), açar = qalxış zolağının ucu. Yaradan: ucus/tools/build_layouts.py',
         'runways': [dict(id=rw['id'], width_m=rw['width'], ends={k: dict(lat=v[0], lon=v[1]) for k, v in rw['ends'].items()})],
+        'extra_runways': extra_rw,
+        'aprons': apron_out,
+        'taxiways': taxi_out,
+        'buildings': bl_out,
         'default_departure': cfg['default_departure'],
         'stands': out_stands,
     }
-    json.dump(doc, open(os.path.join(out_dir, icao + '.json'), 'w'), ensure_ascii=False, indent=1)
+    json.dump(doc, open(os.path.join(out_dir, icao + '.json'), 'w'), ensure_ascii=False, separators=(',', ':'))
     from collections import Counter
+    print(icao, 'aprons', len(apron_out), 'taxiways', len(taxi_out), 'buildings', len(bl_out), 'extra runways', [r['id'] for r in extra_rw])
     print(icao, len(out_stands), 'stand', Counter(s['icao_code'] for s in out_stands), 'taxi routes', routes_ok)
     return doc, (P, apron, buildings, taxi, taken, stands)
 

@@ -20,6 +20,13 @@ Format (koordinatlar WGS84 lat/lon, heading həqiqi şimaldan dərəcə ilə):
   - `nose_heading`: burnun istiqaməti
   - `pushback_m`: pushback məsafəsi
   - `taxi_out` { zolaq ucu: [[lat, lon], ...] }: taksi marşrutu
+- `aprons[]`: apron poliqonları, [[lat, lon], ...]
+- `taxiways[]`: {`ref`, `w` (en, m), `pts` [[lat, lon], ...]}
+- `buildings[]`: {`name`, `kind` (`terminal` / `hangar` / `building`), `h` (hündürlük, m), `poly` [[lat, lon], ...]}
+- `extra_runways[]`: əsas zolaqdan başqa zolaqlar (`runways` ilə eyni format), yalnız 3D görünüş üçün
+
+Oyun bunlardan 3D aeroport qurur: beton apron, asfalt taksi yolları (sarı orta xətt), terminal və
+hangarlar, contact stand-larda jet bridge-lər.
 
 Stand-lar həndəsi hesablanır, real gate nömrələri deyil. Təyyarənin footprint-i (qanad açıqlığı ×
 uzunluq + təhlükəsizlik məsafəsi) apron poliqonuna sığmalı, binalara və taksi yollarına toxunmamalıdır.
