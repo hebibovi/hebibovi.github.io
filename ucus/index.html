@@ -36,14 +36,14 @@ canvas{display:block}
 #load .bar div{height:100%;width:0;background:#fff;transition:width .2s}
 #attr{position:fixed;left:50%;bottom:4px;transform:translateX(-50%);font-size:9px;opacity:.55;z-index:3;white-space:nowrap}
 /* Menyu */
-#menu{position:fixed;inset:0;z-index:10;display:flex;flex-direction:column;background:radial-gradient(ellipse at 70% 20%,#2a4b6e 0%,#0b1520 55%,#05090e 100%);overflow:auto;touch-action:pan-y}
+#menu{position:fixed;inset:0;z-index:10;display:flex;flex-direction:column;background:radial-gradient(ellipse at 70% 20%,#2a4b6e 0%,#0b1520 55%,#05090e 100%);overflow:hidden;touch-action:pan-y}
 #menu *{touch-action:pan-y}
 #menu .hdr{display:flex;align-items:center;gap:16px;padding:18px 28px;border-bottom:1px solid rgba(255,255,255,.08)}
 #menu .logo{font-weight:800;font-size:20px;letter-spacing:3px}
 #menu .tab{font-size:12px;letter-spacing:2px;opacity:.55}
 #menu .tab.on{opacity:1;border-bottom:2px solid #fff;padding-bottom:4px}
-#menu .body{flex:1;display:flex;flex-wrap:wrap;gap:24px;padding:28px}
-#menu .col{flex:1;min-width:280px;display:flex;flex-direction:column;gap:12px}
+#menu .body{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;display:flex;flex-wrap:wrap;gap:20px;padding:20px 28px}
+#menu .col{flex:1;min-width:240px;display:flex;flex-direction:column;gap:10px}
 #menu h3{font-size:11px;letter-spacing:3px;opacity:.6;font-weight:600;margin-top:4px}
 .card{padding:16px 18px;border-radius:8px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);cursor:pointer;transition:.15s;margin-bottom:10px}
 .card.on{background:rgba(255,255,255,.14);border-color:#fff}
@@ -55,7 +55,12 @@ canvas{display:block}
 #menu .ftr{display:flex;justify-content:flex-end;align-items:center;gap:16px;padding:18px 28px;border-top:1px solid rgba(255,255,255,.08)}
 #go{padding:14px 40px;border:0;border-radius:6px;background:#fff;color:#0a0f16;font-weight:800;letter-spacing:2px;font-size:14px}
 .help{font-size:12px;opacity:.6;line-height:1.6}
-.card.off{opacity:.32;cursor:not-allowed}
+.card.off,.chip.off{opacity:.32;cursor:not-allowed}
+.chip .s{display:block;font-size:10px;font-weight:400;opacity:.7;margin-top:2px}
+#startSel{width:100%;padding:12px;border-radius:6px;background:rgba(255,255,255,.08);color:#fff;border:1px solid rgba(255,255,255,.25);font:600 14px Inter,system-ui,sans-serif;touch-action:manipulation}
+#startSel option{color:#000}
+#acInfo .why{color:#ffb4a8}
+@media (max-height:520px),(max-width:700px){#menu .hdr{padding:10px 16px}#menu .logo{font-size:15px}#menu .tab{display:none}#menu .body{padding:12px 16px;gap:12px}#menu .ftr{padding:10px 16px}#go{padding:12px 26px}#howto{display:none}#menu .ftr .help{font-size:11px}}
 .card .tag{display:inline-block;font-size:10px;font-weight:700;letter-spacing:1px;padding:2px 6px;border-radius:4px;background:rgba(255,255,255,.12);margin-left:6px;vertical-align:middle}
 .card .why{font-size:11px;color:#ffb4a8;margin-top:4px}
 #startList{display:flex;flex-direction:column;gap:6px;max-height:46vh;overflow:auto;padding-right:4px}
@@ -108,23 +113,26 @@ canvas{display:block}
   <div class="body">
     <div class="col">
       <h3>1 · AEROPORT</h3>
-      <div id="apCards"></div>
+      <div class="chips" id="apChips"></div>
       <h3>GÜNÜN VAXTI</h3>
       <div class="chips" id="todChips"><span class="chip" data-v="morning">Səhər</span><span class="chip on" data-v="day">Gündüz</span><span class="chip" data-v="sunset">Gün batımı</span></div>
     </div>
     <div class="col">
-      <h3>2 · BAŞLANĞIC: GATE VƏ YA ZOLAQ</h3>
+      <h3>2 · GATE VƏ YA ZOLAQ</h3>
       <div class="chips" id="startTabs"><span class="chip on" data-v="rw">Zolaq</span><span class="chip" data-v="st">Gate / stand</span></div>
-      <div id="startList"></div>
+      <select id="startSel"></select>
+      <div class="help" id="startInfo"></div>
     </div>
     <div class="col">
       <h3>3 · TƏYYARƏ</h3>
-      <div id="acCards"></div>
+      <div class="chips" id="acChips"></div>
+      <div class="help" id="acInfo"></div>
+    </div>
+    <div class="col" id="howto">
       <h3>NECƏ OYNANIR</h3>
-      <div class="help">Xəritə real peyk şəkilləri və real relyefdən qurulur, zolaqlar və stand-lar real koordinatlardadır.<br>
-      Gate-dən başlasan: <b>PUSHBACK</b> bas, təyyarə real taksi yolları ilə zolağa gedir (⏩ sürətləndirir).<br>
+      <div class="help">Gate-dən başlasan: <b>PUSHBACK</b> bas, təyyarə real taksi yolları ilə zolağa gedir (⏩ sürətləndirir).<br>
       1. <b>TAKEOFF</b> bas: təyyarə özü qalxır.<br>
-      2. Avtopilot (<b>AP</b>) marşrutu izləyir və 7000 ft-də uçur. <b>⏩</b> ilə vaxtı sürətləndir.<br>
+      2. Avtopilot (<b>AP</b>) 7000 ft-də marşrutu izləyir. <b>⏩</b> vaxtı sürətləndirir.<br>
       3. Yaxınlaşmada yaşıl halqalardan keç, yumşaq toxun.<br>
       Klaviatura: oxlar, W/S qaz, B əyləc, C kamera, A avtopilot, T vaxt, Space = PUSHBACK/TAKEOFF.</div>
     </div>
@@ -233,24 +241,27 @@ function acAllowed(key){const o=curStart();if(!o)return {ok:true};
   if(!o.stand.aircraft.includes(key))return {ok:false,why:`Bu stand (kod ${o.stand.icao_code}) ${key} üçün kiçikdir`};
   return {ok:true}}
 function renderMenu(){
-  const apEl=$('apCards');apEl.innerHTML='';
-  ROUTES.forEach(r=>{const A=AIRPORTS[r.from],B=AIRPORTS[r.to],d=Math.round(Math.hypot(A.cx-B.cx,A.cz-B.cz)/1000);
-    const c=document.createElement('div');c.className='card'+(sel.ap===r.from?' on':'');
-    c.innerHTML=`<div class="big">${A.city} <span style="opacity:.5;font-size:15px">${A.icao}</span></div><div style="font-weight:600;margin-top:4px">${A.code} → ${B.code} · ${B.city}</div><div class="sm">${(A.stands||[]).length} stand · enmə: ${B.icao} zolaq ${r.arr} · ≈ ${d} km, kruiz 7000 ft</div>`;
+  const apEl=$('apChips');apEl.innerHTML='';
+  ROUTES.forEach(r=>{const A=AIRPORTS[r.from],B=AIRPORTS[r.to];
+    const c=document.createElement('span');c.className='chip'+(sel.ap===r.from?' on':'');
+    c.innerHTML=`${A.city} <span class="s">${A.code} → ${B.code} · ${(A.stands||[]).length} stand</span>`;
     c.onclick=()=>{if(sel.ap===r.from)return;sel.ap=r.from;sel.start='rw:'+r.dep;sel.tab='rw';renderMenu()};apEl.appendChild(c)});
-  document.querySelectorAll('#startTabs .chip').forEach(ch=>{ch.classList.toggle('on',ch.dataset.v===sel.tab);ch.onclick=()=>{sel.tab=ch.dataset.v;renderMenu()}});
   const opts=startOptions(sel.ap);if(!opts.find(o=>o.id===sel.start))sel.start=opts[0].id;
-  const sl=$('startList');sl.innerHTML='';
-  const shown=opts.filter(o=>o.kind===sel.tab);
-  if(!shown.length)sl.innerHTML='<div class="help">Bu aeroport üçün stand məlumatı yoxdur.</div>';
-  shown.forEach(o=>{const c=document.createElement('div');c.className='card'+(o.id===sel.start?' on':'');
-    c.innerHTML=`<div class="big">${o.title}${o.tag?`<span class="tag">${o.tag}</span>`:''}</div><div class="sm">${o.sub}</div>`;
-    c.onclick=()=>{sel.start=o.id;if(!acAllowed(sel.ac).ok)sel.ac='A320';renderMenu()};sl.appendChild(c)});
+  if(!opts.some(o=>o.kind===sel.tab))sel.tab='rw';
+  document.querySelectorAll('#startTabs .chip').forEach(ch=>{ch.classList.toggle('on',ch.dataset.v===sel.tab);
+    ch.onclick=()=>{if(sel.tab===ch.dataset.v)return;sel.tab=ch.dataset.v;const f=opts.find(o=>o.kind===sel.tab);if(f)sel.start=f.id;if(!acAllowed(sel.ac).ok)sel.ac='A320';renderMenu()}});
+  if(curStart().kind!==sel.tab){const f=opts.find(o=>o.kind===sel.tab);if(f)sel.start=f.id}
+  const ss=$('startSel');ss.innerHTML='';
+  opts.filter(o=>o.kind===sel.tab).forEach(o=>{const op=document.createElement('option');op.value=o.id;op.textContent=o.title+(o.tag?` (${o.tag}: ${o.stand.aircraft.join('/')})`:'');ss.appendChild(op)});
+  ss.value=sel.start;ss.onchange=()=>{sel.start=ss.value;if(!acAllowed(sel.ac).ok)sel.ac='A320';renderMenu()};
+  $('startInfo').textContent=curStart().sub;
   if(!acAllowed(sel.ac).ok)sel.ac='A320';
-  const acEl=$('acCards');acEl.innerHTML='';
-  Object.values(AIRCRAFT).forEach(a=>{const ok=acAllowed(a.key);const c=document.createElement('div');c.className='card'+(sel.ac===a.key?' on':'')+(ok.ok?'':' off');
-    c.innerHTML=`<div class="big">${a.key}<span class="tag">kod ${a.code}</span></div><div style="font-weight:600;margin-top:2px">${a.name}</div><div class="sm">Uzunluq ${a.L} m · qanad ${a.S} m · hündürlük ${a.H} m</div>${ok.ok?'':`<div class="why">${ok.why}</div>`}`;
-    c.onclick=()=>{if(!ok.ok)return;sel.ac=a.key;renderMenu()};acEl.appendChild(c)});
+  const acEl=$('acChips');acEl.innerHTML='';
+  Object.values(AIRCRAFT).forEach(a=>{const ok=acAllowed(a.key);const c=document.createElement('span');c.className='chip'+(sel.ac===a.key?' on':'')+(ok.ok?'':' off');
+    c.innerHTML=`${a.key} <span class="s">kod ${a.code}</span>`;
+    c.onclick=()=>{if(!ok.ok){$('acInfo').innerHTML=`<span class="why">${ok.why}</span>`;return}sel.ac=a.key;renderMenu()};acEl.appendChild(c)});
+  const A=AIRCRAFT[sel.ac],bad=Object.values(AIRCRAFT).map(a=>[a,acAllowed(a.key)]).filter(x=>!x[1].ok);
+  $('acInfo').innerHTML=`<b>${A.name}</b> · ${A.L} m uzunluq · ${A.S} m qanad · ${A.H} m hündürlük`+(bad.length?`<br><span class="why">${bad.map(x=>x[0].key+': '+x[1].why).join('<br>')}</span>`:'');
   updFtr()}
 document.querySelectorAll('#todChips .chip').forEach(ch=>ch.onclick=()=>{document.querySelectorAll('#todChips .chip').forEach(x=>x.classList.remove('on'));ch.classList.add('on');todKey=ch.dataset.v;updFtr()});
 function updFtr(){const r=ROUTES.find(r=>r.from===sel.ap),o=curStart();$('ftrInfo').textContent=`${AIRPORTS[r.from].city} → ${AIRPORTS[r.to].city} · ${o?o.title:''} · ${AIRCRAFT[sel.ac].name} · ${TOD[todKey].name}`}
