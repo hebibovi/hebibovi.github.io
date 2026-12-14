@@ -126,7 +126,7 @@
 <body>
 <header id="hdr">
   <a class="me" href="#about">
-    <span class="ava"><svg width="26" height="26" viewBox="0 0 32 32"><circle cx="16" cy="17" r="12" fill="#f6d3b8"/><path d="M4 15c1-9 8-12 12-12s11 3 12 12c-4-4-8-5-12-5S8 11 4 15z" fill="#2c3a8c"/><circle cx="12" cy="18" r="1.8" fill="#1b2142"/><circle cx="20" cy="18" r="1.8" fill="#1b2142"/><path d="M13 22.5q3 2 6 0" stroke="#1b2142" stroke-width="1.4" fill="none" stroke-linecap="round"/></svg></span>
+    <span class="ava"><svg width="26" height="26" viewBox="0 0 32 32"><circle cx="16" cy="17" r="12" fill="#f6d3b8"/><path d="M4 15c1-9 8-12 12-12s11 3 12 12c-4-4-8-5-12-5S8 11 4 15z" fill="#1b1b20"/><circle cx="12" cy="18" r="1.8" fill="#1b2142"/><circle cx="20" cy="18" r="1.8" fill="#1b2142"/><path d="M13 22.5q3 2 6 0" stroke="#1b2142" stroke-width="1.4" fill="none" stroke-linecap="round"/></svg></span>
     <span><b>Ismayil Habibov</b><small data-i="role">Product Owner · IT Business Analyst · Fintech</small></span>
   </a>
   <nav class="tabs" aria-label="Sections">
@@ -247,7 +247,7 @@ const mat=(c,r=.55,extra={})=>new THREE.MeshPhysicalMaterial({color:c,roughness:
 
 /* ---- character ---- */
 const buddy=new THREE.Group();buddy.scale.setScalar(.74);scene.add(buddy);
-const skin=mat(0xf0b994,.6),hairM=mat(0x2b3a92,.35,{clearcoat:.8}),white=mat(0xffffff,.2),dark=mat(0x141a33,.2,{clearcoat:1});
+const skin=mat(0xf0b994,.6),hairM=mat(0x1b1b20,.35,{clearcoat:.8}),white=mat(0xffffff,.2),dark=mat(0x141a33,.2,{clearcoat:1});
 const head=new THREE.Mesh(new THREE.SphereGeometry(1.5,64,48),skin);head.scale.set(1,.98,.95);head.castShadow=true;buddy.add(head);
 [-1,1].forEach(s=>{const e=new THREE.Mesh(new THREE.SphereGeometry(.28,32,24),skin);e.position.set(s*1.47,-.05,-.05);e.scale.set(.6,1,.8);buddy.add(e);});
 // hair: cap + tufts
