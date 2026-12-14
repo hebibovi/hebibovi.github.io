@@ -28,6 +28,7 @@ canvas{display:block}
 #thrLbl{position:absolute;top:-20px;width:100%;text-align:center;font-size:11px;font-weight:600}
 #brake{position:fixed;right:94px;bottom:24px;width:64px;height:44px;border-radius:8px;background:rgba(200,40,40,.55);border:1px solid rgba(255,255,255,.25);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;z-index:4}
 #tko{position:fixed;left:50%;bottom:34px;transform:translateX(-50%);padding:16px 34px;border-radius:8px;font-size:16px;font-weight:800;letter-spacing:1px;background:#fff;color:#0a0f16;box-shadow:0 8px 30px #0009;display:none;z-index:4}
+#push{position:fixed;left:50%;bottom:34px;transform:translateX(-50%);padding:16px 30px;border-radius:8px;font-size:15px;font-weight:800;letter-spacing:1px;background:#ffd400;color:#0a0f16;box-shadow:0 8px 30px #0009;display:none;z-index:4}
 #msg{position:fixed;top:30%;left:50%;transform:translateX(-50%);padding:22px 30px;border-radius:12px;text-align:center;display:none;max-width:90%;z-index:6}
 #msg h2{margin-bottom:6px;font-weight:800}
 #msg button{margin-top:14px;padding:10px 22px;border:0;border-radius:6px;background:#fff;color:#0a0f16;font-weight:800}
@@ -88,6 +89,7 @@ canvas{display:block}
 <div id="thr"><div id="thrLbl">THR 0%</div><div id="thrFill"></div></div>
 <div id="brake">BRAKE</div>
 <div id="tko">TAKEOFF ▲</div>
+<div id="push">PUSHBACK ◀</div>
 <div id="tip" class="glass"></div>
 <div id="attr">© OpenStreetMap contributors · Peyk: Esri, Maxar, Earthstar Geographics · Relyef: AWS Terrain Tiles</div>
 <div id="load"><div id="loadTxt">Xəritə yüklənir…</div><div class="bar"><div id="loadBar"></div></div></div>
@@ -168,14 +170,14 @@ function setupAirport(A,lay){
       mkRunway(A,p0,p1,+(r.width_m||r.width||45),ends)});
     A.taxiways=(lay.taxiways||[]).map(t=>({name:t.ref||t.name||'',w:+(t.width_m||TAXI_W),pts:(t.points||t.centerline||[]).map(XY).filter(Boolean)})).filter(t=>t.pts.length>1);
     A.aprons=(lay.aprons||[]).map(a=>(a.polygon||a.points||a).map?.(XY)).filter(a=>a&&a.length>2);
-    A.terminals=(lay.terminals||[]).map(b=>({h:+(b.height_m||15),poly:(b.polygon||b.points||[]).map(XY)})).filter(b=>b.poly.length>2);
-    A.buildings=(lay.buildings||[]).map(b=>({h:+(b.height_m||(b.levels?b.levels*3.5:8)),poly:(b.polygon||b.points||[]).map(XY)})).filter(b=>b.poly.length>2);
+    A.terminals=(lay.terminals||[]).map(b=>({h:+(b.height_m||15),roof:b.roof_shape,name:b.name||'',poly:(b.polygon||b.points||[]).map(XY)})).filter(b=>b.poly.length>2);
+    A.buildings=(lay.buildings||[]).map(b=>({h:+(b.height_m||(b.levels?b.levels*3.5:8)),kind:b.kind,roof:b.roof_shape,poly:(b.polygon||b.points||[]).map(XY)})).filter(b=>b.poly.length>2);
     (lay.stands||[]).forEach((st_,i)=>{const q=XY(st_.position||st_.point);if(!q)return;const w=W(q);
       let h=st_.nose_heading;
       if(h==null||!isFinite(+h)){ // burun ən yaxın taksi yoluna
         let best=null,bd=1e9;A.taxiways.forEach(t=>t.pts.forEach(p=>{const d=Math.hypot(p[0]-q[0],p[1]-q[1]);if(d<bd){bd=d;best=p}}));
         const tgt=best||[0,0];h=vecHdg(tgt[0]-q[0],-(tgt[1]-q[1]))}
-      A.stands.push({name:String(st_.name||st_.ref||('Stand '+(i+1))),x:w.x,z:w.z,hdg:+h,yaw:-(+h)*Math.PI/180})});
+      A.stands.push({name:String(st_.name||st_.ref||('Stand '+(i+1))),x:w.x,z:w.z,hdg:+h,yaw:-(+h)*Math.PI/180,gate:XY(st_.osm_gate||st_.gate_point)})});
     A.stands.sort((a,b)=>a.name.localeCompare(b.name,undefined,{numeric:true}));
   }else{
     A.fb.runways.forEach(r=>{const ids=Object.keys(r.ends),a=ll2w(...r.ends[ids[0]]),b=ll2w(...r.ends[ids[1]]);
@@ -628,7 +630,7 @@ function buildRunway(R,A){
 // Poliqondan düz səth / bina (yerli JSON koordinatı: x=şərq, y=şimal)
 function polyShape(poly){const sh=new THREE.Shape();poly.forEach((p,i)=>i?sh.lineTo(p[0],p[1]):sh.moveTo(p[0],p[1]));return sh}
 function flatPoly(poly,y,mat){const g=new THREE.ShapeGeometry(polyShape(poly));g.rotateX(-Math.PI/2);const m=new THREE.Mesh(g,mat);m.position.y=y;m.receiveShadow=true;return m}
-function extrudePoly(poly,h,mat){const g=new THREE.ExtrudeGeometry(polyShape(poly),{depth:h,bevelEnabled:false});g.rotateX(-Math.PI/2);const m=new THREE.Mesh(g,mat);m.castShadow=m.receiveShadow=true;return m}
+function extrudePoly(poly,h,mat,bevel){const g=new THREE.ExtrudeGeometry(polyShape(poly),bevel?{depth:h,bevelEnabled:true,bevelThickness:bevel,bevelSize:bevel*0.8,bevelSegments:4,curveSegments:4}:{depth:h,bevelEnabled:false});g.rotateX(-Math.PI/2);const m=new THREE.Mesh(g,mat);m.castShadow=m.receiveShadow=true;return m}
 // Xətdən lent (taksi yolu): seqment dördbucaqlıları + düyünlərdə dairə
 function ribbon(lines,w,y,disc){const pos=[],idx=[];const v=(x,yy)=>{pos.push(x,y,-yy);return pos.length/3-1};
   lines.forEach(pts=>{for(let i=0;i<pts.length-1;i++){const [x0,y0]=pts[i],[x1,y1]=pts[i+1],L=Math.hypot(x1-x0,y1-y0);if(L<0.01)continue;
@@ -652,10 +654,30 @@ function buildAirport(A){
     const yel=new THREE.MeshBasicMaterial(Object.assign({color:0xf2c200,side:THREE.DoubleSide},po(-8,-8)));
     g.add(new THREE.Mesh(ribbon(lines,0.45,0.13,false),yel));
   }
-  const termM=new THREE.MeshStandardMaterial({color:0xc9d3da,roughness:0.5,metalness:0.2});
-  const bldM=new THREE.MeshStandardMaterial({color:0xb7b0a4,roughness:0.85});
-  A.terminals.forEach(b=>g.add(extrudePoly(b.poly,b.h||15,termM)));
-  A.buildings.forEach(b=>g.add(extrudePoly(b.poly,b.h||8,bldM)));
+  // Terminallar: ağ dam + şüşə fasad (ExtrudeGeometry: qrup 0 = dam/alt, qrup 1 = divarlar)
+  const roofW=new THREE.MeshStandardMaterial({color:0xeeeeea,roughness:0.6});
+  const glass=new THREE.MeshStandardMaterial({color:0x5d7f96,roughness:0.15,metalness:0.6});
+  const hexM=new THREE.MeshStandardMaterial({color:0x2a3640,roughness:0.2,metalness:0.7,side:THREE.DoubleSide});
+  A.terminals.forEach(b=>{const m=extrudePoly(b.poly,b.h||15,[roofW,glass],b.roof==='dome'?5:0);g.add(m);
+    if(b.roof==='dome'){ // damda altıbucaqlı işıq pəncərələri
+      const sh=polyShape(b.poly),pts=b.poly,xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]);
+      const inside=(x,y)=>{let c=false;for(let i=0,j=pts.length-1;i<pts.length;j=i++){const [xi,yi]=pts[i],[xj,yj]=pts[j];if((yi>y)!==(yj>y)&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)c=!c}return c};
+      const near=(x,y)=>pts.some((p,i)=>{const q=pts[(i+1)%pts.length],dx=q[0]-p[0],dy=q[1]-p[1],L2=dx*dx+dy*dy||1,t=clamp(((x-p[0])*dx+(y-p[1])*dy)/L2,0,1);return Math.hypot(p[0]+dx*t-x,p[1]+dy*t-y)<14});
+      const hg=new THREE.CircleGeometry(4.5,6);hg.rotateX(-Math.PI/2);
+      for(let x=Math.min(...xs);x<Math.max(...xs);x+=22)for(let y=Math.min(...ys);y<Math.max(...ys);y+=19){const ox=((y/19|0)%2)*11;
+        if(inside(x+ox,y)&&!near(x+ox,y)){const h=new THREE.Mesh(hg,hexM);h.position.set(x+ox,(b.h||15)+5.05,-y);g.add(h)}}}});
+  const bldM=new THREE.MeshStandardMaterial({color:0xcfc8bb,roughness:0.85});
+  const hangM=[new THREE.MeshStandardMaterial({color:0xd8dce2,roughness:0.5}),new THREE.MeshStandardMaterial({color:0x2c3f93,roughness:0.5,metalness:0.2})];
+  const cargoM=[new THREE.MeshStandardMaterial({color:0xdadada,roughness:0.7}),new THREE.MeshStandardMaterial({color:0x9aa3ab,roughness:0.6})];
+  A.buildings.forEach(b=>g.add(extrudePoly(b.poly,b.h||8,b.kind==='hangar'?hangM:b.kind==='cargo'?cargoM:bldM,b.roof==='dome'||b.roof==='round'?Math.min(6,(b.h||8)*0.4):0)));
+  // Teleskopik traplar: OSM gate nöqtəsindən təyyarənin qapısına doğru
+  const brM=new THREE.MeshStandardMaterial({color:0xb9c0c6,roughness:0.5,metalness:0.3}),legM=new THREE.MeshStandardMaterial({color:0x555b60});
+  A.stands.forEach(S=>{if(!S.gate)return;const gx=S.gate[0],gy=S.gate[1],sx=S.x-A.ox,sy=-(S.z-A.oz),{ux,uz}=hdgVec(S.hdg);
+    // qapı: burundan ~6 m arxada, sol tərəfdə
+    const dxN=ux,dyN=-uz,doorx=sx+dxN*12-dyN*-2.5,doory=sy+dyN*12+dxN*-2.5;
+    const L=Math.hypot(doorx-gx,doory-gy);if(L<5||L>80)return;
+    const br=new THREE.Mesh(new THREE.BoxGeometry(3.2,3.2,L),brM);br.position.set((gx+doorx)/2,4.6,-(gy+doory)/2);br.rotation.y=Math.atan2(doorx-gx,-(doory-gy))+Math.PI;br.castShadow=true;g.add(br);
+    const leg=new THREE.Mesh(new THREE.BoxGeometry(1.2,3,1.2),legM);leg.position.set(gx+(doorx-gx)*0.7,1.5,-(gy+(doory-gy)*0.7));g.add(leg)});
   // Stand nişanları: sarı giriş xətti + dayanma xətti
   const sm=new THREE.MeshBasicMaterial(Object.assign({color:0xf2c200,side:THREE.DoubleSide},po(-8,-8)));
   const sl=[];A.stands.forEach(S=>{const lx=S.x-A.ox,ly=-(S.z-A.oz),{ux,uz}=hdgVec(S.hdg),dx=ux,dy=-uz;sl.push([[lx-dx*30,ly-dy*30],[lx+dx*8,ly+dy*8]]);sl.push([[lx+dx*8-dy*3,ly+dy*8+dx*3],[lx+dx*8+dy*3,ly+dy*8-dx*3]])});
@@ -725,6 +747,11 @@ brk.addEventListener('pointerup',()=>input.brake=false);
 brk.addEventListener('pointerleave',()=>input.brake=false);
 const tkoBtn=document.getElementById('tko');
 tkoBtn.addEventListener('pointerdown',()=>{if(st&&!st.air&&!st.done&&!loading&&st.toE&&!st.tookOff){DEP=st.toE;st.autoTO=true;input.thr=1;tkoBtn.style.display='none'}});
+const pushBtn=document.getElementById('push');
+pushBtn.addEventListener('pointerdown',()=>{if(!st||st.air||st.done||loading||st.pushed||st.push)return;
+  // Burnun sonda əsas zolağa daha yaxın baxdığı tərəfə dön
+  const M=ORG.main,b=Math.atan2(-(M.cx-st.x),-(M.cz-st.z)),dir=Math.abs(angDiff(st.yaw+Math.PI/2,b))<Math.abs(angDiff(st.yaw-Math.PI/2,b))?1:-1;
+  st.push={d:0,dir};pushBtn.style.display='none'});
 const tipEl=document.getElementById('tip');
 const keys={};
 addEventListener('keydown',e=>keys[e.key.toLowerCase()]=true);
@@ -762,7 +789,7 @@ function checkLoaded(){
     loading=false;document.getElementById('load').style.display='none';
   }
 }
-function showMenu(){running=false;loading=false;tkoBtn.style.display='none';document.getElementById('load').style.display='none';document.getElementById('menu').style.display='flex';document.getElementById('msg').style.display='none'}
+function showMenu(){running=false;loading=false;tkoBtn.style.display='none';pushBtn.style.display='none';document.getElementById('load').style.display='none';document.getElementById('menu').style.display='flex';document.getElementById('msg').style.display='none'}
 function end(title,body){st.done=true;timeScale=1;tsBtn.textContent='⏩ x1';tkoBtn.style.display='none';document.getElementById('mT').textContent=title;document.getElementById('mB').innerHTML=body;document.getElementById('msg').style.display='block'}
 function canWarp(){return st&&st.air&&!st.done&&(st.y-groundH(st.x,st.z))>450&&navInfo().togo>30000}
 function navInfo(){
@@ -783,6 +810,10 @@ function takeoffEnd(){for(const R of ORG.runways){if(!rwHit(R,st.x,st.z,0,0.6))c
 
 function step(dt){
   st.t+=dt;
+  if(st.push){ // geri itələmə: 45 m geri, 90° dönmə
+    const v=2.5;st.x+=Math.sin(st.yaw)*v*dt;st.z+=Math.cos(st.yaw)*v*dt;st.yaw+=st.push.dir*(Math.PI/2)*(v*dt/45);st.push.d+=v*dt;
+    st.y=groundH(st.x,st.z);st.spd=0;input.thr=0;st.phase='Pushback';st.tip='Pushback… tırtıl təyyarəni geri itələyir';st.togo=navInfo().togo;
+    if(st.push.d>=45){st.push=null;st.pushed=true}return}
   if(keys['w']||keys['shift']){input.thr=Math.min(1,input.thr+dt*0.5);st.manThr=performance.now()}
   if(keys['s']||keys['control']){input.thr=Math.max(0,input.thr-dt*0.5);st.manThr=performance.now()}
   let ix=input.x,iy=input.y;
@@ -854,7 +885,7 @@ function step(dt){
     if(st.touch!==undefined){st.spd=Math.max(0,st.spd-(brake?3:2.2)*dt);input.thr=0;tip='Avto-əyləc';phase='Yerdə'}
     else if(st.autoTO){phase='Qalxış';tip=st.spd<ac.vr?'Sürətlənir... '+Math.round(st.spd*1.944)+'/'+Math.round(ac.vr*1.944)+' kt':'Burun qalxır!'}
     else if(toE){phase='Zolaqda';tip=`${ORG.city} zolaq ${toE.id} · ${st.spd>5?'dayan və ya ':''}TAKEOFF düyməsini bas`}
-    else{phase='Taksi';tip=(st.gate&&st.spd<1?`Gate ${st.gate} · `:'')+'Taksi: qazla irəlilə, joystiklə dön. Zolağa çıxıb zolaq istiqamətinə dön → TAKEOFF'}
+    else{phase='Taksi';tip=(st.gate&&!st.pushed?`Gate ${st.gate} · əvvəlcə PUSHBACK bas`:'Taksi: qazla irəlilə, joystiklə dön. Zolağa çıxıb zolaq istiqamətinə dön → TAKEOFF')}
   }
   st.tip=tip;st.phase=phase;st.togo=nav.togo;
   const f=st.spd*Math.cos(st.pitch);
@@ -943,6 +974,7 @@ function loop(t){
     document.getElementById('tbEta').textContent=st.air&&st.spd>30?'ETA '+Math.max(1,Math.round(togo/st.spd/60))+' dəq':TOD[todKey].name;
     tsBtn.style.opacity=canWarp()?1:0.4;
     tkoBtn.style.display=!loading&&!st.done&&!st.air&&!st.autoTO&&!st.tookOff&&st.toE?'block':'none';
+    pushBtn.style.display=!loading&&!st.done&&!st.air&&st.gate&&!st.pushed&&!st.push&&st.spd<0.5&&!st.tookOff?'block':'none';
     document.getElementById('thrFill').style.height=(input.thr*100)+'%';
     document.getElementById('thrLbl').textContent='THR '+Math.round(input.thr*100)+'%';
   }
