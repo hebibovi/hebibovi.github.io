@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#06070b" />
+  <meta name="theme-color" content="#1c0d12" />
+  <script>try{var t=localStorage.getItem('theme')||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');if(t==='light')document.documentElement.dataset.theme='light'}catch(e){}</script>
   <title>Ismayil Habibov | Product Owner & IT Business Analyst</title>
   <meta name="description" content="Ismayil Habibov — Product Owner and Business Analyst. Building digital products through product strategy, business analysis and fintech integrations." />
   <meta property="og:title" content="Ismayil Habibov | Product Owner & IT Business Analyst" />
@@ -11,7 +12,7 @@
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://hebibovi.github.io/" />
   <link rel="canonical" href="https://hebibovi.github.io/" />
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 48 48%22%3E%3Crect width=%2248%22 height=%2248%22 rx=%2212%22 fill=%22%2306070b%22/%3E%3Cpath d=%22M12.5 15h7M16 15v18M12.5 33h7M25.5 15v18M35.5 15v18M25.5 24h10%22 stroke=%22%23eef0f5%22 stroke-width=%222.6%22 stroke-linecap=%22round%22 fill=%22none%22/%3E%3C/svg%3E" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 48 48%22%3E%3Crect width=%2248%22 height=%2248%22 rx=%2212%22 fill=%22%231c0d12%22/%3E%3Cpath d=%22M12.5 15h7M16 15v18M12.5 33h7M25.5 15v18M35.5 15v18M25.5 24h10%22 stroke=%22%23f6eee8%22 stroke-width=%222.6%22 stroke-linecap=%22round%22 fill=%22none%22/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500;600&display=swap" rel="stylesheet" />
@@ -22,13 +23,20 @@
     :root{
       --font:'Inter Tight',ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif;
       --ease:cubic-bezier(.16,.84,.24,1);
-      --c1:124 140 255;--c2:94 214 255;
-      --bg:#06070b;--panel:#0f1117;--ink:#eef0f5;--ink-2:rgba(238,240,245,.76);--ink-3:rgba(238,240,245,.58);
-      --rule:rgba(238,240,245,.12);--rule-2:rgba(238,240,245,.26);
+      /* dark theme: burgundy and champagne */
+      color-scheme:dark;--c1:226 190 150;--c2:226 190 150;
+      --bg:#1c0d12;--panel:#27141a;--ink:#f6eee8;--ink-2:rgba(246,238,232,.8);--ink-3:rgba(246,238,232,.62);
+      --rule:rgba(246,238,232,.12);--rule-2:rgba(246,238,232,.24);
     }
+    /* light theme: ivory and navy */
+    :root[data-theme=light]{color-scheme:light;--c1:29 63 191;--c2:29 63 191;
+      --bg:#f5f6f8;--panel:#ffffff;--ink:#0f1b33;--ink-2:rgba(15,27,51,.8);--ink-3:rgba(15,27,51,.62);
+      --rule:rgba(15,27,51,.1);--rule-2:rgba(15,27,51,.2)}
+    :root[data-theme=light] .glow{opacity:.45}
+    :root[data-theme=light] .grain{opacity:.035;mix-blend-mode:multiply}
     *{box-sizing:border-box}
     html,body{height:100%}
-    body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--font);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+    body{margin:0;background:var(--bg);transition:background-color .4s,color .4s;color:var(--ink);font:16px/1.5 var(--font);-webkit-font-smoothing:antialiased;overflow-x:hidden}
     a{color:inherit;text-decoration:none}
     button{font:inherit;color:inherit;cursor:pointer}
     :focus{outline:none}
@@ -84,17 +92,22 @@
     .btn{display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--rule-2);background:transparent;font-size:15px;font-weight:500;transition:background-color .2s,border-color .2s}
     .btn:hover{border-color:var(--ink-3);background:rgb(var(--c2) / .08)}
     .btn.main{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-    .btn.main:hover{background:#fff}
+    .btn.main:hover{opacity:.88}
 
     /* one load sequence */
     .rise{animation:rise .9s var(--ease) both;animation-delay:calc(var(--d,0) * 80ms + 80ms)}
     @keyframes rise{from{opacity:0;transform:translateY(18px);filter:blur(6px)}}
     @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-    .lang{position:fixed;top:16px;right:16px;z-index:5;display:flex;gap:2px;padding:3px;border:1px solid var(--rule-2);border-radius:999px;background:rgb(15 17 23 / .7);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+    .bar{position:fixed;top:16px;right:16px;z-index:5;display:flex;gap:8px;align-items:center}
+    .theme{width:42px;height:42px;display:grid;place-items:center;border:1px solid var(--rule-2);border-radius:999px;background:color-mix(in srgb,var(--panel) 82%,transparent);color:var(--ink-2);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);transition:color .2s,border-color .2s}
+    .theme:hover{color:var(--ink);border-color:var(--ink-3)}
+    .theme svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+    .theme .sun{display:none}:root[data-theme=light] .theme .sun{display:block}:root[data-theme=light] .theme .moon{display:none}
+    .lang{display:flex;gap:2px;padding:3px;border:1px solid var(--rule-2);border-radius:999px;background:color-mix(in srgb,var(--panel) 82%,transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
     .lang button{min-width:40px;height:34px;padding:0 10px;border:0;border-radius:999px;background:transparent;color:var(--ink-3);font-size:13px;font-weight:600;letter-spacing:.04em;transition:color .2s,background-color .2s}
     .lang button:hover{color:var(--ink)}
-    .lang button[aria-pressed=true]{background:var(--ink);color:#06070b}
-    @media (max-width:520px){.lang{top:12px;right:12px}.home{padding-top:72px}}
+    .lang button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+    @media (max-width:520px){.bar{top:12px;right:12px}.home{padding-top:72px}}
     @media (max-width:520px){.home{gap:22px;padding-top:40px}.pill{font-size:14px;padding:10px 14px}.sheet{padding:22px}.acts .btn{flex:1;justify-content:center}}
   </style>
 </head>
@@ -102,7 +115,10 @@
   <div class="glow" id="glow" aria-hidden="true"></div>
   <div class="grain" aria-hidden="true"></div>
 
-  <div class="lang" id="lang" role="group" aria-label="Language"><button type="button" data-lang="az" aria-pressed="false">AZ</button><button type="button" data-lang="en" aria-pressed="true">EN</button><button type="button" data-lang="ru" aria-pressed="false">RU</button></div>
+  <div class="bar">
+    <button class="theme" id="theme" type="button" aria-label="Switch to light theme"><svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5Z"/></svg><svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg></button>
+    <div class="lang" id="lang" role="group" aria-label="Language"><button type="button" data-lang="az" aria-pressed="false">AZ</button><button type="button" data-lang="en" aria-pressed="true">EN</button><button type="button" data-lang="ru" aria-pressed="false">RU</button></div>
+  </div>
 
   <main class="home">
     <svg class="mark rise" viewBox="0 0 48 48" role="img" aria-label="IH monogram"><rect class="frame" x="1.5" y="1.5" width="45" height="45" rx="13"/><path d="M12.5 15h7M16 15v18M12.5 33h7M25.5 15v18M35.5 15v18M25.5 24h10"/></svg>
@@ -152,9 +168,9 @@
     ];
 
     const T={
-      en:{role:'Product Owner · Business Analyst · Fintech',intro:'Building digital products through product strategy, business analysis and fintech integrations.',projects:'Projects',more:'More projects are on the way.',close:'Close',open:'Open site ↗',linksAria:'Profiles and email',langAria:'Language'},
-      az:{role:'Product Owner · Biznes Analitik · Fintex',intro:'Məhsul strategiyası, biznes analizi və fintex inteqrasiyaları vasitəsilə rəqəmsal məhsulların yaradılması.',projects:'Layihələr',more:'Yeni layihələr tezliklə əlavə olunacaq.',close:'Bağla',open:'Sayta keç ↗',linksAria:'Profillər və email',langAria:'Dil'},
-      ru:{role:'Product Owner · Бизнес-аналитик · Финтех',intro:'Создаю цифровые продукты через продуктовую стратегию, бизнес-анализ и финтех-интеграции.',projects:'Проекты',more:'Новые проекты скоро появятся.',close:'Закрыть',open:'Открыть сайт ↗',linksAria:'Профили и email',langAria:'Язык'}
+      en:{role:'Product Owner · Business Analyst · Fintech',intro:'Building digital products through product strategy, business analysis and fintech integrations.',projects:'Projects',more:'More projects are on the way.',close:'Close',open:'Open site ↗',linksAria:'Profiles and email',langAria:'Language',toLight:'Switch to light theme',toDark:'Switch to dark theme'},
+      az:{role:'Product Owner · Biznes Analitik · Fintex',intro:'Məhsul strategiyası, biznes analizi və fintex inteqrasiyaları vasitəsilə rəqəmsal məhsulların yaradılması.',projects:'Layihələr',more:'Yeni layihələr tezliklə əlavə olunacaq.',close:'Bağla',open:'Sayta keç ↗',linksAria:'Profillər və email',langAria:'Dil',toLight:'Açıq temaya keç',toDark:'Tünd temaya keç'},
+      ru:{role:'Product Owner · Бизнес-аналитик · Финтех',intro:'Создаю цифровые продукты через продуктовую стратегию, бизнес-анализ и финтех-интеграции.',projects:'Проекты',more:'Новые проекты скоро появятся.',close:'Закрыть',open:'Открыть сайт ↗',linksAria:'Профили и email',langAria:'Язык',toLight:'Светлая тема',toDark:'Тёмная тема'}
     };
     let lang='en';
     const pick=v=>v&&typeof v==='object'&&!Array.isArray(v)?(v[lang]??v.en):v;
@@ -182,6 +198,14 @@
     $('projectList').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(b)open(projects[b.dataset.p]);});
     $('projectsNote').hidden=false;
 
+    const root=document.documentElement,themeBtn=$('theme'),meta=document.querySelector('meta[name=theme-color]');
+    const isLight=()=>root.dataset.theme==='light';
+    const syncTheme=()=>{themeBtn.setAttribute('aria-label',T[lang][isLight()?'toDark':'toLight']);meta.content=isLight()?'#f5f6f8':'#1c0d12';};
+    themeBtn.addEventListener('click',()=>{
+      if(isLight())delete root.dataset.theme;else root.dataset.theme='light';
+      try{localStorage.setItem('theme',isLight()?'light':'dark');}catch(e){}
+      syncTheme();
+    });
     const setLang=l=>{
       lang=T[l]?l:'en';
       document.documentElement.lang=lang;
@@ -190,6 +214,7 @@
       $('lang').setAttribute('aria-label',T[lang].langAria);
       $('lang').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.lang===lang)));
       renderProjects();
+      syncTheme();
       if(sheet.open&&current)open(current);
       try{localStorage.setItem('lang',lang);}catch(e){}
     };
