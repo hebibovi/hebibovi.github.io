@@ -90,6 +90,11 @@
     .rise{animation:rise .9s var(--ease) both;animation-delay:calc(var(--d,0) * 80ms + 80ms)}
     @keyframes rise{from{opacity:0;transform:translateY(18px);filter:blur(6px)}}
     @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+    .lang{position:fixed;top:16px;right:16px;z-index:5;display:flex;gap:2px;padding:3px;border:1px solid var(--rule-2);border-radius:999px;background:rgb(15 17 23 / .7);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+    .lang button{min-width:40px;height:34px;padding:0 10px;border:0;border-radius:999px;background:transparent;color:var(--ink-3);font-size:13px;font-weight:600;letter-spacing:.04em;transition:color .2s,background-color .2s}
+    .lang button:hover{color:var(--ink)}
+    .lang button[aria-pressed=true]{background:var(--ink);color:#06070b}
+    @media (max-width:520px){.lang{top:12px;right:12px}.home{padding-top:72px}}
     @media (max-width:520px){.home{gap:22px;padding-top:40px}.pill{font-size:14px;padding:10px 14px}.sheet{padding:22px}.acts .btn{flex:1;justify-content:center}}
   </style>
 </head>
@@ -98,23 +103,25 @@
   <div class="grain" aria-hidden="true"></div>
   <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="rgb(124 140 255)"/><stop offset="1" stop-color="rgb(94 214 255)"/></linearGradient></defs></svg>
 
+  <div class="lang" id="lang" role="group" aria-label="Language"><button type="button" data-lang="az" aria-pressed="false">AZ</button><button type="button" data-lang="en" aria-pressed="true">EN</button><button type="button" data-lang="ru" aria-pressed="false">RU</button></div>
+
   <main class="home">
     <svg class="mark rise" viewBox="0 0 48 48" role="img" aria-label="IH monogram"><path d="M8.5 13.5h10M13.5 13.5v21M8.5 34.5h10M25 13.5v21M25 24h14.5M39.5 13.5v21"/><path class="acc" d="M34.5 8.5h5v5"/></svg>
     <h1 class="rise" style="--d:1">Ismayil <span class="grad">Habibov</span></h1>
-    <p class="role rise" style="--d:2">Product Owner · Business Analyst · Fintech</p>
-    <p class="intro rise" style="--d:3">Product strategy, clear requirements and secure integrations for payment ecosystems and digital wallets.</p>
+    <p class="role rise" style="--d:2" data-i18n="role">Product Owner · Business Analyst · Fintech</p>
+    <p class="intro rise" style="--d:3" data-i18n="intro">Product strategy, clear requirements and secure integrations for payment ecosystems and digital wallets.</p>
 
-    <nav class="row rise" style="--d:4" aria-label="Profiles and email">
+    <nav class="row rise" style="--d:4" aria-label="Profiles and email" data-i18n-aria="linksAria">
       <a class="pill" href="https://www.linkedin.com/in/ismayil-habibov-phd-c-50933b212/" target="_blank" rel="noopener noreferrer"><svg class="s" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.2 8.5H2.3V21h2.9V8.5ZM3.75 2.5a1.7 1.7 0 1 0 0 3.4 1.7 1.7 0 0 0 0-3.4ZM21.7 13.8c0-3.7-2-5.4-4.7-5.4-2.2 0-3.2 1.2-3.7 2V8.5h-2.9V21h2.9v-6.2c0-1.6.3-3.1 2.3-3.1s2.1 1.8 2.1 3.2V21h3v-7.2Z"/></svg>LinkedIn</a>
       <a class="pill" href="https://medium.com/@hebibov.2000" target="_blank" rel="noopener noreferrer"><svg class="s" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 6.2c0-.3-.1-.6-.4-.8L.2 3.7V3.4h7.1l5.5 12.1 4.8-12.1H24v.3l-1.2 1.2c-.1.1-.2.3-.2.5v13.2c0 .2.1.4.2.5l1.2 1.2v.3h-7.5v-.3l1.3-1.3c.1-.1.1-.2.1-.4V7.9l-5.7 12.5h-.8L4.8 7.9v8.9c-.1.3 0 .7.2.9l1.7 2v.3H1.9v-.3l1.7-2c.2-.2.3-.6.2-.9V6.5c0-.1-.1-.2-.2-.3Z"/></svg>Medium</a>
       <a class="pill" href="mailto:ismayil.hebibov00@gmail.com"><svg class="o" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m4.5 7 7.5 6 7.5-6"/></svg>Email</a>
     </nav>
 
 
-    <section class="group rise" style="--d:5" id="projects" aria-label="Projects">
-      <span class="label">Projects</span>
+    <section class="group rise" style="--d:5" id="projects" aria-label="Projects" data-i18n-aria="projects">
+      <span class="label" data-i18n="projects">Projects</span>
       <div class="row" id="projectList"></div>
-      <span class="note" id="projectsNote" hidden>More projects are on the way.</span>
+      <span class="note" id="projectsNote" data-i18n="more" hidden>More projects are on the way.</span>
     </section>
   </main>
   <footer class="foot">© <span id="year"></span> Ismayil Habibov</footer>
@@ -125,8 +132,8 @@
       <p id="sheetText"></p>
       <ul id="sheetTags"></ul>
       <div class="acts">
-        <button class="btn" type="button" id="sheetClose">Close</button>
-        <a class="btn main" id="sheetGo" target="_blank" rel="noopener noreferrer" hidden>Open site ↗</a>
+        <button class="btn" type="button" id="sheetClose" data-i18n="close">Close</button>
+        <a class="btn main" id="sheetGo" target="_blank" rel="noopener noreferrer" hidden data-i18n="open">Open site ↗</a>
       </div>
     </div>
   </dialog>
@@ -134,34 +141,63 @@
   <script>
   {
     /* PROJECTS — add an entry to show a new project. Use only facts provided by the owner.
-       Fields: title (required), kind, text, tags[], url, logo (image URL or data URI), role */
+       Fields: title (required), kind, text, tags, url, logo (image URL or data URI), role.
+       kind/text/tags/role may be plain values or {en, az, ru} objects. */
     const projects = [
-      {title:'NetSpeed', kind:'Internet speed test and gaming latency analyzer', url:'https://netspeedapp.com',
+      {title:'NetSpeed', kind:{en:'Internet speed test and gaming latency analyzer',az:'İnternet sürəti testi və oyun gecikməsi analizatoru',ru:'Тест скорости интернета и анализатор игровой задержки'}, url:'https://netspeedapp.com',
        logo:'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20100%20100%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22ring%22%20x1%3D%220%22%20y1%3D%221%22%20x2%3D%221%22%20y2%3D%220%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%2342e0b0%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23248fa0%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%22100%22%20height%3D%22100%22%20rx%3D%2222%22%20fill%3D%22%23080d18%22%2F%3E%3Cg%20transform%3D%22translate%285%203%29%20scale%28.9%29%22%3E%3Cpath%20d%3D%22M84%2054A34%2034%200%200%201%2071.86%2080.05%22%20fill%3D%22none%22%20stroke%3D%22%2323354b%22%20stroke-width%3D%2210%22%20stroke-linecap%3D%22round%22%2F%3E%3Cpath%20d%3D%22M28.14%2080.05A34%2034%200%201%201%2084%2054%22%20fill%3D%22none%22%20stroke%3D%22url%28%23ring%29%22%20stroke-width%3D%2210%22%20stroke-linecap%3D%22round%22%2F%3E%3Cpath%20d%3D%22M50%2054L68.4%2038.6%22%20stroke%3D%22%23eef5ff%22%20stroke-width%3D%227%22%20stroke-linecap%3D%22round%22%2F%3E%3Ccircle%20cx%3D%2250%22%20cy%3D%2254%22%20r%3D%227.5%22%20fill%3D%22%2346e0b1%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E',
-       text:'Tests internet speed, ping and jitter for free, estimates ping to game servers and how long games take to download, and includes an IP lookup. Available in English, Azerbaijani and Russian.',
-       tags:['Speed test','Gaming latency','Download calculator','IP lookup']}
+       text:{en:'Tests internet speed, ping and jitter for free, estimates ping to game servers and how long games take to download, and includes an IP lookup. Available in English, Azerbaijani and Russian.',
+             az:'İnternet sürətini, ping və jitter-i pulsuz ölçür, oyun serverlərinə ping-i və oyunların nə qədər vaxta yüklənəcəyini təxmin edir, həmçinin IP yoxlaması təqdim edir. Azərbaycan, ingilis və rus dillərində mövcuddur.',
+             ru:'Бесплатно измеряет скорость интернета, пинг и джиттер, оценивает пинг до игровых серверов и время загрузки игр, а также показывает данные об IP. Доступен на русском, английском и азербайджанском.'},
+       tags:{en:['Speed test','Gaming latency','Download calculator','IP lookup'],az:['Sürət testi','Oyun gecikməsi','Yükləmə hesablayıcısı','IP yoxlaması'],ru:['Тест скорости','Игровая задержка','Калькулятор загрузки','Проверка IP']}}
     ];
 
+    const T={
+      en:{role:'Product Owner · Business Analyst · Fintech',intro:'Product strategy, clear requirements and secure integrations for payment ecosystems and digital wallets.',projects:'Projects',more:'More projects are on the way.',close:'Close',open:'Open site ↗',linksAria:'Profiles and email',langAria:'Language'},
+      az:{role:'Product Owner · Biznes Analitik · Fintex',intro:'Ödəniş ekosistemləri və rəqəmsal pul kisələri üçün məhsul strategiyası, aydın tələblər və təhlükəsiz inteqrasiyalar.',projects:'Layihələr',more:'Yeni layihələr tezliklə əlavə olunacaq.',close:'Bağla',open:'Sayta keç ↗',linksAria:'Profillər və email',langAria:'Dil'},
+      ru:{role:'Product Owner · Бизнес-аналитик · Финтех',intro:'Продуктовая стратегия, чёткие требования и безопасные интеграции для платёжных экосистем и цифровых кошельков.',projects:'Проекты',more:'Новые проекты скоро появятся.',close:'Закрыть',open:'Открыть сайт ↗',linksAria:'Профили и email',langAria:'Язык'}
+    };
+    let lang='en';
+    const pick=v=>v&&typeof v==='object'&&!Array.isArray(v)?(v[lang]??v.en):v;
     const $=id=>document.getElementById(id);
     const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
     const sheet=$('sheet');
+    let current=null;
     const open=item=>{
+      current=item;
       $('sheetTitle').textContent=item.title;
-      $('sheetKind').textContent=item.kind||item.role||'';
-      $('sheetText').textContent=item.text||'';
-      $('sheetTags').innerHTML=(item.tags||[]).map(t=>`<li>${esc(t)}</li>`).join('');
+      $('sheetKind').textContent=pick(item.kind)||pick(item.role)||'';
+      $('sheetText').textContent=pick(item.text)||'';
+      $('sheetTags').innerHTML=(pick(item.tags)||[]).map(t=>`<li>${esc(t)}</li>`).join('');
       const img=$('sheetImg');img.hidden=!item.logo;if(item.logo)img.src=item.logo;
       const go=$('sheetGo');go.hidden=!item.url;if(item.url)go.href=item.url;
+      if(sheet.open)return;
       if(sheet.showModal)sheet.showModal();else if(item.url)window.open(item.url,'_blank','noopener');
     };
     $('sheetClose').addEventListener('click',()=>sheet.close());
     sheet.addEventListener('click',e=>{if(e.target===sheet)sheet.close();});
 
 
-    $('projectList').innerHTML=projects.map((p,i)=>`<button class="pill" type="button" data-p="${i}">`
-      +(p.logo?`<img src="${esc(p.logo)}" alt="" />`:'')+esc(p.title)+(p.role?`<span class="tag">${esc(p.role)}</span>`:'')+`</button>`).join('');
+    const renderProjects=()=>{$('projectList').innerHTML=projects.map((p,i)=>`<button class="pill" type="button" data-p="${i}">`
+      +(p.logo?`<img src="${esc(p.logo)}" alt="" />`:'')+esc(p.title)+(p.role?`<span class="tag">${esc(pick(p.role))}</span>`:'')+`</button>`).join('');};
     $('projectList').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(b)open(projects[b.dataset.p]);});
     $('projectsNote').hidden=false;
+
+    const setLang=l=>{
+      lang=T[l]?l:'en';
+      document.documentElement.lang=lang;
+      document.querySelectorAll('[data-i18n]').forEach(el=>{el.textContent=T[lang][el.dataset.i18n];});
+      document.querySelectorAll('[data-i18n-aria]').forEach(el=>el.setAttribute('aria-label',T[lang][el.dataset.i18nAria]));
+      $('lang').setAttribute('aria-label',T[lang].langAria);
+      $('lang').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.lang===lang)));
+      renderProjects();
+      if(sheet.open&&current)open(current);
+      try{localStorage.setItem('lang',lang);}catch(e){}
+    };
+    $('lang').addEventListener('click',e=>{const b=e.target.closest('[data-lang]');if(b)setLang(b.dataset.lang);});
+    let saved=null;try{saved=localStorage.getItem('lang');}catch(e){}
+    const nav=(navigator.language||'en').slice(0,2).toLowerCase();
+    setLang(saved||(T[nav]?nav:'en'));
 
     const glow=$('glow');
     if(matchMedia('(pointer:fine)').matches&&!matchMedia('(prefers-reduced-motion:reduce)').matches)
