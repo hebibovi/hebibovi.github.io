@@ -124,8 +124,55 @@
     @media (max-width:520px){.bar{top:12px;right:12px}.home{padding-top:72px}}
     @media (max-width:520px){.home{gap:22px;padding-top:40px}.pill{font-size:14px;padding:10px 14px}.sheet{padding:22px}.acts .btn{flex:1;justify-content:center}}
   </style>
+
+  <style>
+    /* "Dost" look: open sky, a friendly 3D-style buddy, project icons orbiting around him. */
+    :root{--sky1:#0b1430;--sky2:#1c2a5e;--sky3:#3b3f7a;--cloud:rgba(255,255,255,.07);--tile:rgba(255,255,255,.1);--tileb:rgba(255,255,255,.22);
+      --bg:#0b1430;--panel:rgba(255,255,255,.08);--ink:#f3f6ff;--ink-2:rgba(243,246,255,.82);--ink-3:rgba(243,246,255,.62);--rule-2:rgba(243,246,255,.26);--c1:255 214 140;--c2:255 168 196}
+    :root[data-theme=light]{--sky1:#8ec9ff;--sky2:#bfe3ff;--sky3:#fff1dc;--cloud:rgba(255,255,255,.85);--tile:rgba(255,255,255,.72);--tileb:rgba(255,255,255,.95);
+      --bg:#bfe3ff;--panel:rgba(255,255,255,.7);--ink:#11264d;--ink-2:rgba(17,38,77,.82);--ink-3:rgba(17,38,77,.66);--rule-2:rgba(17,38,77,.18);--c1:29 90 220;--c2:120 70 220}
+    body{background:linear-gradient(180deg,var(--sky1) 0%,var(--sky2) 55%,var(--sky3) 100%) fixed}
+    .glow,.grain{display:none}
+    .sky{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+    .stars{position:absolute;inset:0;background-image:radial-gradient(1.2px 1.2px at 12% 18%,#fff,transparent),radial-gradient(1px 1px at 32% 8%,#fff,transparent),radial-gradient(1.4px 1.4px at 68% 14%,#fff,transparent),radial-gradient(1px 1px at 84% 30%,#fff,transparent),radial-gradient(1px 1px at 22% 42%,#fff,transparent),radial-gradient(1.2px 1.2px at 52% 26%,#fff,transparent),radial-gradient(1px 1px at 92% 8%,#fff,transparent),radial-gradient(1px 1px at 6% 66%,#fff,transparent);opacity:.7;transition:opacity .6s}
+    :root[data-theme=light] .stars{opacity:0}
+    .sun{position:absolute;top:9%;right:12%;width:90px;height:90px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fffbe8,#ffe29a 55%,#ffc46b);box-shadow:0 0 80px 20px rgba(255,214,120,.35)}
+    :root:not([data-theme=light]) .sun{background:radial-gradient(circle at 35% 35%,#fff,#dfe6ff 60%,#aab6e8);box-shadow:0 0 60px 10px rgba(200,210,255,.18);width:64px;height:64px}
+    .cloud{position:absolute;height:44px;border-radius:44px;background:var(--cloud);filter:blur(.5px);animation:drift linear infinite}
+    .cloud::before,.cloud::after{content:"";position:absolute;background:inherit;border-radius:50%}
+    .cloud::before{width:54%;height:150%;left:14%;bottom:30%}.cloud::after{width:38%;height:120%;right:14%;bottom:30%}
+    @keyframes drift{from{transform:translateX(-30vw)}to{transform:translateX(130vw)}}
+
+    .home{gap:18px;padding-top:40px}
+    .mark{display:none}
+    .stage{position:relative;width:min(440px,92vw);height:min(330px,70vw);margin-bottom:4px}
+    .buddy{position:absolute;left:50%;top:50%;width:46%;transform:translate(-50%,-52%);z-index:5;animation:bob 4s ease-in-out infinite;cursor:pointer}
+    .buddy svg{display:block;width:100%;overflow:visible}
+    @keyframes bob{50%{transform:translate(-50%,-58%)}}
+    .shadow{position:absolute;left:50%;bottom:12%;width:30%;height:16px;border-radius:50%;background:rgba(10,20,50,.28);filter:blur(6px);transform:translateX(-50%);animation:sh 4s ease-in-out infinite}
+    @keyframes sh{50%{transform:translateX(-50%) scale(.82);opacity:.7}}
+    .buddy .lid{transform-box:fill-box;transform-origin:center;animation:blink 5s infinite}
+    @keyframes blink{0%,94%,100%{transform:scaleY(0)}97%{transform:scaleY(1)}}
+    .buddy .arm{transform-box:fill-box;transform-origin:10% 90%}
+    .buddy.wave .arm{animation:wave .9s ease-in-out 2}
+    @keyframes wave{25%{transform:rotate(-28deg)}75%{transform:rotate(12deg)}}
+    .orb{position:absolute;left:50%;top:50%;width:58px;height:58px;margin:-29px 0 0 -29px;border-radius:18px;display:grid;place-items:center;
+      background:var(--tile);border:1px solid var(--tileb);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+      box-shadow:0 12px 28px -10px rgba(10,20,60,.35),inset 0 1px 0 rgba(255,255,255,.4);color:var(--ink);will-change:transform}
+    .orb svg,.orb img{width:28px;height:28px}
+    .orb img{border-radius:8px}
+    a.orb:hover{border-color:rgb(var(--c1))}
+    .pill{background:var(--panel);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+    @media (max-width:520px){.sun{width:56px!important;height:56px!important;top:12%;right:6%}}
+    @media (prefers-reduced-motion:reduce){.buddy,.shadow,.cloud,.buddy .lid{animation:none}}
+  </style>
 </head>
 <body>
+  <div class="sky" aria-hidden="true"><div class="stars"></div><div class="sun"></div>
+    <div class="cloud" style="top:14%;width:160px;animation-duration:90s;animation-delay:-20s"></div>
+    <div class="cloud" style="top:30%;width:110px;animation-duration:70s;animation-delay:-55s;opacity:.8"></div>
+    <div class="cloud" style="top:62%;width:200px;animation-duration:120s;animation-delay:-80s;opacity:.7"></div>
+    <div class="cloud" style="top:80%;width:130px;animation-duration:100s;animation-delay:-10s;opacity:.6"></div></div>
   <div class="glow" id="glow" aria-hidden="true"></div>
   <div class="grain" aria-hidden="true"></div>
 
@@ -135,7 +182,36 @@
   </div>
 
   <main class="home">
-    <svg class="mark rise" viewBox="0 0 48 48" role="img" aria-label="IH monogram"><rect class="frame" x="1.5" y="1.5" width="45" height="45" rx="13"/><path d="M12.5 15h7M16 15v18M12.5 33h7M25.5 15v18M35.5 15v18M25.5 24h10"/></svg>
+    <div class="stage rise" style="--d:0" id="stage">
+      <div class="shadow"></div>
+      <div class="buddy" id="buddy" role="img" aria-label="A friendly character waving">
+        <svg viewBox="0 0 200 220">
+          <defs>
+            <radialGradient id="bd" cx="38%" cy="30%" r="75%"><stop offset="0" stop-color="#fff6ea"/><stop offset=".55" stop-color="#ffd2a6"/><stop offset="1" stop-color="#e79a6e"/></radialGradient>
+            <radialGradient id="hd" cx="40%" cy="28%" r="70%"><stop offset="0" stop-color="#7d8dff"/><stop offset="1" stop-color="#3940b8"/></radialGradient>
+            <radialGradient id="sh" cx="35%" cy="25%" r="80%"><stop offset="0" stop-color="#6fe2c4"/><stop offset="1" stop-color="#1f8f8a"/></radialGradient>
+          </defs>
+          <path class="arm" d="M150 140 q30 -20 30 -52" stroke="#e79a6e" stroke-width="16" stroke-linecap="round" fill="none"/>
+          <circle class="arm" cx="180" cy="86" r="12" fill="url(#bd)"/>
+          <path d="M50 140 q-22 18 -18 44" stroke="#e7a07a" stroke-width="16" stroke-linecap="round" fill="none"/>
+          <path d="M48 130 q52 -26 104 0 l8 70 q-60 22 -120 0z" fill="url(#sh)"/>
+          <ellipse cx="100" cy="82" rx="62" ry="64" fill="url(#bd)"/>
+          <path d="M38 78 q4 -60 64 -60 q58 2 60 58 q-16 -26 -46 -30 q-36 2 -78 32z" fill="url(#hd)"/>
+          <g id="eyes"><ellipse cx="78" cy="88" rx="8" ry="10" fill="#1b2142"/><ellipse cx="122" cy="88" rx="8" ry="10" fill="#1b2142"/>
+            <circle cx="81" cy="84" r="2.6" fill="#fff"/><circle cx="125" cy="84" r="2.6" fill="#fff"/></g>
+          <ellipse class="lid" cx="78" cy="88" rx="9" ry="11" fill="#ffd2a6"/><ellipse class="lid" cx="122" cy="88" rx="9" ry="11" fill="#ffd2a6"/>
+          <ellipse cx="64" cy="108" rx="9" ry="5" fill="#ff8fa0" opacity=".45"/><ellipse cx="136" cy="108" rx="9" ry="5" fill="#ff8fa0" opacity=".45"/>
+          <path d="M88 112 q12 11 24 0" stroke="#1b2142" stroke-width="4" stroke-linecap="round" fill="none"/>
+        </svg>
+      </div>
+      <button class="orb" type="button" data-p="0" aria-label="NetSpeed"><img alt="" id="orbNs" /></button>
+      <a class="orb" href="https://www.linkedin.com/in/ismayil-habibov-phd-c-50933b212/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9.5h4V21H3zM9.5 9.5h3.8v1.6h.05c.53-1 1.83-2.05 3.77-2.05 4.03 0 4.78 2.65 4.78 6.1V21h-4v-5.1c0-1.22-.02-2.79-1.7-2.79-1.7 0-1.96 1.33-1.96 2.7V21h-4z"/></svg></a>
+      <a class="orb" href="https://medium.com/@hebibov.2000" target="_blank" rel="noopener noreferrer" aria-label="Medium"><svg viewBox="0 0 24 24" fill="currentColor"><ellipse cx="7" cy="12" rx="6" ry="6.2"/><ellipse cx="16.6" cy="12" rx="3" ry="5.8"/><ellipse cx="21.6" cy="12" rx="1.1" ry="5.2"/></svg></a>
+      <a class="orb" href="mailto:ismayil.hebibov00@gmail.com" aria-label="Email"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/></svg></a>
+      <span class="orb" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="10" y="4" width="5" height="10" rx="1.5"/><rect x="17" y="4" width="4" height="13" rx="1.5"/></svg></span>
+      <span class="orb" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18M6 16l4-5 3 3 5-7"/><path d="M15 7h3v3"/></svg></span>
+      <span class="orb" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="2.5" y="5.5" width="19" height="13" rx="2.5"/><path d="M2.5 10h19M6 15h4"/></svg></span>
+    </div>
     <h1 class="rise" style="--d:1">Ismayil <span class="grad">Habibov</span></h1>
     <p class="role rise" style="--d:2" data-i18n="role">Product Owner · Business Analyst · Fintech</p>
     <p class="intro rise" style="--d:3" data-i18n="intro">Building digital products through product strategy, business analysis and fintech integrations.</p>
@@ -251,6 +327,29 @@
 
     $('year').textContent=new Date().getFullYear();
   }
+  </script>
+
+  <script>
+  (()=>{
+    const stage=document.getElementById('stage'),buddy=document.getElementById('buddy'),eyes=document.getElementById('eyes');
+    const orbs=[...stage.querySelectorAll('.orb')];
+    const ns=document.querySelector('#projectList img');document.getElementById('orbNs').src=ns?ns.src:'';
+    stage.querySelector('[data-p]').addEventListener('click',()=>document.querySelector('#projectList [data-p="0"]').click());
+    const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let t=0,last=performance.now(),hover=false;
+    orbs.forEach(o=>{o.addEventListener('mouseenter',()=>hover=true);o.addEventListener('mouseleave',()=>hover=false);o.addEventListener('focus',()=>hover=true);o.addEventListener('blur',()=>hover=false);});
+    const place=()=>{const w=stage.clientWidth,h=stage.clientHeight,rx=w*.44,ry=h*.2;
+      orbs.forEach((o,i)=>{const a=t+i*Math.PI*2/orbs.length,z=Math.sin(a),y=Math.cos(a*2)*6;
+        const sc=.72+.28*(z+1)/2;o.style.transform=`translate(${Math.cos(a)*rx}px,${z*ry+y}px) scale(${sc})`;
+        o.style.zIndex=z>0?8:2;o.style.opacity=.55+.45*(z+1)/2;});};
+    const loop=now=>{const dt=Math.min(50,now-last);last=now;if(!hover&&!still)t+=dt*.00028;place();requestAnimationFrame(loop);};
+    requestAnimationFrame(loop);
+    addEventListener('pointermove',e=>{const r=buddy.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height*.4;
+      const dx=Math.max(-1,Math.min(1,(e.clientX-cx)/300)),dy=Math.max(-1,Math.min(1,(e.clientY-cy)/300));
+      eyes.setAttribute('transform',`translate(${dx*5} ${dy*4})`);});
+    const wave=()=>{buddy.classList.remove('wave');void buddy.offsetWidth;buddy.classList.add('wave');};
+    buddy.addEventListener('click',wave);setTimeout(wave,1200);
+  })();
   </script>
 </body>
 </html>
