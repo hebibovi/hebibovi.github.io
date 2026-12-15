@@ -69,57 +69,7 @@ function cabin(g,w,h,d,mat,x,y,z){const M=gxMats();g.add(rbox(w,h,d,0.25,mat,x,y
   g.add(bx(w*0.9,0.04,0.25,M.plastic,x,y+h*0.42,z-d/2-0.05));   // qabaq bamper/haşiyə
   return g}
 
-// ================= JET BRIDGE =================
-function makeJetBridge(A,door,f,l,h){
-  const M=gxMats(),B={x:door.x+l.x*22+f.x*6,z:door.z+l.z*22+f.z*6},y=A.elev;
-  const g=new THREE.Group();g.position.set(B.x,y,B.z);scene.add(g);
-  const dx=door.x-B.x,dz=door.z-B.z,D=Math.hypot(dx,dz);
-  // Rotunda: beton sütun + fırlanan dairəvi otaq, terminala sabit dəhliz
-  const col=new THREE.Mesh(new THREE.CylinderGeometry(0.85,1.0,h+0.2,20),M.concrete);col.position.y=(h+0.2)/2;col.castShadow=true;g.add(col);
-  const rot=new THREE.Mesh(new THREE.CylinderGeometry(2.7,2.7,3.3,32),M.bridge);rot.position.y=h+1.55;rot.castShadow=true;g.add(rot);
-  const ring=new THREE.Mesh(new THREE.CylinderGeometry(2.74,2.74,0.9,32,1,true),M.glass);ring.position.y=h+2.1;g.add(ring);
-  const cap=new THREE.Mesh(new THREE.CylinderGeometry(2.9,2.9,0.25,32),M.steel);cap.position.y=h+3.3;cap.castShadow=true;g.add(cap);
-  {const fx=new THREE.Group();fx.rotation.y=Math.atan2(l.x,l.z);g.add(fx);           // sabit dəhliz terminala tərəf
-    const L=10;fx.add(bx(3.6,3.1,L,M.bridge,0,h+1.55,2.2+L/2));fx.add(bx(3.8,0.3,L,M.steel,0,h+3.25,2.2+L/2));
-    [4,8].forEach(z=>{const p=new THREE.Mesh(new THREE.CylinderGeometry(0.35,0.4,h,12),M.concrete);p.position.set(0,h/2,2.2+z);p.castShadow=true;fx.add(p)})}
-  // Qolu: teleskopik 3 seksiya
-  const arm=new THREE.Group();arm.position.y=h;arm.rotation.y=Math.atan2(-dx,-dz);g.add(arm);
-  const lenR=Math.max(9,D-10),lenD=D-2.4,S0=Math.max(5,(Math.max(lenR,lenD)-2.6)/2.3);
-  const secs=[[3.9,3.25],[3.6,3.0],[3.3,2.78]].map(([w,hh],i)=>{const s=new THREE.Group();arm.add(s);
-    const t=M.bridgeTex.clone();t.needsUpdate=true;t.repeat.set(S0/6,1);const mat=M.bridge.clone();mat.map=t;
-    const wall=bx(w,hh,S0,mat,0,hh/2-0.15,-S0/2);s.add(wall);
-    s.add(bx(w+0.12,0.18,S0,M.steel,0,hh-0.06,-S0/2));            // dam haşiyəsi
-    s.add(bx(w-0.1,0.25,S0,M.darkMetal,0,-0.2,-S0/2));             // alt rama
-    for(let z=0.4;z<S0;z+=1.6)s.add(bx(w+0.06,0.08,0.12,M.steel,0,hh-0.28,-z));   // dam qabırğaları
-    return s});
-  // Kabina + körük (canopy)
-  const cab=new THREE.Group();arm.add(cab);
-  cab.add(rbox(4.4,3.4,3.2,0.3,M.bridge,0,1.55,0));
-  cab.add(bx(4.46,1.0,2.6,M.glass,0,2.25,0.1));
-  cab.add(bx(4.2,0.2,0.4,M.hazard,0,-0.05,-1.6));
-  const bel=bx(3.8,3.0,1.0,M.bellows,0,1.4,-2.0);cab.add(bel);
-  cab.add(bx(4.0,0.25,1.1,M.rubber,0,-0.05,-2.0));
-  const lamp=bx(0.3,0.2,0.2,M.lightW,1.6,3.2,-1.4);cab.add(lamp);
-  // Xidmət pilləkəni (kabinanın yanında)
-  {const stg=new THREE.Group();stg.position.set(2.5,0,0.4);cab.add(stg);const n=Math.max(6,Math.round(h/0.22));
-    for(let i=0;i<n;i++)stg.add(bx(0.9,0.05,0.28,M.tread,0.45,-i*h/n,i*0.26));
-    [0,0.9].forEach(x=>{const rail=bx(0.05,0.05,Math.hypot(h,n*0.26),M.paintY,x,-h/2+0.9,n*0.13);rail.rotation.x=Math.atan2(h,n*0.26);stg.add(rail)})}
-  // Hərəkət dayağı: iki sütun + təkər arabacığı + idarə qutusu
-  const drive=new THREE.Group();arm.add(drive);
-  [-1,1].forEach(s=>{const p=new THREE.Mesh(new THREE.CylinderGeometry(0.22,0.22,h,12),M.steel);p.position.set(s*1.1,-h/2,0);p.castShadow=true;drive.add(p);
-    const sl=new THREE.Mesh(new THREE.CylinderGeometry(0.3,0.3,h*0.45,12),M.paintY);sl.position.set(s*1.1,-h*0.78,0);drive.add(sl)});
-  drive.add(bx(3.4,0.45,1.0,M.paintY,0,-h+0.95,0));drive.add(bx(1.2,1.0,0.9,M.paintW,0,-h+1.6,0.8));
-  [-1,1].forEach(s=>{const wh=gxWheel(0.55,0.45);wh.position.set(s*1.45,-h+0.55,0);drive.add(wh)});
-  drive.add(bx(3.6,0.12,0.3,M.hazard,0,-h+1.22,-0.55));
-  const jb={g,arm,B,D,h,lenR,lenD,len:0,
-    setLen(Lr){jb.len=Lr;const span=Math.max(0,Lr-2.6-S0);secs.forEach((s,i)=>s.position.z=-(2.6+i*span/2));
-      const end=2.6+span+S0;cab.position.z=-Math.max(Lr,end)+1.4;drive.position.z=-(2.6+span+S0*0.55)},
-    pathTo(t){return {x:B.x+dx/D*t,z:B.z+dz/D*t}}};
-  secs.forEach(s=>gxBake(s));gxBake(cab);gxBake(drive);gxBake(g,[arm]);
-  jb.setLen(lenR);return jb}
-
-// ================= XİDMƏT MAŞINLARI =================
-// Pushback yedək maşını (alçaq gövdə, yan kabina, mayak, buksir qolu)
+// Sərnişin körpüsü (terminala bağlı, bütün stand-larda) → index.html makeJetBridge; materiallar gxBridgeSkin ilə
 function makeTug(){const M=gxMats(),g=new THREE.Group();
   g.add(rbox(3.0,1.1,6.6,0.35,M.paintY,0,0.95,0));
   g.add(bx(3.05,0.28,0.4,M.hazard,0,0.75,-3.25));g.add(bx(3.05,0.28,0.4,M.hazard,0,0.75,3.25));
@@ -228,26 +178,31 @@ function makePerson(vest){if(!PX.leg){PX.leg=new THREE.BoxGeometry(0.15,0.82,0.1
   scene.add(g);return g}
 
 // ================= YER XİDMƏTİ (stand-da) =================
-function setupGround(A,stand){
-  const G={pax:[],spawned:0,boarded:0,t:0,vis:Math.min(48,Math.round(ac.pax/5)),tugOff:0,extra:[],crew:[]},y=A.elev,d=ac.door,wide=ac.code!=='C';
+function setupGround(A,stand,mode){mode=mode||'dep';
+  const G={mode,pax:[],spawned:0,boarded:0,t:0,tc:0,vis:Math.min(48,Math.round(ac.pax/5)),tugOff:0,extra:[],crew:[]},y=A.elev,d=ac.door,wide=ac.code!=='C';
   const door=L2W(-d.r-0.3,-ac.L/2+d.back);G.doorY=y+d.h;
   const f={x:-Math.sin(st.yaw),z:-Math.cos(st.yaw)},l={x:-Math.cos(st.yaw),z:Math.sin(st.yaw)};G.f=f;G.l=l;
   const put=(o,lx,lz,rot)=>{const p=L2W(lx,lz);o.position.set(p.x,y,p.z);o.rotation.y=st.yaw+(rot||0);return o};
-  if(stand.type==='contact'){G.jb=makeJetBridge(A,door,f,l,d.h);G.jb.setLen(G.jb.lenD);
-    G.path=t=>{const p=G.jb.pathTo(Math.min(t,G.jb.D-0.5));return {x:p.x,y:G.doorY,z:p.z,len:G.jb.D-0.5}}}
+  if(stand.type==='contact'){
+    // Gövdənin real səthini şüa ilə tap: kabinin körüyü gövdəyə tam söykənsin
+    plane.position.set(st.x,st.y+plane.userData.yOff,st.z);plane.rotation.set(0,st.yaw,0);plane.updateMatrixWorld(true);
+    const rc=new THREE.Raycaster(new THREE.Vector3(door.x+l.x*9,G.doorY+1.0,door.z+l.z*9),new THREE.Vector3(-l.x,0,-l.z),0,16);
+    const hit=rc.intersectObject(plane,true).find(h=>h.object.visible!==false);
+    const surf=hit?{x:hit.point.x,z:hit.point.z}:door;G.surf=surf;
+    G.jb=stand.jb||(stand.jb=makeJetBridge(A,door,f,l));G.jb.dockTo(surf,d.h,f,l,hit?2.3:2.45);G.jb.set(mode==='dep'?1:0);G.path=G.jb.path()}
   else{G.stairs=makeStairs({x:door.x,z:door.z},l,d.h);G.stairs.position.y=y;
     const bot={x:door.x+l.x*G.stairs.userData.bottom,z:door.z+l.z*G.stairs.userData.bottom};
     const busP={x:door.x+l.x*30-f.x*4,z:door.z+l.z*30-f.z*4};G.bus=makeBus(busP,st.yaw);G.bus.position.y=y;
-    const segs=[[busP.x+f.x*2-l.x*1.6,y,busP.z+f.z*2-l.z*1.6],[bot.x,y,bot.z],[door.x,G.doorY,door.z]];
-    const d1=Math.hypot(segs[1][0]-segs[0][0],segs[1][2]-segs[0][2]),d2=Math.hypot(bot.x-door.x,bot.z-door.z,d.h);
-    G.path=t=>{let a,b,u;if(t<d1){a=segs[0];b=segs[1];u=t/d1}else{a=segs[1];b=segs[2];u=Math.min(1,(t-d1)/d2)}
-      return {x:a[0]+(b[0]-a[0])*u,y:a[1]+(b[1]-a[1])*u,z:a[2]+(b[2]-a[2])*u,len:d1+d2}}}
+    G.path=polyPath([{x:busP.x+f.x*2-l.x*1.6,y,z:busP.z+f.z*2-l.z*1.6},{x:bot.x,y,z:bot.z},{x:door.x,y:G.doorY,z:door.z},{x:door.x-l.x*1.2,y:G.doorY,z:door.z-l.z*1.2}]);
+    if(mode==='arr'){G.stairsHome=G.stairs.position.clone();G.busHome=G.bus.position.clone();
+      G.stairs.position.addScaledVector(new THREE.Vector3(l.x,0,l.z),28);G.bus.position.addScaledVector(new THREE.Vector3(-f.x,0,-f.z),70)}}
   const half=ac.L/2;
   // Katerinq (sağ arxa qapı), bant yükləyici + baqaj (sağ ön/arxa yük), yanacaq (sağ qanad), GPU (burun)
-  G.cat=put(makeCatering(),d.r+5.6,half-ac.L*0.12,-Math.PI/2);G.catH=d.h;
+  if(mode==='dep'){G.cat=put(makeCatering(),d.r+5.6,half-ac.L*0.12,-Math.PI/2);G.catH=d.h}
   G.belt=put(makeBeltLoader(wide?3.0:2.1),d.r+5.0,-half+ac.L*0.3,-Math.PI/2);
   G.bag=put(makeBaggage(wide),d.r+12,-half+ac.L*0.22,0);
-  G.fuel=put(makeFuel(),ac.S*0.24,ac.L*0.02,Math.PI/2);
+  if(mode==='dep')G.fuel=put(makeFuel(),ac.S*0.24,ac.L*0.02,Math.PI/2);
+  else{G.bagHome=G.bag.position.clone();G.bag.position.addScaledVector(new THREE.Vector3(-l.x,0,-l.z),40)}
   G.gpu=put(makeGPU(),1.8,-half+3,0.3);
   G.cones=[[0,-half-1.5],[ac.S*0.31,-ac.L*0.02],[-ac.S*0.31,-ac.L*0.02],[ac.S/2+1,ac.L*0.08],[-ac.S/2-1,ac.L*0.08],[0,half+1.5]].map(([x,z])=>put(makeCone(),x,z));
   // Yer heyəti (narıncı jilet)
@@ -261,13 +216,23 @@ function updGround(T,dt){const G=T.G;if(!G)return;G.t+=dt;
     if(G.spawned<total&&G.t>G.spawned*1.25){const p=makePerson(false);p.userData.t=0;G.pax.push(p);G.spawned++}
     if(G.cat)G.cat.userData.setLift(Math.min(G.catH,G.t*0.5));
   }
-  for(const p of G.pax){if(!p.visible)continue;p.userData.t+=dt*1.35;const q=G.path(p.userData.t);p.position.set(q.x,q.y,q.z);
-    const q2=G.path(p.userData.t+0.5);p.rotation.y=Math.atan2(q2.x-q.x,q2.z-q.z);p.userData.walk(p.userData.t*4.2);
-    if(p.userData.t>=q.len){p.visible=false;G.boarded++}}
+  // Gəliş: körpü/pilləkən qoşulur, sonra sərnişinlər qapıdan çıxıb terminala (avtobusa) gedir
+  if(T.stage==='dock'){G.tc+=dt;const k=clamp(G.tc/10,0,1);
+    if(G.jb)G.jb.set(k);
+    if(G.stairs){const e=k*k*(3-2*k);G.stairs.position.lerp(G.stairsHome,Math.min(1,dt*0.6+e*0.02));G.bus.position.lerp(G.busHome,Math.min(1,dt*0.5))}
+    if(G.bagHome)G.bag.position.lerp(G.bagHome,Math.min(1,dt*0.5));
+    if(G.tc>11){T.stage='deboard';G.t=0}}
+  if(T.stage==='deboard'){
+    if(G.spawned<total&&G.t>G.spawned*1.2){const p=makePerson(false);p.userData.t=0;p.userData.rev=true;G.pax.push(p);G.spawned++}}
+  for(const p of G.pax){if(!p.visible)continue;p.userData.t+=dt*1.35;
+    const len=G.path(0).len,tt=p.userData.rev?len-p.userData.t:p.userData.t,q=G.path(tt),q2=G.path(p.userData.rev?tt-0.5:tt+0.5);
+    p.position.set(q.x,q.y,q.z);p.rotation.y=Math.atan2(q2.x-q.x,q2.z-q.z);p.userData.walk(p.userData.t*4.2);
+    if(p.userData.t>=len){p.visible=false;G.boarded++}}
+  if(T.stage==='deboard'&&G.boarded>=total){T.stage='arrived';G.tc=0}
   G.crew.forEach((c,i)=>{c.userData.walk(Math.sin(G.t*0.7+i)*0.6);c.rotation.y+=Math.sin(G.t*0.3+i)*dt*0.3});
   if(T.stage==='board'&&G.boarded>=total){T.stage='close';G.tc=0}
   if(T.stage==='close'){G.tc+=dt;const k=Math.min(1,G.tc/6);
-    if(G.jb)G.jb.setLen(G.jb.lenD+(G.jb.lenR-G.jb.lenD)*k);
+    if(G.jb)G.jb.set(1-k);
     if(G.cat)G.cat.userData.setLift(G.catH*(1-k));
     G.vehicles.forEach(v=>{const away=(v===G.stairs||v===G.bus)?G.l:{x:-G.l.x,z:-G.l.z},sp=(v===G.stairs||v===G.bus)?(k>0.2?6:0):6*k;v.position.x+=away.x*dt*sp;v.position.z+=away.z*dt*sp});
     if(G.tc>8){G.vehicles.forEach(v=>v.visible=false);G.pax.forEach(p=>scene.remove(p));G.pax=[];T.stage='ready';G.tug.visible=true;

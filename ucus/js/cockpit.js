@@ -332,6 +332,7 @@ function updCockpit(dt){
   CKP.lever.position.y=st.gearT?-0.06:0.06;
   const down=st.gearA>0.99,tr=Math.abs(st.gearT-st.gearA)>0.005;CKP.glights.forEach(m=>m.material.color.setHex(down?0x22ff55:tr?0xff3020:0x101410));
   cockpit.updateMatrixWorld();
-  camera.position.copy(cockpit.localToWorld(new THREE.Vector3(-0.55,0,0)));
-  camera.quaternion.copy(plane.quaternion).multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(-0.13+look.pitch,-look.yaw,0,"YXZ")));
+  // camMode 1 = geniş görünüş (oturacaqların arxasından), 2 = pilot gözü
+  const wideV=camMode===1;camera.position.copy(cockpit.localToWorld(wideV?new THREE.Vector3(0,0.28,1.08):new THREE.Vector3(-0.55,0,0)));
+  camera.quaternion.copy(plane.quaternion).multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler((wideV?-0.3:-0.13)+look.pitch,-look.yaw,0,"YXZ")));
 }
