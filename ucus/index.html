@@ -1685,14 +1685,14 @@ function buildCockpit(){
       sh2.holes.push(inn);const gg=new THREE.ShapeGeometry(sh2,6);gg.applyMatrix4(Mx);const rm=new THREE.Mesh(gg,rubber);rm.position.addScaledVector(N,0.064);g.add(rm)});return m};
   {const O=V(0,-0.095,-0.995),Vd=V(0,0.53,0.41).normalize();
     const L=[[-1.07,0.03],[-0.06,0.03],[-0.06,0.63],[-0.9,0.585]],Rr=L.map(p=>[-p[0],p[1]]).reverse();
-    surf(O,V(1,0,0),Vd,[[-1.32,-0.08],[1.32,-0.08],[1.32,0.78],[-1.32,0.78]],[L,Rr],frame)}
+    surf(O,V(1,0,0),Vd,[[-1.7,-0.35],[1.7,-0.35],[1.7,1.15],[-1.7,1.15]],[L,Rr],frame)}
   [-1,1].forEach(s=>{const O=V(s*1.24,-0.16,-0.93),U=V(0,0,1),Vd=V(-s*0.14,0.62,0).normalize();
     const h1=[[0.08,0.06],[0.74,0.06],[0.74,0.56],[0.2,0.6]],h2=[[0.88,0.08],[1.32,0.08],[1.32,0.5],[0.88,0.53]];
-    const fix=hs=>s>0?hs:hs.slice().reverse();surf(O,U,Vd,[[-0.08,-0.62],[2.0,-0.62],[2.0,0.8],[-0.08,0.8]],[fix(h1),fix(h2)],wall);
+    const fix=hs=>s>0?hs:hs.slice().reverse();surf(O,U,Vd,[[-0.45,-0.95],[2.9,-0.95],[2.9,1.05],[-0.45,1.05]],[fix(h1),fix(h2)],wall);
     // günlük (sun visor) – tünd şəffaf
     const vz=new THREE.Mesh(new THREE.PlaneGeometry(0.45,0.2),new THREE.MeshStandardMaterial({color:0x2a2418,transparent:true,opacity:0.55,side:THREE.DoubleSide}));vz.position.set(s*1.12,0.38,-0.5);vz.rotation.y=s*Math.PI/2;g.add(vz)});
   // ---------- Overhead panel ----------
-  box(2.6,0.04,1.7,wall,0,0.62,0.27);
+  box(3.4,0.04,3.2,wall,0,0.63,0.35);
   {const ow=1024,oh=1280,o=T(ow,oh,(x,w,h)=>{CKD.paint(x,w,h,'#9aa8b4','#8c9aa6');CKD.noise(x,w,h,8);
       const grp=[['ADIRS',0,0,480,190],['FLT CTL',490,0,534,190],['EVAC',0,200,250,120],['EMER ELEC',260,200,330,120],['GPWS',600,200,424,120],['RCDR · OXY',0,330,1024,110],
         ['HYD',0,450,330,170],['FUEL',340,450,684,170],['ELEC',0,630,620,220],['AIR COND',630,630,394,220],['ANTI ICE',0,860,330,130],['ENG',340,860,250,130],['APU',600,860,424,130],
@@ -1710,7 +1710,7 @@ function buildCockpit(){
   const sideT=T(256,768,(x,w,h)=>{CKD.paint(x,w,h,'#96a4b0','#8593a0');CKD.noise(x,w,h,8);CKD.seam(x,0,0,w,300);CKD.seam(x,0,300,w,468);
     CKD.knob(x,70,110,34,'');CKD.label(x,'STEERING',70,165,11);CKD.pb(x,150,60,80,40,['LOUD','#f2f4f6'],['SPKR','#f2f4f6']);CKD.knob(x,190,150,18,'');
     x.fillStyle='#0d0f10';x.beginPath();x.arc(128,450,60,0,7);x.fill();CKD.label(x,'SIDESTICK',128,530,11);CKD.pb(x,40,600,80,40,['SWITCHING','#f2f4f6']);CKD.pb(x,136,600,80,40,['OXY MASK','#f2f4f6'])});
-  [-1,1].forEach(s=>{box(0.06,0.92,2.0,wall,s*1.27,-0.62,0.05);
+  [-1,1].forEach(s=>{box(0.06,0.92,3.2,wall,s*1.27,-0.62,0.45);
     const cs=box(0.3,0.08,1.05,panelD,s*1.08,-0.47,-0.2);const top=plane(sideT,0.28,1.0,g,s*1.08,-0.428,-0.2,{});top.rotation.x=-Math.PI/2;top.rotation.z=s>0?Math.PI:0;
     box(0.12,0.05,0.34,seatM,s*1.06,-0.39,0.08);
     const tl=new THREE.Group();tl.position.set(s*1.08,-0.42,-0.6);g.add(tl);const tw=new THREE.Mesh(new THREE.TorusGeometry(0.055,0.012,8,24),knob);tw.rotation.x=Math.PI/2;tl.add(tw);cyl(0.012,0.06,knob,0,0.02,0.04,tl);
