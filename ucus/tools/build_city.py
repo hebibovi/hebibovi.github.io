@@ -82,6 +82,48 @@ for city, rows in B.items():
         col = 3 if h > 45 and rnd > 0.3 else (4 if area < 220 and h < 8 and rnd > 0.45 else int(rnd * 3))
         base = elev(lat, lon)
         blds.append((pts, h, base, col, 1 if big else 0))
+    # ---- Xəritədə bina olmayan yaşayış küçələri boyunca kiçik evlər (yalnız boş yerlərdə) ----
+    RD = os.path.join(src, 'city_roads.json')
+    if os.path.exists(RD):
+        from shapely.strtree import STRtree
+        from shapely.geometry import LineString, box as sbox
+        from shapely import affinity
+        roads = json.load(open(RD))[city]
+        lines = []; resid = []
+        for r in roads:
+            pts2 = [ll2w(lat, lon) for lon, lat in r['p']]
+            if len(pts2) < 2: continue
+            ln = LineString(pts2); lines.append(ln)
+            if r['c'] in ('residential', 'unclassified', 'living_street'): resid.append(ln)
+        bt = STRtree([Polygon(b[0]) for b in blds]); rt = STRtree(lines)
+        R0 = 17000 if city == 'BAK' else 9000; cap = 40000 if city == 'BAK' else 25000
+        airports = [ll2w(40.4675, 50.0467), ll2w(40.7377, 46.3176)]
+        taken = set(); added = 0
+        for ln in resid:
+            if added >= cap: break
+            L = ln.length
+            for d in [x * 17.0 + 8 for x in range(int(L // 17))]:
+                if added >= cap: break
+                p0 = ln.interpolate(d); p1 = ln.interpolate(min(L, d + 1)); tx, tz = p1.x - p0.x, p1.y - p0.y; tl = math.hypot(tx, tz) or 1; tx /= tl; tz /= tl
+                for side in (-1, 1):
+                    rnd = hrand(round(p0.x), round(p0.y), side)
+                    if rnd < 0.18: continue
+                    wd = 7 + rnd * 4; dp = 8 + hrand(side, round(p0.y)) * 5; off = 3.5 + 1.5 + dp / 2 + 1
+                    cxh = p0.x - tz * off * side; czh = p0.y + tx * off * side
+                    if math.hypot(cxh - cx, czh - cz) > R0 or any(math.hypot(cxh - a[0], czh - a[1]) < 2800 for a in airports): continue
+                    k = (round(cxh / 11), round(czh / 11))
+                    if k in taken: continue
+                    fp = Polygon([(-wd / 2, -dp / 2), (wd / 2, -dp / 2), (wd / 2, dp / 2), (-wd / 2, dp / 2)])
+                    fp = affinity.rotate(fp, math.atan2(tz, tx), origin=(0, 0), use_radians=True); fp = affinity.translate(fp, cxh, czh)
+                    if bt.query(fp.buffer(6), predicate='intersects').size or rt.query(fp.buffer(2), predicate='intersects').size: continue
+                    lat = LAT0 - czh / MZ; lon = LON0 + cxh / MX; base = elev(lat, lon)
+                    if base < -26.5: continue
+                    pts = list(fp.exterior.coords)[:-1]
+                    s2 = sum(pts[i][0] * pts[(i + 1) % 4][1] - pts[(i + 1) % 4][0] * pts[i][1] for i in range(4))
+                    if s2 > 0: pts = pts[::-1]
+                    h = 3.4 + rnd * 3.4; col = 4 if rnd > 0.3 else 1
+                    blds.append((pts, h, base, col, 0)); taken.add(k); added += 1
+        print(city, 'əlavə evlər', added, flush=True)
     blds.sort(key=lambda b: -b[4])
     # Ağaclar: park/meşə sahələri
     trees = []

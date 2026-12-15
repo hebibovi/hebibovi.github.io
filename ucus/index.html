@@ -1767,7 +1767,7 @@ function loop(t){
   }
   camera.updateProjectionMatrix();
   if(window.sky)sky.position.copy(camera.position);
-  updateTiles(camera.position);cityUpdate(camera.position);gxFrame(t,dt);
+  updateTiles(camera.position);cityUpdate(camera.position);cityFrame(Math.min(dt,0.1),camera.position);gxFrame(t,dt);
   drawPFD();
   sndUpdate(dt);
   if(t-hudT>200){hudT=t;drawND();updGearBtn();if(ckMode()&&cockpit){ckND();drawCkScreens()}
