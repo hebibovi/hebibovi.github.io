@@ -1,24 +1,36 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-page="en">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <meta name="google-site-verification" content="ij3lZvZoiP1lnpeswJLFuaFVztDNTaCkGX0FOE_2QMw" />
 <meta name="theme-color" content="#eaf3ff" />
-<title>Ismayil Habibov | Product Owner & IT Business Analyst</title>
+<title>Ismayil Habibov – Product Owner &amp; Business Analyst | Fintech</title>
 <meta name="description" content="Ismayil Habibov — Product Owner and Business Analyst. Building digital products through product strategy, business analysis and fintech integrations." />
-<meta property="og:title" content="Ismayil Habibov | Product Owner & IT Business Analyst" />
+<meta property="og:title" content="Ismayil Habibov – Product Owner &amp; Business Analyst | Fintech" />
 <meta property="og:description" content="Building digital products through product strategy, business analysis and fintech integrations." />
 <meta property="og:type" content="website" />
 <meta property="og:url" content="https://ismayilhabibov.com/" />
 <meta property="og:image" content="https://ismayilhabibov.com/og.png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="Ismayil Habibov – Product Owner &amp; Business Analyst" />
+<meta property="og:site_name" content="Ismayil Habibov" />
+<meta property="og:locale" content="en_US" />
 <meta name="twitter:card" content="summary_large_image" />
 <link rel="canonical" href="https://ismayilhabibov.com/" />
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Ccircle cx=%2216%22 cy=%2217%22 r=%2213%22 fill=%22%23f6d3b8%22/%3E%3Cpath d=%22M4 15c1-9 8-12 12-12s11 3 12 12c-4-4-8-5-12-5S8 11 4 15z%22 fill=%22%231b1b20%22/%3E%3Ccircle cx=%2212%22 cy=%2218%22 r=%222%22 fill=%22%231b2142%22/%3E%3Ccircle cx=%2220%22 cy=%2218%22 r=%222%22 fill=%22%231b2142%22/%3E%3C/svg%3E" />
+<link rel="alternate" hreflang="en" href="https://ismayilhabibov.com/" />
+<link rel="alternate" hreflang="az" href="https://ismayilhabibov.com/az/" />
+<link rel="alternate" hreflang="ru" href="https://ismayilhabibov.com/ru/" />
+<link rel="alternate" hreflang="x-default" href="https://ismayilhabibov.com/" />
+<link rel="icon" href="/favicon.ico" sizes="any" />
+<link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png" />
+<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+<link rel="manifest" href="/site.webmanifest" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"Person","name":"Ismayil Habibov","jobTitle":"Product Owner and IT Business Analyst","url":"https://ismayilhabibov.com/","sameAs":["https://www.linkedin.com/in/ismayil-habibov-phd-c-50933b212/","https://medium.com/@hebibov.2000"]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Person","name":"Ismayil Habibov","jobTitle":"Product Owner and Business Analyst","url":"https://ismayilhabibov.com/","image":"https://ismayilhabibov.com/icon-512.png","knowsAbout":["Product management","Product strategy","Business analysis","Fintech","Fintech integrations","Payments","Money transfers","AI tools"],"sameAs":["https://www.linkedin.com/in/ismayil-habibov-phd-c-50933b212/","https://medium.com/@hebibov.2000"]}</script>
 <style>
   :root{--ink:#17203d;--ink2:#56607a;--ink3:#8a93a8;--accent:#ee7655;--line:rgba(23,32,61,.08);--card:#fff;--font:'Inter Tight',system-ui,-apple-system,'Segoe UI',sans-serif}
   *{box-sizing:border-box}
@@ -219,13 +231,14 @@ const T={
  ru:{role:'Product Owner · Бизнес-аналитик',nAbout:'Обо мне',nWork:'Проекты',nContact:'Контакты',status:'Создаю с AI',h1a:'От бизнес-задачи',h1b:'к рабочему продукту.',hint:'Тяните, чтобы вращать · наведите на иконки',eAbout:'Обо мне',about:'Превращение бизнес-задач в надёжные цифровые продукты — от стратегии и анализа до внедрения.',c1:'Продуктовая стратегия',c2:'Бизнес-анализ',c3:'Финтех-интеграции',c4:'Платежи',c5:'Переводы',c6:'AI-инструменты',eWork:'Проекты',s1:'Одно касание.',s2:'Десять секунд.',sp:'Хватает ли вашего интернета для игр, видео и звонков? Бесплатно измерьте загрузку, отдачу и пинг — и сразу получите ответ.',su:'Начать тест',nsText:'Бесплатный тест скорости для игр, видео и звонков — с пингом до игровых серверов, калькулятором загрузки и проверкой IP.',t1:'Тест скорости',t2:'Игровая задержка',openNs:'Перейти в NetSpeed',next:'Следующий проект',prog:'Скоро',eContact:'Контакты',talk1:'Напишите',talk2:'мне.',copy:'Скопировать email',copied:'Email скопирован ✓'}
 };
 let lang='en';
+const PAGE=document.documentElement.dataset.page||'en',URLS={en:'/',az:'/az/',ru:'/ru/'};
 const setLang=l=>{lang=T[l]?l:'en';document.documentElement.lang=lang;
   document.querySelectorAll('[data-i]').forEach(e=>{const v=T[lang][e.dataset.i];if(v)e.textContent=v;});
-  document.querySelectorAll('.lang button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===lang));
-  try{localStorage.setItem('lang',lang)}catch(e){}};
-document.querySelectorAll('.lang button').forEach(b=>b.addEventListener('click',()=>setLang(b.dataset.l)));
+  document.querySelectorAll('.lang button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===lang));};
+document.querySelectorAll('.lang button').forEach(b=>b.addEventListener('click',()=>{const l=b.dataset.l;try{localStorage.setItem('lang',l)}catch(e){}if(l!==PAGE&&URLS[l])location.href=URLS[l];}));
 let saved=null;try{saved=localStorage.getItem('lang')}catch(e){}
-setLang(saved||((navigator.language||'').slice(0,2)==='az'?'az':(navigator.language||'').slice(0,2)==='ru'?'ru':'en'));
+if(PAGE==='en'&&location.pathname==='/'){const nav=(navigator.language||'').slice(0,2).toLowerCase(),want=saved||(nav==='az'||nav==='ru'?nav:null);if(want&&want!=='en'&&URLS[want])location.replace(URLS[want]);}
+setLang(PAGE);
 
 const hdr=document.getElementById('hdr'),tabs=[...document.querySelectorAll('nav.tabs a')];
 const secs=['about','work','contact'].map(id=>document.getElementById(id));

@@ -1,50 +1,61 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="robots" content="noindex" />
-  <meta name="theme-color" content="#1c0d12" />
-  <script>try{var t=localStorage.getItem('theme')||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');if(t==='light')document.documentElement.dataset.theme='light'}catch(e){}</script>
-  <title>Page not found | Ismayil Habibov</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 48 48%22%3E%3Crect width=%2248%22 height=%2248%22 rx=%2212%22 fill=%22%231c0d12%22/%3E%3Cpath d=%22M12.5 15h7M16 15v18M12.5 33h7M25.5 15v18M35.5 15v18M25.5 24h10%22 stroke=%22%23f6eee8%22 stroke-width=%222.6%22 stroke-linecap=%22round%22 fill=%22none%22/%3E%3C/svg%3E" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500&display=swap" rel="stylesheet" />
-  <style>
-    :root{color-scheme:dark;--bg:#1c0d12;--panel:#27141a;--ink:#f6eee8;--ink-3:rgba(246,238,232,.62);--rule-2:rgba(246,238,232,.24);--acc:#e2be96}
-    :root[data-theme=light]{color-scheme:light;--bg:#f5f6f8;--panel:#fff;--ink:#0f1b33;--ink-3:rgba(15,27,51,.62);--rule-2:rgba(15,27,51,.2);--acc:#1d3fbf}
-    *{box-sizing:border-box}
-    body{margin:0;min-height:100svh;display:grid;place-items:center;padding:24px;background:var(--bg);color:var(--ink);font:16px/1.5 'Inter Tight',ui-sans-serif,system-ui,sans-serif;text-align:center;-webkit-font-smoothing:antialiased}
-    .box{display:flex;flex-direction:column;align-items:center;gap:18px;max-width:520px}
-    svg{width:52px;height:52px;fill:none;stroke:var(--ink);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}.frame{stroke:var(--rule-2);stroke-width:1.2}
-    .code{font-size:clamp(72px,18vw,132px);font-weight:300;letter-spacing:-.05em;line-height:1;color:var(--acc)}
-    h1{margin:0;font-size:24px;font-weight:400;letter-spacing:-.02em}
-    p{margin:0;color:var(--ink-3)}
-    a{margin-top:8px;display:inline-flex;align-items:center;height:46px;padding:0 22px;border-radius:999px;background:var(--ink);color:var(--bg);text-decoration:none;font-weight:500;transition:opacity .2s}
-    a:hover{opacity:.88}
-    a:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
-  </style>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="robots" content="noindex" />
+<meta name="theme-color" content="#eaf3ff" />
+<title>Page not found | Ismayil Habibov</title>
+<link rel="icon" href="/favicon.ico" sizes="any" />
+<link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png" />
+<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;700;800&display=swap" rel="stylesheet" />
+<style>
+  :root{--ink:#17203d;--ink2:#56607a;--accent:#ee7655}
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{margin:0;display:grid;place-items:center;padding:24px;font:16px/1.5 'Inter Tight',system-ui,-apple-system,'Segoe UI',sans-serif;color:var(--ink);
+    background:radial-gradient(120% 90% at 50% 40%,#f6faff 0%,#e3efff 55%,#d4e6ff 100%);-webkit-font-smoothing:antialiased;text-align:center}
+  main{display:flex;flex-direction:column;align-items:center;max-width:520px}
+  .buddy{width:150px;height:auto;animation:bob 3.2s ease-in-out infinite;filter:drop-shadow(0 18px 24px rgba(23,32,61,.14))}
+  .shadow{width:110px;height:12px;border-radius:50%;background:rgba(58,90,154,.13);margin:6px 0 18px;animation:sh 3.2s ease-in-out infinite}
+  @keyframes bob{50%{transform:translateY(-10px) rotate(-3deg)}}
+  @keyframes sh{50%{transform:scaleX(.85);opacity:.7}}
+  .code{font-size:clamp(64px,14vw,104px);line-height:1;font-weight:800;letter-spacing:-.04em;color:var(--accent);margin:0}
+  h1{font-size:clamp(24px,4.4vw,32px);line-height:1.15;font-weight:800;letter-spacing:-.02em;margin:14px 0 8px}
+  p{color:var(--ink2);margin:0 0 26px;font-size:17px}
+  a.btn{display:inline-flex;align-items:center;gap:8px;padding:13px 24px;border-radius:999px;background:var(--ink);color:#fff;text-decoration:none;font-weight:700;
+    box-shadow:0 12px 30px -12px rgba(23,32,61,.5);transition:transform .2s}
+  a.btn:hover{transform:translateY(-2px)}
+  @media (prefers-reduced-motion:reduce){.buddy,.shadow{animation:none}}
+</style>
 </head>
 <body>
-  <main class="box">
-    <svg viewBox="0 0 48 48" role="img" aria-label="IH monogram"><rect class="frame" x="1.5" y="1.5" width="45" height="45" rx="13"/><path d="M12.5 15h7M16 15v18M12.5 33h7M25.5 15v18M35.5 15v18M25.5 24h10"/></svg>
-    <div class="code">404</div>
-    <h1 id="t">Page not found</h1>
-    <p id="d">The page you’re looking for doesn’t exist or has moved.</p>
-    <a href="/" id="b">Back to home</a>
-  </main>
-  <script>
-  {
-    const T={en:['Page not found','The page you’re looking for doesn’t exist or has moved.','Back to home'],
-             az:['Səhifə tapılmadı','Axtardığınız səhifə mövcud deyil və ya köçürülüb.','Ana səhifəyə qayıt'],
-             ru:['Страница не найдена','Такой страницы нет или она была перемещена.','На главную']};
-    let l='en';try{l=localStorage.getItem('lang')||(navigator.language||'en').slice(0,2).toLowerCase();}catch(e){}
-    if(!T[l])l='en';document.documentElement.lang=l;
-    ['t','d','b'].forEach((id,i)=>document.getElementById(id).textContent=T[l][i]);
-    document.title=T[l][0]+' | Ismayil Habibov';
-    if(document.documentElement.dataset.theme==='light')document.querySelector('meta[name=theme-color]').content='#f5f6f8';
-  }
-  </script>
+<main>
+  <img class="buddy" src="/head.webp" width="338" height="360" alt="" />
+  <div class="shadow" aria-hidden="true"></div>
+  <div class="code">404</div>
+  <h1 id="t">Page not found</h1>
+  <p id="d">The page you’re looking for doesn’t exist or has moved.</p>
+  <a class="btn" id="b" href="/">Back to home</a>
+</main>
+<script>
+(function(){
+  var T={
+    en:{t:'Page not found',d:'The page you’re looking for doesn’t exist or has moved.',b:'Back to home',u:'/',title:'Page not found'},
+    az:{t:'Səhifə tapılmadı',d:'Axtardığınız səhifə mövcud deyil və ya köçürülüb.',b:'Ana səhifəyə qayıt',u:'/az/',title:'Səhifə tapılmadı'},
+    ru:{t:'Страница не найдена',d:'Такой страницы нет или она была перемещена.',b:'На главную',u:'/ru/',title:'Страница не найдена'}
+  };
+  var l=null;try{l=localStorage.getItem('lang')}catch(e){}
+  var seg=location.pathname.split('/')[1];
+  if(T[seg])l=seg;
+  if(!T[l]){var n=(navigator.language||'').slice(0,2).toLowerCase();l=T[n]?n:'en';}
+  var x=T[l];document.documentElement.lang=l;document.title=x.title+' | Ismayil Habibov';
+  document.getElementById('t').textContent=x.t;document.getElementById('d').textContent=x.d;
+  var b=document.getElementById('b');b.textContent=x.b;b.href=x.u;
+})();
+</script>
 </body>
 </html>
