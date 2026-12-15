@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://hebibovi.github.io/sitemap.xml
+Sitemap: https://ismayilhabibov.com/sitemap.xml
