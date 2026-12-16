@@ -39,126 +39,116 @@ canvas{touch-action:none}
 #load .bar div{height:100%;width:0;background:#fff;transition:width .2s}
 #attr{position:fixed;left:50%;bottom:4px;transform:translateX(-50%);font-size:9px;opacity:.55;z-index:3;white-space:nowrap}
 /* Menyu */
-#menu{position:fixed;inset:0;z-index:10;display:flex;overflow:hidden;color:#eef3fa;background:transparent;font-family:Inter,system-ui,sans-serif}
+#menu{position:fixed;inset:0;z-index:10;display:flex;overflow:hidden;color:#eef3fb;background:transparent;font-family:Inter,system-ui,sans-serif;--u:min(1px,calc(100vh/900))}
 #menu *{touch-action:pan-y;box-sizing:border-box}
-#mScrim{position:absolute;inset:0;pointer-events:none;transition:background .35s,backdrop-filter .35s;background:linear-gradient(90deg,rgba(7,12,23,.97) 0%,rgba(7,12,23,.9) 30%,rgba(7,12,23,.35) 50%,rgba(7,12,23,0) 64%)}
-#menu.setup #mScrim{background:rgba(6,11,21,.8);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px)}
+#mScrim{position:absolute;inset:0;pointer-events:none;transition:background .35s,backdrop-filter .35s;background:linear-gradient(90deg,rgba(6,14,32,.92) 0%,rgba(6,14,32,.78) 26%,rgba(6,14,32,.25) 44%,rgba(6,14,32,0) 56%)}
+#menu.setup #mScrim{background:linear-gradient(180deg,rgba(7,17,38,.86),rgba(5,12,28,.92));backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
 .scr{position:absolute;inset:0;display:none;flex-direction:column}
 .scr.on{display:flex;animation:scrIn .3s ease}
 @keyframes scrIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 .ico{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .ico.f{fill:currentColor;stroke:none}
 /* Ana ekran */
-#scrHome{padding:44px 0 26px 48px;justify-content:space-between;width:min(440px,46vw)}
-.brand{display:flex;align-items:center;gap:14px}
-.brand .logo{width:52px;height:52px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(140deg,#2f8cff,#1257c9);box-shadow:0 8px 24px rgba(30,110,255,.35)}
-.brand .logo .ico{width:30px;height:30px;transform:rotate(45deg)}
-.brand b{display:block;font-size:24px;font-weight:800;letter-spacing:.2px}
-.brand span{display:block;font-size:13px;color:#93a3ba;margin-top:2px}
-.mbtns{display:flex;flex-direction:column;gap:12px}
-.mb{display:flex;align-items:center;gap:16px;width:100%;padding:15px 18px;border-radius:12px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.045);color:inherit;font:inherit;text-align:left;cursor:pointer;transition:.18s}
-.mb:hover{background:rgba(255,255,255,.08)}
-.mb.on{border-color:#3d8bff;background:linear-gradient(90deg,rgba(45,125,255,.28),rgba(45,125,255,.1));box-shadow:0 0 0 1px rgba(61,139,255,.35),0 10px 30px rgba(20,90,220,.25)}
-.mb .ico{width:26px;height:26px;color:#cfe0ff}
-.mb b{display:block;font-size:17px;font-weight:700}
-.mb span{display:block;font-size:12.5px;color:#93a3ba;margin-top:2px}
-.mb em{margin-left:auto;font-style:normal;font-size:22px;color:#9fb6d8}
-.ver{font-size:12px;color:#66768d}
-#heroCap{position:absolute;right:26px;bottom:22px;font-size:11px;color:rgba(255,255,255,.55);text-align:right;line-height:1.5;pointer-events:none}
-/* Quraşdırma ekranları */
-.shdr{display:flex;align-items:center;gap:16px;padding:18px 34px 10px}
-.back{width:44px;height:44px;border-radius:10px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.05);color:#fff;display:grid;place-items:center;cursor:pointer;flex:none}
-.shdr h2{font-size:22px;font-weight:700}
-.shdr p{font-size:13px;color:#93a3ba;margin-top:2px}
-.stepper{margin-left:auto;display:flex;align-items:flex-start;gap:0}
-.stp{display:flex;flex-direction:column;align-items:center;gap:5px;width:110px;position:relative;font-size:11.5px;color:#7f8ea5}
-.stp i{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:700;font-size:13px;background:#1b2638;border:1px solid rgba(255,255,255,.15);position:relative;z-index:1}
-.stp.on{color:#fff}.stp.on i{background:#2f7dff;border-color:#2f7dff;box-shadow:0 0 0 4px rgba(47,125,255,.25)}
-.stp.done i{background:#2f7dff;border-color:#2f7dff}
-.stp:not(:last-child)::after{content:'';position:absolute;top:14px;left:calc(50% + 14px);width:calc(100% - 28px);height:2px;background:rgba(255,255,255,.12)}
-.stp.done::after{background:#2f7dff!important}
-.sbody{flex:1;min-height:0;display:flex;gap:18px;padding:8px 34px;overflow:auto;-webkit-overflow-scrolling:touch}
-.pane{background:rgba(16,26,43,.72);border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:12px;min-width:0}
-.pane h3{font-size:16px;font-weight:700}
-.srch{display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:10px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);color:#93a3ba}
-.srch input{flex:1;min-width:0;background:none;border:0;outline:0;color:#fff;font:inherit;font-size:14px}
-.aplist{display:flex;flex-direction:column;gap:8px;overflow:auto}
-.ap{display:flex;align-items:center;gap:14px;padding:8px;border-radius:12px;border:1px solid rgba(255,255,255,.07);background:rgba(255,255,255,.03);cursor:pointer;transition:.15s}
-.ap.on{border-color:#3d8bff;background:rgba(45,125,255,.16)}
-.ap .th{width:96px;height:56px;border-radius:8px;flex:none;background:#1d2a3c center/cover;position:relative;overflow:hidden}
-.ap .th span{position:absolute;left:6px;bottom:4px;font-size:11px;font-weight:800;letter-spacing:1px;text-shadow:0 1px 3px #000}
-.ap b{display:block;font-size:14.5px;font-weight:600}
-.ap small{display:block;font-size:12px;color:#93a3ba;margin-top:3px}
-.ap em{margin-left:auto;font-style:normal;color:#8fb3ff;font-size:20px;padding-right:6px;opacity:0}
-.ap.on em{opacity:1}
-.fchips{display:flex;gap:8px;flex-wrap:wrap}
-.fc{padding:7px 14px;border-radius:8px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.04);font-size:12.5px;cursor:pointer;color:#cdd7e5}
-.fc.on{background:#2f7dff;border-color:#2f7dff;color:#fff}
-.car{position:relative;border-radius:12px;overflow:hidden;background:linear-gradient(180deg,#2b3d5c,#141e30);aspect-ratio:16/8.2;min-height:120px}
+#scrHome{padding:calc(44*var(--u)) 0 calc(30*var(--u)) calc(56*var(--u));width:min(600px,48vw)}
+.hhead{display:flex;align-items:center;justify-content:space-between;padding-right:calc(28*var(--u))}
+.brand{display:flex;align-items:center;gap:calc(16*var(--u))}
+.brand .ico{width:calc(72*var(--u));height:calc(72*var(--u));color:#2f8bff;transform:rotate(55deg);filter:drop-shadow(0 4px 14px rgba(47,139,255,.4))}
+.brand .bt{border-left:1px solid rgba(255,255,255,.18);padding-left:calc(16*var(--u))}
+.brand b{display:block;font-size:calc(36*var(--u));font-weight:800;letter-spacing:-.5px;line-height:1.05}.brand b i{font-style:normal;color:#3b95ff}
+.brand span{display:block;font-size:calc(21*var(--u));color:#c3cfdf;margin-top:2px}
+.prof{width:calc(52*var(--u));height:calc(52*var(--u));border-radius:50%;border:1.5px solid rgba(255,255,255,.35);display:grid;place-items:center;color:#dbe6f5}
+.prof .ico{width:calc(26*var(--u));height:calc(26*var(--u))}
+.tagl{margin-top:calc(56*var(--u))}
+.tagl h1{font-size:calc(52*var(--u));font-style:italic;font-weight:800;line-height:1.08;letter-spacing:-.5px}
+.tagl .bar{width:calc(64*var(--u));height:4px;border-radius:2px;background:#2f8bff;margin:calc(14*var(--u)) 0}
+.tagl p{font-size:calc(18*var(--u));color:#d3dceb;line-height:1.45}
+.mbtns{display:flex;flex-direction:column;gap:calc(12*var(--u));margin-top:calc(40*var(--u));width:calc(350*var(--u))}
+.mb{display:flex;align-items:center;gap:calc(22*var(--u));width:100%;padding:calc(13*var(--u)) calc(26*var(--u));border-radius:calc(12*var(--u));border:1px solid rgba(255,255,255,.12);background:rgba(20,34,58,.62);color:inherit;font:inherit;text-align:left;cursor:pointer;transition:.18s}
+.mb:hover{background:rgba(36,56,92,.7)}
+.mb.on{border:2px solid #2d8cff;background:linear-gradient(90deg,rgba(20,90,220,.95),rgba(30,110,240,.6));box-shadow:0 0 22px rgba(45,140,255,.55)}
+.mb .ico{width:calc(34*var(--u));height:calc(34*var(--u));color:#e3ecf8}
+.mb b{display:block;font-size:calc(20*var(--u));font-weight:700}
+.mb span{display:block;font-size:calc(14.5*var(--u));color:#c3cfdf;margin-top:2px}
+.mb em{margin-left:auto;font-style:normal}.mb em .ico{width:calc(24*var(--u));height:calc(24*var(--u))}
+.ver{position:absolute;left:calc(28*var(--u));bottom:calc(26*var(--u));font-size:calc(15*var(--u));color:#9fb0c6}
+/* Ümumi başlıq */
+.shdr{display:flex;align-items:center;gap:calc(26*var(--u));padding:calc(26*var(--u)) calc(30*var(--u)) calc(14*var(--u))}
+.back{width:calc(62*var(--u));height:calc(62*var(--u));border-radius:calc(12*var(--u));border:1px solid rgba(255,255,255,.1);background:rgba(30,45,72,.8);color:#fff;display:grid;place-items:center;cursor:pointer;flex:none}
+.back .ico{width:calc(28*var(--u));height:calc(28*var(--u))}
+.shdr h2{font-size:calc(26*var(--u));font-weight:700}
+.shdr p{font-size:calc(16*var(--u));color:#c3cfdf;margin-top:3px}
+.stepper{margin-left:auto;display:flex;align-items:flex-start}
+.stp{display:flex;flex-direction:column;align-items:center;gap:calc(8*var(--u));width:calc(200*var(--u));position:relative;font-size:calc(13*var(--u));color:#c3cfdf}
+.stp i{width:calc(30*var(--u));height:calc(30*var(--u));border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:700;font-size:calc(15*var(--u));background:#1f2d44;border:1px solid rgba(255,255,255,.3);position:relative;z-index:1}
+.stp.on{color:#fff;font-weight:600}.stp.on i,.stp.done i{background:#1f7bff;border-color:#1f7bff;box-shadow:0 0 12px rgba(31,123,255,.7)}
+.stp:not(:last-child)::after{content:'';position:absolute;top:calc(15*var(--u));left:calc(50% + 18px);width:calc(100% - 36px);height:2px;background:linear-gradient(90deg,rgba(255,255,255,.25),rgba(255,255,255,.25))}
+.stp.on:not(:last-child)::after{background:linear-gradient(90deg,#1f7bff 40%,rgba(255,255,255,.25) 40%)}.stp.done::after{background:#1f7bff!important}
+.sbody{flex:1;min-height:0;display:flex;gap:calc(18*var(--u));padding:calc(10*var(--u)) calc(30*var(--u));overflow:auto;-webkit-overflow-scrolling:touch}
+.pane{background:rgba(22,36,62,.72);border:1px solid rgba(255,255,255,.08);border-radius:calc(14*var(--u));padding:calc(20*var(--u));display:flex;flex-direction:column;gap:calc(12*var(--u));min-width:0}
+.sftr{display:flex;justify-content:flex-end;align-items:center;gap:16px;padding:calc(12*var(--u)) calc(22*var(--u)) calc(22*var(--u))}
+.pbtn{display:flex;align-items:center;gap:calc(12*var(--u));padding:calc(15*var(--u)) calc(56*var(--u));border-radius:calc(12*var(--u));border:0;background:linear-gradient(180deg,#2b8cff,#1670f0);color:#fff;font:700 calc(19*var(--u)) Inter,system-ui,sans-serif;cursor:pointer;box-shadow:0 6px 22px rgba(30,120,255,.45)}
+.pbtn:disabled{opacity:.5}.pbtn .ico{width:calc(22*var(--u));height:calc(22*var(--u))}
+/* Uçuş növü kartları */
+.types{display:grid;grid-template-columns:repeat(4,1fr);gap:calc(18*var(--u));padding:calc(14*var(--u)) calc(30*var(--u));flex:1;min-height:0;align-content:start}
+.tcard{position:relative;border-radius:calc(14*var(--u));overflow:hidden;border:1px solid rgba(255,255,255,.12);background:#0d1a33;cursor:pointer;aspect-ratio:205/240;display:flex;flex-direction:column;align-items:center;text-align:center;padding-top:calc(22*var(--u));transition:.18s}
+.tcard canvas{position:absolute;left:0;right:0;bottom:0;width:100%;height:58%}
+.tcard::before{content:'';position:absolute;inset:0;background:linear-gradient(180deg,#132443 30%,rgba(19,36,67,0) 55%);z-index:1}
+.tcard>*:not(canvas){position:relative;z-index:2}
+.tcard .ico{width:calc(42*var(--u));height:calc(42*var(--u));color:#dce8f8}
+.tcard b{font-size:calc(19*var(--u));font-weight:700;margin-top:calc(10*var(--u))}
+.tcard span{font-size:calc(14.5*var(--u));color:#c3cfdf;margin-top:calc(8*var(--u));line-height:1.35;padding:0 calc(14*var(--u))}
+.tcard.on{border:2px solid #2d8cff;box-shadow:0 0 22px rgba(45,140,255,.55)}
+.tcard .ck{position:absolute;top:calc(10*var(--u));right:calc(10*var(--u));width:calc(26*var(--u));height:calc(26*var(--u));border-radius:50%;background:#2d8cff;display:none;place-items:center;z-index:3}
+.tcard.on .ck{display:grid}.tcard .ck .ico{width:calc(16*var(--u));height:calc(16*var(--u));stroke-width:3;color:#fff}
+/* Setup 1 */
+.lab{display:flex;align-items:center;gap:calc(14*var(--u));font-size:calc(16*var(--u));font-weight:600}.lab small{font-weight:400;color:#c3cfdf;font-size:inherit}
+.lab .ico{width:calc(26*var(--u));height:calc(26*var(--u));color:#dbe6f5}
+.apf{display:flex;align-items:center;gap:calc(10*var(--u));margin-left:calc(40*var(--u));padding:calc(10*var(--u)) calc(12*var(--u));border-radius:calc(8*var(--u));border:1px solid rgba(255,255,255,.14);background:rgba(10,20,40,.55);font-size:calc(14*var(--u));position:relative;cursor:pointer}
+.apf .ico{width:calc(17*var(--u));height:calc(17*var(--u));color:#c3cfdf}.apf .x{margin-left:auto}
+.apf select{position:absolute;inset:0;opacity:0;width:100%;cursor:pointer;font-size:16px}
+.aprow{display:flex;align-items:center;gap:calc(14*var(--u))}.aprow>div:first-child{flex:1;display:flex;flex-direction:column;gap:calc(10*var(--u))}
+.swap{width:calc(40*var(--u));height:calc(40*var(--u));border-radius:calc(8*var(--u));background:rgba(40,58,90,.85);border:1px solid rgba(255,255,255,.12);display:grid;place-items:center;cursor:pointer;flex:none}
+.swap .ico{width:calc(22*var(--u));height:calc(22*var(--u))}
+.map{position:relative;flex:1;min-height:calc(120*var(--u));border-radius:calc(10*var(--u));overflow:hidden;margin:0 calc(-20*var(--u)) calc(-20*var(--u));border-top:1px solid rgba(255,255,255,.06)}
+.map canvas{width:100%;height:100%;display:block}
+.ahd{display:flex;align-items:center;justify-content:space-between;font-size:calc(18*var(--u));font-weight:700}.ahd a{font-size:calc(15*var(--u));font-weight:500;color:#3d9bff;cursor:pointer}
+.car{position:relative;border-radius:calc(10*var(--u));overflow:hidden;background:linear-gradient(180deg,#1b3157,#0f1d38);aspect-ratio:16/8.2}
 .car img{width:100%;height:100%;object-fit:cover;display:block}
 .car .ld{position:absolute;inset:0;display:grid;place-items:center;font-size:12px;color:#93a3ba}
-.car .arr{position:absolute;top:50%;transform:translateY(-50%);width:34px;height:34px;border-radius:50%;background:rgba(8,14,26,.6);border:1px solid rgba(255,255,255,.2);display:grid;place-items:center;cursor:pointer;color:#fff}
-.car .arr.l{left:10px}.car .arr.r{right:10px}
-.dots{position:absolute;left:0;right:0;bottom:8px;display:flex;justify-content:center;gap:6px}
-.dots i{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.4)}.dots i.on{background:#3d8bff}
-.acn{display:flex;align-items:center;gap:10px;font-size:18px;font-weight:700}
-.badge{font-size:11px;font-weight:700;padding:3px 8px;border-radius:6px;background:rgba(61,139,255,.22);color:#a9c8ff}
-.stats{display:flex;gap:22px;flex-wrap:wrap;font-size:13px;color:#c6d1e0}
-.stats span{display:flex;align-items:center;gap:7px}.stats .ico{width:17px;height:17px;color:#8fa3c0}
-.note{font-size:12px;color:#ffc48a}
-.sftr{display:flex;justify-content:flex-end;align-items:center;gap:16px;padding:12px 34px 20px}
-.sftr .sum{font-size:12.5px;color:#93a3ba;margin-right:auto}
-.pbtn{display:flex;align-items:center;gap:10px;padding:13px 30px;border-radius:10px;border:0;background:linear-gradient(180deg,#3a8bff,#1e6ef0);color:#fff;font:700 16px Inter,system-ui,sans-serif;cursor:pointer;box-shadow:0 8px 24px rgba(30,110,240,.35)}
-.pbtn:disabled{opacity:.5}
-.pbtn .ico{width:18px;height:18px}
-/* Addım 2 */
-.ov{width:240px;flex:none}
-.ov .car{aspect-ratio:16/9;min-height:0}
-.ov .acn{font-size:15px;justify-content:center}
-.ov .loc{display:flex;gap:10px;align-items:flex-start;font-size:13.5px;font-weight:600}.ov .loc small{display:block;font-weight:400;color:#93a3ba;font-size:12px;margin-top:2px}
-.gbtn{display:flex;align-items:center;justify-content:center;gap:8px;padding:10px;border-radius:10px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05);color:#dfe8f5;font:600 13px Inter,system-ui,sans-serif;cursor:pointer;margin-top:auto}
-.grid{flex:1;display:grid;grid-template-columns:repeat(4,minmax(150px,1fr));gap:14px;align-content:start;min-width:0}
-.tile{background:rgba(16,26,43,.72);border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:10px;min-width:0}
-.tile h4{display:flex;align-items:center;gap:9px;font-size:14px;font-weight:600}
-.tile h4 .ico{color:#9fb6d8}
-.fld{position:relative;display:flex;align-items:center;gap:8px;min-height:44px;padding:0 12px;border-radius:9px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.05);font-size:14.5px;font-weight:600;overflow:hidden}
+.car .arr{position:absolute;top:50%;transform:translateY(-50%);width:calc(32*var(--u));height:calc(32*var(--u));border-radius:50%;background:rgba(8,16,32,.55);border:1px solid rgba(255,255,255,.2);display:grid;place-items:center;cursor:pointer;color:#fff}
+.car .arr .ico{width:calc(18*var(--u));height:calc(18*var(--u))}.car .arr.l{left:10px}.car .arr.r{right:10px}
+.dots{position:absolute;left:0;right:0;bottom:calc(8*var(--u));display:flex;justify-content:center;gap:6px}.dots i{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.4)}.dots i.on{background:#3d9bff}
+.acn{display:flex;align-items:center;gap:calc(14*var(--u));font-size:calc(18*var(--u));font-weight:700;flex-wrap:wrap}
+.badge{font-size:calc(13*var(--u));font-weight:500;padding:calc(5*var(--u)) calc(12*var(--u));border-radius:calc(6*var(--u));background:rgba(50,80,130,.7)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:calc(8*var(--u))}
+.stats span{display:flex;align-items:center;justify-content:center;gap:calc(10*var(--u));padding:calc(10*var(--u)) 4px;border-radius:calc(8*var(--u));border:1px solid rgba(255,255,255,.1);background:rgba(10,20,40,.4);font-size:calc(14*var(--u))}
+.stats .ico{width:calc(18*var(--u));height:calc(18*var(--u));color:#c3cfdf}
+.note{font-size:calc(13*var(--u));color:#ffc48a}
+/* Addım 2 və Review */
+.grid{flex:1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:calc(14*var(--u));align-content:start}
+.tile{background:rgba(22,36,62,.72);border:1px solid rgba(255,255,255,.08);border-radius:calc(12*var(--u));padding:calc(16*var(--u));display:flex;flex-direction:column;gap:calc(10*var(--u));min-width:0}
+.tile h4{display:flex;align-items:center;gap:calc(10*var(--u));font-size:calc(16*var(--u));font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile h4 .ico{color:#c3cfdf;width:calc(22*var(--u));height:calc(22*var(--u))}
+.fld{position:relative;display:flex;align-items:center;gap:8px;min-height:calc(48*var(--u));padding:0 calc(14*var(--u));border-radius:calc(8*var(--u));border:1px solid rgba(255,255,255,.14);background:rgba(10,20,40,.55);font-size:calc(16*var(--u));font-weight:600;overflow:hidden}
+.fld>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .fld select{position:absolute;inset:0;opacity:0;width:100%;cursor:pointer;font-size:16px}
-.fld .chev{margin-left:auto;color:#9fb6d8}
-.fld .big{font-size:18px;font-weight:700}
-.fld.sky{background:linear-gradient(100deg,#3f78c8,#8fbbe8 70%,#d8e8f6)}
-.fld.sky.few{background:linear-gradient(100deg,#4b6f9e,#9db6cf 70%,#e2e8ee)}
-.fld.sky.cloudy{background:linear-gradient(100deg,#5c6675,#8f99a6 70%,#c2c8cf)}
-.fld.gate{background:linear-gradient(100deg,rgba(255,255,255,.06) 30%,rgba(255,196,0,.22)),repeating-linear-gradient(90deg,rgba(255,255,255,.04) 0 14px,transparent 14px 28px)}
-.fld.rwy{background:linear-gradient(100deg,rgba(255,255,255,.06) 35%,rgba(120,140,160,.25)),repeating-linear-gradient(90deg,transparent 0 60%,rgba(255,255,255,.18) 60% 62%,transparent 62% 100%)}
-.fld .sub{font-size:11px;font-weight:500;color:#cfd9e6;opacity:.8}
-.dt{display:flex;gap:8px}.dt .fld{flex:1;font-size:13.5px}
-/* Parametrlər */
-.setl{display:flex;flex-direction:column;gap:12px;max-width:640px;width:100%}
-.setr{display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:12px;background:rgba(16,26,43,.72);border:1px solid rgba(255,255,255,.08)}
-.setr b{display:block;font-size:14.5px}.setr small{display:block;font-size:12px;color:#93a3ba;margin-top:2px}
-.setr .fchips{margin-left:auto}
-.howto{font-size:12.5px;line-height:1.7;color:#b8c5d6}
-@media (max-height:560px),(max-width:820px){
-  #scrHome{padding:22px 0 14px 26px;width:min(360px,48vw)}
-  .brand .logo{width:42px;height:42px;border-radius:11px}.brand .logo .ico{width:24px;height:24px}
-  .brand b{font-size:19px}.brand span{font-size:11.5px}
-  .mbtns{gap:8px}.mb{padding:10px 14px;gap:12px}.mb b{font-size:15px}.mb span{font-size:11.5px}.mb .ico{width:22px;height:22px}
-  .shdr{padding:10px 18px 6px;gap:12px}.back{width:38px;height:38px}.shdr h2{font-size:17px}.shdr p{font-size:11.5px}
-  .stp{width:84px;font-size:10px}.stp i{width:24px;height:24px;font-size:11px}.stp:not(:last-child)::after{top:12px}
-  .sbody{padding:4px 18px;gap:12px}.pane{padding:12px;gap:8px}.pane h3{font-size:14px}
-  .srch{padding:7px 12px}.ap{padding:6px;gap:10px}.ap .th{width:76px;height:44px}.ap b{font-size:13px}.ap small{font-size:11px}
-  .car{min-height:0;aspect-ratio:16/6.4}.acn{font-size:15px}.stats{gap:14px;font-size:12px}
-  .sftr{padding:6px 18px 10px}.pbtn{padding:10px 22px;font-size:14px}
-  .ov{width:170px}.ov .car{aspect-ratio:16/8}.ov .loc{font-size:12px}
-  .grid{gap:8px;grid-template-columns:repeat(4,minmax(120px,1fr))}.tile{padding:9px;gap:6px}.tile h4{font-size:12px;gap:6px}.tile h4 .ico{width:16px;height:16px}
-  .fld{min-height:34px;font-size:12.5px;padding:0 9px}.fld .big{font-size:15px}.dt .fld{font-size:11.5px}.gbtn{padding:7px;font-size:12px}
-  .setr{padding:9px 12px}
-}
-@media (max-width:700px){.grid{grid-template-columns:repeat(2,minmax(120px,1fr))}.stepper{display:none}}
-.help{font-size:12px;opacity:.6;line-height:1.6}
+.fld .chev{margin-left:auto;color:#c3cfdf;width:calc(18*var(--u));height:calc(18*var(--u))}
+.rv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:calc(10*var(--u)) calc(30*var(--u));font-size:calc(16*var(--u))}
+.rv div{display:flex;justify-content:space-between;gap:10px;padding:calc(10*var(--u)) 0;border-bottom:1px solid rgba(255,255,255,.08)}.rv b{font-weight:600;text-align:right}.rv span{color:#c3cfdf}
+/* Hangar, parametrlər */
+.hgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:calc(18*var(--u));flex:1;align-content:start}
+.hcard{cursor:pointer}.hcard.on{border:2px solid #2d8cff;box-shadow:0 0 22px rgba(45,140,255,.45)}
+.setl{display:flex;flex-direction:column;gap:12px;max-width:680px;width:100%;margin:0 auto}
+.setr{display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:12px;background:rgba(22,36,62,.72);border:1px solid rgba(255,255,255,.08)}
+.setr b{display:block;font-size:15px}.setr small{display:block;font-size:12px;color:#c3cfdf;margin-top:2px}
+.fchips{display:flex;gap:8px;flex-wrap:wrap;margin-left:auto}
+.fc{padding:7px 14px;border-radius:8px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.04);font-size:12.5px;cursor:pointer;color:#d3dceb}.fc.on{background:#1f7bff;border-color:#1f7bff;color:#fff}
+.howto{font-size:12.5px;line-height:1.7;color:#c3cfdf}
+#heroCap{position:absolute;right:16px;bottom:10px;font-size:10px;color:rgba(255,255,255,.45);text-align:right;pointer-events:none}
+@media (max-width:700px){.types{grid-template-columns:repeat(2,1fr)}.stepper{display:none}.grid,.hgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-height:520px){.stp{width:calc(170*var(--u))}.tcard{aspect-ratio:auto;height:calc(100vh - 120px)}}
 body.inMenu #topbar,body.inMenu #pfd,body.inMenu #nd,body.inMenu #joy,body.inMenu #thr,body.inMenu #brake,body.inMenu #gearBtn,body.inMenu #tko,body.inMenu #tip,body.inMenu #attr{display:none!important}
-.tile h4,.fld>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
-@media (max-height:560px),(max-width:820px){.fld .sub{display:none}.ov{width:150px}.fld{font-size:12px;gap:4px}.fld .chev{width:14px;height:14px}.ov .acn{font-size:13px}.ov h3{display:none}.grid{grid-template-columns:repeat(4,minmax(104px,1fr))}.ov .loc small{display:none}}
+.help{font-size:12px;opacity:.6;line-height:1.6}
 #credits{position:fixed;inset:0;z-index:12;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.55)}
 #credits .box{max-width:560px;margin:20px;padding:26px 30px;border-radius:12px;line-height:1.6;font-size:14px}
 #credits h2{font-weight:800;letter-spacing:3px;font-size:16px;margin-bottom:14px}
@@ -207,107 +197,133 @@ body.inMenu #topbar,body.inMenu #pfd,body.inMenu #nd,body.inMenu #joy,body.inMen
   <symbol id="i-plane" viewBox="0 0 24 24"><path d="M12 2c.8 0 1.3.7 1.3 1.6V9l7.7 4.6v2l-7.7-2.3v4.6l2 1.5V21l-3.3-.9-3.3.9v-1.6l2-1.5v-4.6L3 15.6v-2L10.7 9V3.6C10.7 2.7 11.2 2 12 2z"/></symbol>
   <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/><circle cx="12" cy="12" r="6.6"/></symbol>
   <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20.5c.8-4 3.8-6.2 7.5-6.2s6.7 2.2 7.5 6.2"/></symbol>
+  <symbol id="i-hangar" viewBox="0 0 24 24"><path d="M2.5 20.5V10L12 4l9.5 6v10.5"/><path d="M6 20.5v-7h12v7M6 16.5h12"/></symbol>
+  <symbol id="i-exit" viewBox="0 0 24 24"><path d="M10 4H5.5A1.5 1.5 0 0 0 4 5.5v13A1.5 1.5 0 0 0 5.5 20H10"/><path d="M15 8l4 4-4 4M19 12H9"/></symbol>
   <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
   <symbol id="i-l" viewBox="0 0 24 24"><path d="M14.5 6l-6 6 6 6"/></symbol>
   <symbol id="i-r" viewBox="0 0 24 24"><path d="M9.5 6l6 6-6 6"/></symbol>
   <symbol id="i-next" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
   <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></symbol>
+  <symbol id="i-swap" viewBox="0 0 24 24"><path d="M4 8h15M15 4l4 4-4 4M20 16H5M9 12l-4 4 4 4"/></symbol>
+  <symbol id="i-dep" viewBox="0 0 24 24"><path d="M2.5 20h19"/><path d="M4.5 14.5l3.8 1.2 8.6-4.8c1.1-.6 2.6-.3 3 .6.3.7-.1 1.4-.8 1.8L8.2 18.6 5 17.4l-1.6-2.6z"/></symbol>
+  <symbol id="i-arr" viewBox="0 0 24 24"><path d="M2.5 20h19"/><path d="M3.5 7.5l2.6.4 7.5 5.6c1 .7 2.5.8 3.1 0 .4-.6.2-1.4-.4-1.9L6.6 4.8 4 5.2z"/></symbol>
   <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.4"/><path d="M16.5 14.2c2.6.3 4.5 2.4 4.5 5"/></symbol>
   <symbol id="i-range" viewBox="0 0 24 24"><path d="M3 12h18M7 7.5L3 12l4 4.5M17 7.5l4 4.5-4 4.5"/></symbol>
   <symbol id="i-speed" viewBox="0 0 24 24"><path d="M4 17.5a8 8 0 1 1 16 0"/><path d="M12 17.5l4.2-5.2"/></symbol>
   <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></symbol>
+  <symbol id="i-cap" viewBox="0 0 24 24"><path d="M2 9.5L12 5l10 4.5-10 4.5z"/><path d="M6 11.5v4.5c0 1.4 2.7 2.8 6 2.8s6-1.4 6-2.8v-4.5M21 10v5"/></symbol>
+  <symbol id="i-trophy" viewBox="0 0 24 24"><path d="M7.5 4h9v5a4.5 4.5 0 0 1-9 0z"/><path d="M7.5 6H4.5a3 3 0 0 0 3 4M16.5 6h3a3 3 0 0 1-3 4M12 13.5V17M8.5 20.5h7M9.5 17h5v3.5h-5z"/></symbol>
   <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
-  <symbol id="i-cloud" viewBox="0 0 24 24"><path d="M7 18.5h10.2a4 4 0 0 0 .4-8A5.6 5.6 0 0 0 6.8 12 3.3 3.3 0 0 0 7 18.5z"/><path d="M4 6.5l1 1M8.5 3.5v1.4M2.8 10.5h1.4"/></symbol>
+  <symbol id="i-cloud" viewBox="0 0 24 24"><path d="M7 18.5h10.2a4 4 0 0 0 .4-8A5.6 5.6 0 0 0 6.8 12 3.3 3.3 0 0 0 7 18.5z"/></symbol>
   <symbol id="i-gate" viewBox="0 0 24 24"><rect x="3.5" y="4" width="17" height="16.5" rx="1.5"/><path d="M3.5 9h17M9 9v11.5M13 13h4M13 16h4"/></symbol>
-  <symbol id="i-rwy" viewBox="0 0 24 24"><path d="M3 20h18"/><path d="M4.5 14.5l3.8 1.2 8.6-4.8c1.1-.6 2.6-.3 3 .6.3.7-.1 1.4-.8 1.8L8.2 18.6 5 17.4l-1.6-2.6z"/></symbol>
-  <symbol id="i-type" viewBox="0 0 24 24"><path d="M21 15.5v-1.8l-7.5-4.6V4a1.5 1.5 0 0 0-3 0v5.1L3 13.7v1.8l7.5-2.3v4.7l-2 1.5V21l3.5-1 3.5 1v-1.6l-2-1.5v-4.7z"/></symbol>
+  <symbol id="i-rwy" viewBox="0 0 24 24"><path d="M7 21L9.5 3M17 21L14.5 3M12 5v2.5M12 10.5v2.5M12 16v2.5"/></symbol>
   <symbol id="i-plan" viewBox="0 0 24 24"><circle cx="5" cy="18" r="2.2"/><circle cx="19" cy="6" r="2.2"/><path d="M7.2 18H14a3 3 0 0 0 0-6h-4a3 3 0 0 1 0-6h6.8"/></symbol>
-  <symbol id="i-lane" viewBox="0 0 24 24"><path d="M4 21c0-6 3.5-9 8-9s8-3 8-9"/><path d="M9 21c0-4 1.5-6 4-6.6M15 3c0 4-1.5 6-4 6.6" stroke-dasharray="2 2.5"/></symbol>
   <symbol id="i-layers" viewBox="0 0 24 24"><path d="M12 3.5l8.5 4.6-8.5 4.6-8.5-4.6z"/><path d="M3.5 12.2l8.5 4.6 8.5-4.6M3.5 16.2l8.5 4.6 8.5-4.6"/></symbol>
   <symbol id="i-check" viewBox="0 0 24 24"><path d="M5.5 12.5l4.2 4.2 8.8-9.4"/></symbol>
   <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5l12.5 7.5L7 19.5z"/></symbol>
-  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s-6.8-6-6.8-11a6.8 6.8 0 0 1 13.6 0c0 5-6.8 11-6.8 11z"/><circle cx="12" cy="10" r="2.4"/></symbol>
-  <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4.2L19 9.2 14.8 5 4 15.8z"/><path d="M13 7l4 4"/></symbol>
   <symbol id="i-sound" viewBox="0 0 24 24"><path d="M4 9.5v5h3.6L12.5 19V5L7.6 9.5z"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.6 7.6 0 0 1 0 11"/></symbol>
   <symbol id="i-cam" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2.5"/><circle cx="12" cy="13.5" r="3.4"/><path d="M8.5 7l1.5-3h4l1.5 3"/></symbol>
   <symbol id="i-chev" viewBox="0 0 24 24"><path d="M7 10l5 5 5-5"/></symbol>
 </svg>
 <div id="menu">
   <div id="mScrim"></div>
-  <!-- Ana ekran -->
+  <!-- Home -->
   <section class="scr on" id="scrHome">
-    <div class="brand"><div class="logo"><svg class="ico f"><use href="#i-plane"/></svg></div><div><b>Caspian Air</b><span>Uçuş simulyatoru</span></div></div>
+    <div class="hhead"><div class="brand"><svg class="ico f"><use href="#i-plane"/></svg><div class="bt"><b>Flight<i>Sim</i></b><span>Flight Simulator</span></div></div>
+      <div class="prof" onclick="mGo('set')"><svg class="ico"><use href="#i-user"/></svg></div></div>
+    <div class="tagl"><h1>Realistic<br>Flight Experience</h1><div class="bar"></div><p>Explore the world, fly iconic aircraft,<br>and experience real aviation.</p></div>
     <div class="mbtns">
-      <button class="mb on" onclick="mGo('s1')"><svg class="ico f"><use href="#i-type"/></svg><div><b>Uçuş</b><span>Yeni uçuşa başla</span></div><em>›</em></button>
-      <button class="mb" onclick="mGo('set')"><svg class="ico"><use href="#i-gear"/></svg><div><b>Parametrlər</b><span>Səs, kamera və idarəetmə</span></div></button>
-      <button class="mb" onclick="showCredits(true)"><svg class="ico"><use href="#i-info"/></svg><div><b>Haqqında</b><span>Mənbələr və lisenziyalar</span></div></button>
+      <button class="mb on" onclick="mGo('type')"><svg class="ico f"><use href="#i-plane"/></svg><div><b>Flight</b><span>Start a new flight</span></div><em><svg class="ico"><use href="#i-r"/></svg></em></button>
+      <button class="mb" onclick="mGo('hangar')"><svg class="ico"><use href="#i-hangar"/></svg><div><b>Hangar</b><span>Manage your aircraft</span></div></button>
+      <button class="mb" onclick="mGo('set')"><svg class="ico"><use href="#i-gear"/></svg><div><b>Settings</b><span>Game, controls and graphics</span></div></button>
+      <button class="mb" onclick="showCredits(true)"><svg class="ico"><use href="#i-info"/></svg><div><b>About</b><span>Version and credits</span></div></button>
+      <button class="mb" onclick="location.href='../'"><svg class="ico"><use href="#i-exit"/></svg><div><b>Exit</b><span>Close FlightSim</span></div></button>
     </div>
-    <div class="ver">v1.3 · Bakı ⇄ Gəncə</div>
   </section>
+  <div class="ver" id="mVer">v1.0.0</div>
   <div id="heroCap"></div>
-  <!-- Addım 1: xəritə və təyyarə -->
+  <!-- Flight type -->
+  <section class="scr" id="scrType">
+    <div class="shdr"><div class="back" onclick="mGo('home')"><svg class="ico"><use href="#i-back"/></svg></div><div><h2>Flight</h2><p>Choose your flight type</p></div></div>
+    <div class="types" id="types">
+      <div class="tcard" data-t="free"><div class="ck"><svg class="ico"><use href="#i-check"/></svg></div><svg class="ico f"><use href="#i-plane"/></svg><b>Free Flight</b><span>Fly anywhere with custom settings.</span><canvas data-img="mtn"></canvas></div>
+      <div class="tcard" data-t="sched"><div class="ck"><svg class="ico"><use href="#i-check"/></svg></div><svg class="ico"><use href="#i-cal"/></svg><b>Scheduled Flight</b><span>Choose a route and flight plan.</span><canvas data-img="apt"></canvas></div>
+      <div class="tcard" data-t="train"><div class="ck"><svg class="ico"><use href="#i-check"/></svg></div><svg class="ico"><use href="#i-cap"/></svg><b>Training</b><span>Learn and practice essential flight skills.</span><canvas data-img="rwy"></canvas></div>
+      <div class="tcard" data-t="chal"><div class="ck"><svg class="ico"><use href="#i-check"/></svg></div><svg class="ico"><use href="#i-trophy"/></svg><b>Challenges</b><span>Complete specific aviation missions.</span><canvas data-img="mtn2"></canvas></div>
+    </div>
+  </section>
+  <!-- Setup 1: Location & Aircraft -->
   <section class="scr" id="scrS1">
-    <div class="shdr"><div class="back" onclick="mGo('home')"><svg class="ico"><use href="#i-back"/></svg></div>
-      <div><h2>Uçuş hazırlığı</h2><p>Xəritə və təyyarə seç</p></div>
-      <div class="stepper"><div class="stp on"><i>1</i>Xəritə və təyyarə</div><div class="stp"><i>2</i>Detallar</div><div class="stp"><i>3</i>Start</div></div></div>
+    <div class="shdr"><div class="back" onclick="mGo('type')"><svg class="ico"><use href="#i-back"/></svg></div>
+      <div><h2>Configure your flight</h2></div>
+      <div class="stepper" data-s="1"></div></div>
     <div class="sbody">
-      <div class="pane" style="flex:1.05">
-        <h3>Xəritə (məkan)</h3>
-        <label class="srch"><svg class="ico"><use href="#i-search"/></svg><input id="apSearch" placeholder="Aeroport və ya şəhər axtar…" autocomplete="off"></label>
-        <div class="aplist" id="apList"></div>
+      <div class="pane" style="flex:1">
+        <div class="aprow"><div>
+          <div class="lab"><svg class="ico"><use href="#i-dep"/></svg>Departure Airport</div>
+          <div class="apf"><svg class="ico"><use href="#i-search"/></svg><span id="depTxt"></span><svg class="ico x"><use href="#i-x"/></svg><select id="selDep"></select></div>
+          <div class="lab"><svg class="ico"><use href="#i-arr"/></svg>Arrival Airport <small>(Optional)</small></div>
+          <div class="apf"><svg class="ico"><use href="#i-search"/></svg><span id="arrTxt"></span><svg class="ico x"><use href="#i-x"/></svg><select id="selArr"></select></div>
+        </div><div class="swap" onclick="apSwap()"><svg class="ico"><use href="#i-swap"/></svg></div></div>
+        <div class="map"><canvas id="mapCv"></canvas></div>
       </div>
       <div class="pane" style="flex:1">
-        <h3>Təyyarə</h3>
-        <div class="fchips" id="acFilt"><span class="fc on" data-f="all">Hamısı</span><span class="fc" data-f="nb">A320 ailəsi</span><span class="fc" data-f="wb">Geniş gövdə</span></div>
-        <div class="car" id="acCar"><img id="acImg" alt=""><div class="ld" id="acLd">Model yüklənir…</div>
+        <div class="ahd">Aircraft<a onclick="mGo('hangar')">See All</a></div>
+        <div class="car" id="acCar"><img id="acImg" alt=""><div class="ld" id="acLd">Loading model…</div>
           <div class="arr l" onclick="acStep(-1)"><svg class="ico"><use href="#i-l"/></svg></div><div class="arr r" onclick="acStep(1)"><svg class="ico"><use href="#i-r"/></svg></div><div class="dots" id="acDots"></div></div>
-        <div class="acn"><span id="acName"></span><span class="badge" id="acBadge"></span></div>
+        <div class="acn"><span id="acName"></span><span class="badge" id="acBadge"></span><span class="badge" id="acFam"></span></div>
         <div class="stats" id="acStats"></div>
         <div class="note" id="acNote"></div>
       </div>
     </div>
-    <div class="sftr"><span class="sum" id="s1Sum"></span><button class="pbtn" onclick="mGo('s2')">Növbəti <svg class="ico"><use href="#i-next"/></svg></button></div>
+    <div class="sftr"><button class="pbtn" onclick="mGo('s2')">Next <svg class="ico"><use href="#i-next"/></svg></button></div>
   </section>
-  <!-- Addım 2: uçuş detalları -->
+  <!-- Setup 2: Flight Conditions -->
   <section class="scr" id="scrS2">
     <div class="shdr"><div class="back" onclick="mGo('s1')"><svg class="ico"><use href="#i-back"/></svg></div>
-      <div><h2>Uçuş hazırlığı</h2><p>Uçuş detalları</p></div>
-      <div class="stepper"><div class="stp done"><i><svg class="ico" style="width:14px;height:14px;stroke-width:3"><use href="#i-check"/></svg></i>Xəritə və təyyarə</div><div class="stp on"><i>2</i>Detallar</div><div class="stp"><i>3</i>Start</div></div></div>
-    <div class="sbody">
-      <div class="pane ov"><h3>Xülasə</h3>
-        <div class="car"><img id="ovImg" alt=""></div>
-        <div class="acn" id="ovName"></div>
-        <div class="loc"><svg class="ico"><use href="#i-pin"/></svg><div id="ovLoc"></div></div>
-        <button class="gbtn" onclick="mGo('s1')"><svg class="ico" style="width:16px;height:16px"><use href="#i-edit"/></svg>Dəyiş</button>
-      </div>
-      <div class="grid">
-        <div class="tile"><h4><svg class="ico"><use href="#i-cal"/></svg>Tarix və vaxt</h4>
-          <div class="dt"><div class="fld"><span><span id="dTime"></span> · <span id="dDate"></span></span><svg class="ico chev" style="width:16px"><use href="#i-chev"/></svg><select id="selTod"><option value="morning">07:30 · Səhər</option><option value="day">12:00 · Gündüz</option><option value="sunset">19:15 · Gün batımı</option></select></div></div></div>
-        <div class="tile"><h4><svg class="ico"><use href="#i-cloud"/></svg>Hava</h4>
-          <div class="fld sky" id="wxFld"><span id="wxTxt"></span><svg class="ico chev"><use href="#i-chev"/></svg><select id="selWx"><option value="clear">Açıq</option><option value="few">Az buludlu</option><option value="cloudy">Buludlu</option></select></div></div>
-        <div class="tile"><h4><svg class="ico"><use href="#i-gate"/></svg>Gate (start)</h4>
-          <div class="fld gate"><span class="big" id="gateTxt"></span><span class="sub" id="gateSub"></span><svg class="ico chev"><use href="#i-chev"/></svg><select id="selGate"></select></div></div>
-        <div class="tile"><h4><svg class="ico"><use href="#i-rwy"/></svg>Zolaq (qalxış)</h4>
-          <div class="fld rwy"><span class="big" id="rwyTxt"></span><span class="sub" id="rwySub"></span><svg class="ico chev"><use href="#i-chev"/></svg><select id="selRwy"></select></div></div>
-        <div class="tile"><h4><svg class="ico f"><use href="#i-type"/></svg>Uçuş növü</h4>
-          <div class="fld"><span>Planlı reys</span><svg class="ico chev"><use href="#i-chev"/></svg><select><option>Planlı reys</option></select></div></div>
-        <div class="tile"><h4><svg class="ico"><use href="#i-plan"/></svg>Uçuş planı</h4>
-          <div class="fld"><span id="planTxt"></span><svg class="ico chev"><use href="#i-chev"/></svg><select id="selPlan"></select></div></div>
-        <div class="tile"><h4><svg class="ico"><use href="#i-lane"/></svg>Taksi yolu</h4>
-          <div class="fld"><span>Avtomatik</span><svg class="ico chev"><use href="#i-chev"/></svg><select><option>Avtomatik (tövsiyə)</option></select></div></div>
-        <div class="tile"><h4><svg class="ico"><use href="#i-layers"/></svg>Trafik</h4>
-          <div class="fld"><span id="trTxt"></span><svg class="ico chev"><use href="#i-chev"/></svg><select id="selTr"><option value="low">Az</option><option value="med">Orta</option><option value="high">Çox</option></select></div></div>
-      </div>
-    </div>
-    <div class="sftr"><span class="sum" id="s2Sum"></span><button class="pbtn" id="go" onclick="startGame()"><svg class="ico f"><use href="#i-play"/></svg>Uçuşa başla</button></div>
+      <div><h2>Configure your flight</h2></div>
+      <div class="stepper" data-s="2"></div></div>
+    <div class="sbody"><div class="grid">
+      <div class="tile"><h4><svg class="ico"><use href="#i-clock"/></svg>Time of day</h4>
+        <div class="fld"><span id="todTxt"></span><svg class="ico chev"><use href="#i-chev"/></svg><select id="selTod"><option value="morning">07:30 · Morning</option><option value="day">12:00 · Day</option><option value="sunset">19:15 · Sunset</option></select></div></div>
+      <div class="tile"><h4><svg class="ico"><use href="#i-cloud"/></svg>Weather</h4>
+        <div class="fld"><span id="wxTxt"></span><svg class="ico chev"><use href="#i-chev"/></svg><select id="selWx"><option value="clear">Clear</option><option value="few">Few clouds</option><option value="cloudy">Cloudy</option></select></div></div>
+      <div class="tile"><h4><svg class="ico"><use href="#i-layers"/></svg>Traffic</h4>
+        <div class="fld"><span id="trTxt"></span><svg class="ico chev"><use href="#i-chev"/></svg><select id="selTr"><option value="low">Low</option><option value="med">Medium</option><option value="high">High</option></select></div></div>
+      <div class="tile"><h4><svg class="ico"><use href="#i-gate"/></svg>Start position</h4>
+        <div class="fld"><span id="gateTxt"></span><svg class="ico chev"><use href="#i-chev"/></svg><select id="selGate"></select></div></div>
+      <div class="tile"><h4><svg class="ico"><use href="#i-rwy"/></svg>Departure runway</h4>
+        <div class="fld"><span id="rwyTxt"></span><svg class="ico chev"><use href="#i-chev"/></svg><select id="selRwy"></select></div></div>
+      <div class="tile"><h4><svg class="ico"><use href="#i-plan"/></svg>Flight plan</h4>
+        <div class="fld"><span id="planTxt"></span><svg class="ico chev"><use href="#i-chev"/></svg><select id="selPlan"></select></div></div>
+    </div></div>
+    <div class="sftr"><button class="pbtn" onclick="mGo('s3')">Next <svg class="ico"><use href="#i-next"/></svg></button></div>
   </section>
-  <!-- Parametrlər -->
+  <!-- Setup 3: Review -->
+  <section class="scr" id="scrS3">
+    <div class="shdr"><div class="back" onclick="mGo('s2')"><svg class="ico"><use href="#i-back"/></svg></div>
+      <div><h2>Configure your flight</h2></div>
+      <div class="stepper" data-s="3"></div></div>
+    <div class="sbody">
+      <div class="pane" style="flex:.9"><div class="car"><img id="ovImg" alt=""></div><div class="acn" id="ovName"></div></div>
+      <div class="pane" style="flex:1.3"><div class="rv" id="rvList"></div></div>
+    </div>
+    <div class="sftr"><button class="pbtn" id="go" onclick="startGame()"><svg class="ico f"><use href="#i-play"/></svg>Start Flight</button></div>
+  </section>
+  <!-- Hangar -->
+  <section class="scr" id="scrHangar">
+    <div class="shdr"><div class="back" onclick="mGo(hangBack)"><svg class="ico"><use href="#i-back"/></svg></div><div><h2>Hangar</h2><p>Manage your aircraft</p></div></div>
+    <div class="sbody"><div class="hgrid" id="hgrid"></div></div>
+  </section>
+  <!-- Settings -->
   <section class="scr" id="scrSet">
-    <div class="shdr"><div class="back" onclick="mGo('home')"><svg class="ico"><use href="#i-back"/></svg></div><div><h2>Parametrlər</h2><p>Səs, kamera və idarəetmə</p></div></div>
-    <div class="sbody" style="justify-content:center"><div class="setl">
-      <div class="setr"><svg class="ico"><use href="#i-sound"/></svg><div><b>Səs və elanlar</b><small>Mühərrik səsi, kabin elanları, GPWS</small></div><div class="fchips" id="setSnd"><span class="fc" data-v="1">Açıq</span><span class="fc" data-v="0">Bağlı</span></div></div>
-      <div class="setr"><svg class="ico"><use href="#i-cam"/></svg><div><b>Başlanğıc kamera</b><small>Uçuşda 📷 düyməsi ilə dəyişir</small></div><div class="fchips" id="setCam"><span class="fc" data-v="0">Arxadan</span><span class="fc" data-v="1">Kokpit</span><span class="fc" data-v="2">Pilot</span></div></div>
-      <div class="setr"><svg class="ico f"><use href="#i-type"/></svg><div><b>Necə oynanır</b><div class="howto">Gate-dən başlasan <b>PUSHBACK</b> bas, təyyarə taksi yolları ilə zolağa gedir. <b>TAKEOFF</b> bas: təyyarə özü qalxır, avtopilot (<b>AP</b>) 7000 ft-də marşrutu izləyir, <b>⏩</b> vaxtı sürətləndirir. Yaxınlaşmada yaşıl halqalardan keç və yumşaq toxun.<br>Klaviatura: oxlar, W/S qaz, B əyləc, C kamera, A avtopilot, T vaxt, Space = PUSHBACK/TAKEOFF.</div></div></div>
+    <div class="shdr"><div class="back" onclick="mGo('home')"><svg class="ico"><use href="#i-back"/></svg></div><div><h2>Settings</h2><p>Game, controls and graphics</p></div></div>
+    <div class="sbody"><div class="setl">
+      <div class="setr"><svg class="ico"><use href="#i-sound"/></svg><div><b>Sound</b><small>Engines, cabin announcements, GPWS</small></div><div class="fchips" id="setSnd"><span class="fc" data-v="1">On</span><span class="fc" data-v="0">Off</span></div></div>
+      <div class="setr"><svg class="ico"><use href="#i-cam"/></svg><div><b>Start camera</b><small>Change in flight with the 📷 button</small></div><div class="fchips" id="setCam"><span class="fc" data-v="0">Chase</span><span class="fc" data-v="1">Cockpit</span><span class="fc" data-v="2">Pilot</span></div></div>
+      <div class="setr"><svg class="ico f"><use href="#i-plane"/></svg><div><b>Controls</b><div class="howto">From a gate press <b>PUSHBACK</b>; the aircraft taxis to the runway. Press <b>TAKEOFF</b>: the autopilot (<b>AP</b>) climbs to 7000 ft and follows the route, <b>⏩</b> speeds up time. On approach fly through the green rings and touch down gently.<br>Keyboard: arrows, W/S throttle, B brake, C camera, A autopilot, T time, Space = PUSHBACK/TAKEOFF.</div></div></div>
     </div></div>
   </section>
 </div>
@@ -399,18 +415,20 @@ const sel={ap:'GYD',start:null,ac:'A320',tab:'rw'};
 const renderer=new THREE.WebGLRenderer({antialias:true,logarithmicDepthBuffer:true});
 renderer.setPixelRatio(Math.min(devicePixelRatio,2));
 renderer.setSize(innerWidth,innerHeight);
-renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFShadowMap;
 renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;
 document.body.prepend(renderer.domElement);
 const camera=new THREE.PerspectiveCamera(60,innerWidth/innerHeight,0.5,300000);
 let scene,plane,ac,route,DEP,ARR,st,running=false,loading=false,timeScale=1,apOn=true;
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
 
-// ---- Menyu: ana ekran → (1) xəritə və təyyarə → (2) uçuş detalları → start ----
+// ---- Menyu: Home → Flight type → Setup (1 Location & Aircraft, 2 Flight Conditions, 3 Review) ----
 const $=id=>document.getElementById(id);
 const AC_INFO={A320:{fam:'nb',range:6100,spd:830},A350:{fam:'wb',range:15000,spd:903},A380:{fam:'wb',range:14800,spd:903}};
-Object.assign(sel,{wx:'few',traffic:'med',cam:0,gate:'rw',rwy:null,filt:'all'});
-let mScr='home';
+const AP_EN={GYD:'Baku Heydar Aliyev',GNJ:'Ganja International'};
+const TYPE_EN={free:'Free Flight',sched:'Scheduled Flight',train:'Training',chal:'Challenges'};
+Object.assign(sel,{wx:'few',traffic:'med',cam:0,gate:'rw',rwy:null,type:'free'});
+let mScr='home',hangBack='home';
 function startOptions(k){const A=AIRPORTS[k],r=ROUTES.find(r=>r.from===k),out=[];
   [r.dep,...Object.keys(A.rw).filter(i=>i!==r.dep)].forEach(id=>out.push({id:'rw:'+id,kind:'rw',title:'Zolaq '+id+' · başı'}));
   (A.stands||[]).forEach(s=>out.push({id:'st:'+s.id,kind:'st',stand:s,title:s.name}));
@@ -419,118 +437,191 @@ function curStart(){return startOptions(sel.ap).find(o=>o.id===sel.start)}
 function standOk(s,key){if(key==='A380'&&sel.ap!=='GYD')return false;return s.aircraft.includes(key)}
 function acAllowed(key){const o=curStart();if(!o||o.kind==='rw')return {ok:true};
   if(!standOk(o.stand,key))return {ok:false,why:'Bu stand bu təyyarə üçün kiçikdir'};return {ok:true}}
-function mGo(s){mScr=s;document.body.classList.add('inMenu');['home','s1','s2','set'].forEach(k=>$({home:'scrHome',s1:'scrS1',s2:'scrS2',set:'scrSet'}[k]).classList.toggle('on',k===s));
-  $('menu').classList.toggle('setup',s!=='home');$('heroCap').style.display=s==='home'?'block':'none';
-  if(s==='s1')renderS1();if(s==='s2')renderS2();if(s==='set')renderSet()}
-function satThumb(A){const [la,lo]=Object.values(A.ends).reduce((a,b)=>[(a[0]+b[0])/2,(a[1]+b[1])/2]);const z=13;
-  return satURL(z,Math.floor(lon2tx(lo,z)),Math.floor(lat2ty(la,z)))}
+const SCR={home:'scrHome',type:'scrType',s1:'scrS1',s2:'scrS2',s3:'scrS3',hangar:'scrHangar',set:'scrSet'};
+function mGo(s){if(s==='hangar'&&mScr!=='hangar')hangBack=mScr==='s1'?'s1':'home';
+  mScr=s;document.body.classList.add('inMenu');Object.keys(SCR).forEach(k=>$(SCR[k]).classList.toggle('on',k===s));
+  $('menu').classList.toggle('setup',s!=='home');$('heroCap').style.display=$('mVer').style.display=s==='home'?'block':'none';
+  ({type:renderType,s1:renderS1,s2:renderS2,s3:renderS3,hangar:renderHangar,set:renderSet}[s]||(()=>{}))()}
+// stepper
+const STEPS=['Location & Aircraft','Flight Conditions','Review'];
+document.querySelectorAll('.stepper').forEach(st=>{const n=+st.dataset.s;st.innerHTML=STEPS.map((t,i)=>`<div class="stp ${i+1<n?'done':i+1===n?'on':''}"><i>${i+1<n?'<svg class="ico" style="width:calc(17*var(--u));height:calc(17*var(--u));stroke-width:3"><use href="#i-check"/></svg>':i+1}</i>${t}</div>`).join('')});
+// Flight type kartları
+function renderType(){document.querySelectorAll('#types .tcard').forEach(c=>{c.classList.toggle('on',c.dataset.t===sel.type);
+  c.onclick=()=>{sel.type=c.dataset.t;applyType();renderType();setTimeout(()=>mGo('s1'),180)};
+  const cv=c.querySelector('canvas');if(!cv._drawn&&cv.clientWidth){cv._drawn=1;drawCard(cv,cv.dataset.img)}})}
+function applyType(){if(sel.type==='train'||sel.type==='chal')sel.gate='rw';
+  else if(sel.type==='sched'&&sel.gate==='rw'){const s=(AIRPORTS[sel.ap].stands||[]).find(s=>s.type==='contact'&&standOk(s,sel.ac));if(s)sel.gate='st:'+s.id}}
+function drawCard(cv,kind){const d=Math.min(devicePixelRatio||1,3),W=cv.width=cv.clientWidth*d,H=cv.height=cv.clientHeight*d,x=cv.getContext('2d');
+  const R=(a,b)=>a+Math.random()*(b-a);let seed=kind.length*99;const rnd=()=>((seed=(seed*9301+49297)%233280)/233280);
+  const grad=(st)=>{const g=x.createLinearGradient(0,0,0,H);st.forEach(([o,c])=>g.addColorStop(o,c));return g};
+  const ridge=(y0,amp,col,rough)=>{x.fillStyle=col;x.beginPath();x.moveTo(0,H);let y=y0;for(let i=0;i<=W;i+=W/60){y=y0-Math.abs(Math.sin(i/W*rough*3.1+rnd()))*amp*(0.6+rnd()*0.5);x.lineTo(i,y)}x.lineTo(W,H);x.fill()};
+  if(kind==='mtn'||kind==='mtn2'){const sun=kind==='mtn';
+    x.fillStyle=grad(sun?[[0,'#1a2b4f'],[0.45,'#5d5a7a'],[0.75,'#e59a6a'],[1,'#f4c68e']]:[[0,'#1a2d52'],[0.5,'#4f6a98'],[1,'#b9c7dd']]);x.fillRect(0,0,W,H);
+    if(sun){const g=x.createRadialGradient(W*0.7,H*0.72,0,W*0.7,H*0.72,W*0.45);g.addColorStop(0,'rgba(255,220,160,.9)');g.addColorStop(1,'rgba(255,200,140,0)');x.fillStyle=g;x.fillRect(0,0,W,H)}
+    ridge(H*0.62,H*0.32,sun?'#4a4566':'#55678c',2.2);ridge(H*0.78,H*0.3,sun?'#2c2a44':'#2f3e5e',3);ridge(H*0.95,H*0.22,sun?'#171a2c':'#18223a',4.2);
+    if(!sun){x.fillStyle='rgba(235,242,255,.8)';for(let i=0;i<5;i++){const px=W*(0.1+i*0.2),py=H*(0.36+rnd()*0.12);x.beginPath();x.moveTo(px,py);x.lineTo(px-W*0.05,py+H*0.08);x.lineTo(px+W*0.05,py+H*0.08);x.fill()}}
+    if(sun){x.save();x.translate(W*0.3,H*0.3);x.rotate(-0.15);x.fillStyle='#10131f';x.fillRect(-W*0.06,-H*0.008,W*0.12,H*0.016);x.fillRect(-W*0.012,-H*0.05,W*0.025,H*0.1);x.restore()}}
+  if(kind==='apt'){x.fillStyle=grad([[0,'#0b1430'],[0.6,'#1f3160'],[0.8,'#47548a'],[1,'#121a2c']]);x.fillRect(0,0,W,H);
+    for(let i=0;i<60;i++){x.fillStyle=`rgba(255,255,255,${rnd()*0.6})`;x.fillRect(rnd()*W,rnd()*H*0.5,d,d)}
+    x.fillStyle='#0b1020';x.fillRect(0,H*0.68,W,H*0.32);
+    const tx=W*0.32;x.fillStyle='#1a2236';x.fillRect(tx-W*0.025,H*0.3,W*0.05,H*0.4);x.fillStyle='#8fd0ff';x.fillRect(tx-W*0.06,H*0.24,W*0.12,H*0.07);x.fillStyle='#1a2236';x.fillRect(tx-W*0.07,H*0.21,W*0.14,H*0.03);
+    x.fillStyle='#202a40';x.fillRect(W*0.45,H*0.52,W*0.55,H*0.17);for(let i=W*0.47;i<W;i+=W*0.03){x.fillStyle=rnd()<0.75?'#ffc978':'#2e3448';x.fillRect(i,H*0.56,W*0.018,H*0.05)}
+    for(let i=0;i<40;i++){const g=x.createRadialGradient(0,0,0,0,0,W*0.02);const px=rnd()*W,py=H*(0.72+rnd()*0.25);x.save();x.translate(px,py);g.addColorStop(0,'rgba(255,210,140,.9)');g.addColorStop(1,'rgba(255,210,140,0)');x.fillStyle=g;x.fillRect(-W*0.02,-W*0.02,W*0.04,W*0.04);x.restore()}}
+  if(kind==='rwy'){x.fillStyle=grad([[0,'#0d1736'],[0.42,'#2b3f78'],[0.5,'#7a6f98'],[0.52,'#10162a'],[1,'#05070e']]);x.fillRect(0,0,W,H);
+    const hy=H*0.5,cx=W*0.5;x.fillStyle='#1a1e2a';x.beginPath();x.moveTo(cx-W*0.02,hy);x.lineTo(cx+W*0.02,hy);x.lineTo(cx+W*0.75,H);x.lineTo(cx-W*0.75,H);x.fill();
+    for(let k=0;k<26;k++){const t=Math.pow(k/26,2),y=hy+(H-hy)*t,hw=W*0.02+W*0.73*t,r=1+t*W*0.025;
+      [[cx-hw,'255,240,200'],[cx+hw,'255,240,200'],[cx,'255,255,255']].forEach(([px,c],j)=>{if(j===2&&k%2)return;const g=x.createRadialGradient(px,y,0,px,y,r*3);g.addColorStop(0,`rgba(${c},1)`);g.addColorStop(1,`rgba(${c},0)`);x.fillStyle=g;x.fillRect(px-r*3,y-r*3,r*6,r*6)})}}
+}
+// Setup 1: aeroportlar, xəritə, təyyarə
+function apLabel(k){return k+' – '+AP_EN[k]}
 function renderS1(){
-  const q=($('apSearch').value||'').trim().toLowerCase(),L=$('apList');L.innerHTML='';
-  ROUTES.forEach(r=>{const A=AIRPORTS[r.from];const nm=A.code==='GYD'?'Bakı – Heydər Əliyev':'Gəncə Beynəlxalq';
-    if(q&&!(nm+' '+A.code+' '+A.icao+' '+A.city).toLowerCase().includes(q))return;
-    const d=document.createElement('div');d.className='ap'+(sel.ap===r.from?' on':'');
-    d.innerHTML=`<div class="th" style="background-image:url('${satThumb(A)}')"><span>${A.code}</span></div><div><b>${nm} (${A.code})</b><small>🇦🇿 Azərbaycan · ${(A.stands||[]).length} stand · zolaq ${Object.keys(A.ends).join('/')}</small></div><em>›</em>`;
-    d.onclick=()=>{if(sel.ap!==r.from){sel.ap=r.from;sel.gate='rw';sel.rwy=null}renderS1()};L.appendChild(d)});
-  if(!L.children.length)L.innerHTML='<div class="help" style="padding:8px">Tapılmadı. Hazırda Bakı və Gəncə mövcuddur.</div>';
-  document.querySelectorAll('#acFilt .fc').forEach(c=>{c.classList.toggle('on',c.dataset.f===sel.filt);c.onclick=()=>{sel.filt=c.dataset.f;const l=acList();if(!l.includes(sel.ac))sel.ac=l[0];renderS1()}});
-  const l=acList(),i=l.indexOf(sel.ac),A=AIRCRAFT[sel.ac],I=AC_INFO[sel.ac];
+  const r=ROUTES.find(r=>r.from===sel.ap);
+  fillSel($('selDep'),ROUTES.map(q=>[q.from,apLabel(q.from)]),sel.ap);fillSel($('selArr'),[[r.to,apLabel(r.to)]],r.to);
+  $('depTxt').textContent=apLabel(sel.ap);$('arrTxt').textContent=apLabel(r.to);
+  const l=Object.keys(AIRCRAFT),i=l.indexOf(sel.ac),A=AIRCRAFT[sel.ac],I=AC_INFO[sel.ac];
   $('acDots').innerHTML=l.map((k,j)=>`<i class="${j===i?'on':''}"></i>`).join('');
-  $('acName').textContent=A.name;$('acBadge').textContent=A.key;
-  $('acStats').innerHTML=`<span><svg class="ico"><use href="#i-users"/></svg>${A.pax} sərn.</span><span><svg class="ico"><use href="#i-range"/></svg>${I.range.toLocaleString('az')} km</span><span><svg class="ico"><use href="#i-speed"/></svg>${I.spd} km/s</span>`;
-  $('acNote').textContent=sel.ac==='A380'&&sel.ap!=='GYD'?'Gəncədə A380 üçün gate yoxdur: uçuş zolaqdan başlayır.':'';
-  heroSetAc(sel.ac);showSnap();
-  const r=ROUTES.find(r=>r.from===sel.ap);$('s1Sum').textContent=`${AIRPORTS[r.from].city} → ${AIRPORTS[r.to].city} · ${A.name}`}
-function acList(){return Object.keys(AIRCRAFT).filter(k=>sel.filt==='all'||AC_INFO[k].fam===sel.filt)}
-function acStep(d){const l=acList();sel.ac=l[(l.indexOf(sel.ac)+d+l.length)%l.length];renderS1()}
-function showSnap(){const u=HERO.snaps&&HERO.snaps[sel.ac];[['acImg','acLd'],['ovImg',null]].forEach(([im,ld])=>{const e=$(im);if(u){if(e.src!==u)e.src=u;e.style.visibility='visible'}else e.style.visibility='hidden';if(ld)$(ld).style.display=u?'none':'grid'})}
+  $('acName').textContent=A.name;$('acBadge').textContent=A.key;$('acFam').textContent=I.fam==='nb'?'Narrow-body':'Wide-body';
+  $('acStats').innerHTML=acStats(A,I);
+  $('acNote').textContent=sel.ac==='A380'&&sel.ap!=='GYD'?'No A380 gate at Ganja: the flight starts on the runway.':'';
+  heroSetAc(sel.ac);showSnap();drawMap()}
+function acStats(A,I){return `<span><svg class="ico"><use href="#i-users"/></svg>${A.pax}</span><span><svg class="ico"><use href="#i-range"/></svg>${I.range.toLocaleString('en')} km</span><span><svg class="ico"><use href="#i-speed"/></svg>${I.spd} km/h</span>`}
+function apSwap(){const r=ROUTES.find(r=>r.from===sel.ap);sel.ap=r.to;sel.gate='rw';sel.rwy=null;applyType();renderS1()}
+$('selDep').onchange=e=>{if(sel.ap!==e.target.value){sel.ap=e.target.value;sel.gate='rw';sel.rwy=null;applyType()}renderS1()};
+function acStep(d){const l=Object.keys(AIRCRAFT);sel.ac=l[(l.indexOf(sel.ac)+d+l.length)%l.length];renderS1()}
+function showSnap(){const u=HERO.snaps&&HERO.snaps[sel.ac];[['acImg','acLd'],['ovImg',null]].forEach(([im,ld])=>{const e=$(im);if(u){if(e.src!==u)e.src=u;e.style.visibility='visible'}else e.style.visibility='hidden';if(ld)$(ld).style.display=u?'none':'grid'});
+  if(mScr==='hangar')document.querySelectorAll('#hgrid img').forEach(im=>{const s=HERO.snaps[im.dataset.k];if(s&&im.src!==s)im.src=s})}
+// Xəritə: Esri tünd fon (varsa) + sahil xətti, pinlər, qövs
+const COAST=[[43.6,47.5],[43.0,47.5],[42.05,48.3],[41.6,48.85],[41.1,49.2],[40.75,49.5],[40.6,49.65],[40.55,50.0],[40.45,50.38],[40.33,50.1],[40.35,49.85],[40.15,49.5],[39.95,49.42],[39.4,49.3],[38.75,48.86],[38.45,48.88],[37.6,49.0],[37.3,50.2],[36.8,51.5]];
+const MAPT={};
+function drawMap(){const cv=$('mapCv'),d=Math.min(devicePixelRatio||1,3),W=cv.clientWidth*d,H=cv.clientHeight*d;if(!W||!H)return;cv.width=W;cv.height=H;const x=cv.getContext('2d');
+  const r=ROUTES.find(r=>r.from===sel.ap),P=k=>{const e=Object.values(AIRPORTS[k].ends)[0];return e};
+  const a=P(r.from),b=P(r.to),lat0=(a[0]+b[0])/2,lon0=(a[1]+b[1])/2;
+  const span=Math.abs(a[1]-b[1])*2.1,z=Math.log2(360/span*W/256/d)+0;const zi=Math.min(9,Math.max(3,Math.round(z))),sc=Math.pow(2,z-zi)*256*d;
+  const X0=lon2tx(lon0,zi),Y0=lat2ty(lat0,zi);const pr=(la,lo)=>[(lon2tx(lo,zi)-X0)*sc+W/2,(lat2ty(la,zi)-Y0)*sc+H/2];
+  x.fillStyle='#0c1424';x.fillRect(0,0,W,H);
+  // quru (sadə)
+  x.fillStyle='#1a2233';x.beginPath();x.moveTo(-10,-10);COAST.forEach(([la,lo])=>x.lineTo(...pr(la,lo)));x.lineTo(-10,H+10);x.closePath();x.fill();
+  x.strokeStyle='rgba(120,150,200,.35)';x.lineWidth=d;x.beginPath();COAST.forEach(([la,lo],i)=>x[i?'lineTo':'moveTo'](...pr(la,lo)));x.stroke();
+  // Esri tile-lar
+  let tilesOk=true;const tx0=Math.floor(X0-W/2/sc),tx1=Math.floor(X0+W/2/sc),ty0=Math.floor(Y0-H/2/sc),ty1=Math.floor(Y0+H/2/sc);
+  for(let tx=tx0;tx<=tx1;tx++)for(let ty=ty0;ty<=ty1;ty++){const k=zi+'/'+ty+'/'+tx;let im=MAPT[k];
+    if(!im){im=MAPT[k]=new Image();im.crossOrigin='anonymous';im.onload=()=>{if(mScr==='s1')drawMap()};im.onerror=()=>{im.bad=1};im.src=`https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/${k}`}
+    if(im.complete&&im.naturalWidth&&!im.bad)x.drawImage(im,(tx-X0)*sc+W/2,(ty-Y0)*sc+H/2,sc+1,sc+1);else tilesOk=false}
+  x.fillStyle='rgba(20,60,140,.22)';x.fillRect(0,0,W,H);
+  const g=x.createRadialGradient(W/2,H/2,0,W/2,H/2,Math.max(W,H)*0.7);g.addColorStop(0.5,'rgba(10,18,36,0)');g.addColorStop(1,'rgba(10,18,36,.85)');x.fillStyle=g;x.fillRect(0,0,W,H);
+  // qövs
+  const pa=pr(...a),pb=pr(...b),mx=(pa[0]+pb[0])/2,my=(pa[1]+pb[1])/2,dx=pb[0]-pa[0],dy=pb[1]-pa[1],L=Math.hypot(dx,dy),cxp=mx+dy/L*L*0.22*(dx>0?-1:1)*-1,cyp=my-Math.abs(dx/L)*L*0.22;
+  x.setLineDash([6*d,5*d]);x.strokeStyle='#4aa3ff';x.lineWidth=2*d;x.beginPath();x.moveTo(...pa);x.quadraticCurveTo(cxp,cyp,...pb);x.stroke();x.setLineDash([]);
+  const t=0.5,qx=(1-t)*(1-t)*pa[0]+2*(1-t)*t*cxp+t*t*pb[0],qy=(1-t)*(1-t)*pa[1]+2*(1-t)*t*cyp+t*t*pb[1],ang=Math.atan2(pb[1]-pa[1],pb[0]-pa[0]);
+  x.save();x.translate(qx,qy);x.rotate(ang+Math.PI/2);x.fillStyle='#fff';x.scale(d*0.9,d*0.9);x.translate(-12,-12);x.fill(new Path2D('M12 2c.8 0 1.3.7 1.3 1.6V9l7.7 4.6v2l-7.7-2.3v4.6l2 1.5V21l-3.3-.9-3.3.9v-1.6l2-1.5v-4.6L3 15.6v-2L10.7 9V3.6C10.7 2.7 11.2 2 12 2z'));x.restore();
+  [[pa,r.from],[pb,r.to]].forEach(([p,k])=>{x.fillStyle='#2f8bff';x.beginPath();x.arc(p[0],p[1]-11*d,7*d,0,7);x.fill();x.beginPath();x.moveTo(p[0]-6*d,p[1]-8*d);x.lineTo(p[0],p[1]);x.lineTo(p[0]+6*d,p[1]-8*d);x.fill();
+    x.fillStyle='#fff';x.beginPath();x.arc(p[0],p[1]-11*d,2.6*d,0,7);x.fill();
+    x.font=`700 ${12*d}px Inter,system-ui,sans-serif`;x.textAlign='center';x.fillStyle='#fff';x.fillText(k,p[0],p[1]+15*d)});
+  x.font=`${8*d}px system-ui,sans-serif`;x.textAlign='right';x.fillStyle='rgba(255,255,255,.45)';x.fillText(tilesOk?'Esri, HERE, Garmin, © OpenStreetMap':'',W-6*d,H-6*d)}
+addEventListener('resize',()=>{if(mScr==='s1')drawMap()});
 function fillSel(el,opts,val){el.innerHTML=opts.map(o=>`<option value="${o[0]}">${o[1]}</option>`).join('');el.value=val}
+// Setup 2
 function renderS2(){
-  const A=AIRPORTS[sel.ap],r=ROUTES.find(r=>r.from===sel.ap),B=AIRPORTS[r.to],AC=AIRCRAFT[sel.ac];
+  const A=AIRPORTS[sel.ap],r=ROUTES.find(r=>r.from===sel.ap);
   const stands=(A.stands||[]).filter(s=>standOk(s,sel.ac));
   if(sel.gate!=='rw'&&!stands.find(s=>'st:'+s.id===sel.gate))sel.gate='rw';
   const def=(A.layout&&A.layout.default_departure)||r.dep;
-  fillSel($('selGate'),[['rw','Zolaq başı (birbaşa qalxış)'],...stands.map(s=>['st:'+s.id,`${s.name} · ${s.type==='contact'?'terminal, körpü':'apron'}`])],sel.gate);
+  fillSel($('selGate'),[['rw','Runway (direct takeoff)'],...stands.map(s=>['st:'+s.id,`Gate ${s.id} · ${s.type==='contact'?'jet bridge':'remote stand'}`])],sel.gate);
   const st0=sel.gate==='rw'?null:stands.find(s=>'st:'+s.id===sel.gate);
   let rws=Object.keys(A.rw);if(st0){const t=Object.keys(st0.taxi_out||{});rws=t.length?t:[def]}
   if(!rws.includes(sel.rwy))sel.rwy=rws.includes(r.dep)?r.dep:rws[0];
-  fillSel($('selRwy'),rws.map(id=>[id,`${id} · kurs ${Math.round(A.rw[id].hdg)}°`]),sel.rwy);
+  fillSel($('selRwy'),rws.map(id=>[id,`${id} · heading ${Math.round(A.rw[id].hdg)}°`]),sel.rwy);
   sel.start=st0?sel.gate:'rw:'+sel.rwy;
-  $('gateTxt').textContent=st0?st0.id:'Zolaq';$('gateSub').textContent=st0?(st0.type==='contact'?'körpü ilə':'apron, avtobus'):'gate-siz';
-  $('rwyTxt').textContent=sel.rwy;$('rwySub').textContent=st0?'gate-dən aktiv zolaq':`${Math.round(A.rw[sel.rwy].hdg)}°`;
+  $('gateTxt').textContent=$('selGate').selectedOptions[0].textContent;$('rwyTxt').textContent=$('selRwy').selectedOptions[0].textContent;
   fillSel($('selPlan'),[[r.from+r.to,`${r.from} → ${r.to}`]],r.from+r.to);$('planTxt').textContent=`${r.from} → ${r.to}`;
-  const d=new Date();$('dDate').textContent=d.getDate()+' '+['yan','fev','mar','apr','may','iyn','iyl','avq','sen','okt','noy','dek'][d.getMonth()];
-  $('selTod').value=todKey;$('dTime').textContent=$('selTod').selectedOptions[0].textContent.split(' · ')[0];
-  $('selWx').value=sel.wx;$('wxTxt').textContent=$('selWx').selectedOptions[0].textContent;$('wxFld').className='fld sky '+sel.wx;
-  $('selTr').value=sel.traffic;$('trTxt').textContent=$('selTr').selectedOptions[0].textContent;
-  $('ovName').textContent=AC.name;$('ovLoc').innerHTML=`${A.name.split(' · ').pop()} (${A.code})<small>${A.city} → ${B.city} · ${AC.pax} sərnişin</small>`;
-  $('s2Sum').textContent=`${A.code} → ${B.code} · ${st0?st0.name:'zolaq '+sel.rwy} · ${TOD[todKey].name}`;
-  heroSetAc(sel.ac);showSnap()}
+  $('selTod').value=todKey;$('todTxt').textContent=$('selTod').selectedOptions[0].textContent;
+  $('selWx').value=sel.wx;$('wxTxt').textContent=$('selWx').selectedOptions[0].textContent;
+  $('selTr').value=sel.traffic;$('trTxt').textContent=$('selTr').selectedOptions[0].textContent}
 $('selGate').onchange=e=>{sel.gate=e.target.value;renderS2()};$('selRwy').onchange=e=>{sel.rwy=e.target.value;renderS2()};
 $('selTod').onchange=e=>{todKey=e.target.value;renderS2()};$('selWx').onchange=e=>{sel.wx=e.target.value;renderS2()};$('selTr').onchange=e=>{sel.traffic=e.target.value;renderS2()};
-$('apSearch').oninput=renderS1;
+// Review
+function renderS3(){renderS2();const A=AIRPORTS[sel.ap],r=ROUTES.find(r=>r.from===sel.ap),AC=AIRCRAFT[sel.ac];
+  $('ovName').innerHTML=`${AC.name}<span class="badge">${AC.key}</span>`;
+  const rows=[['Flight type',TYPE_EN[sel.type]],['Departure',apLabel(r.from)],['Arrival',apLabel(r.to)],['Aircraft',AC.name],['Start position',$('gateTxt').textContent],['Runway',sel.rwy],['Time of day',$('todTxt').textContent],['Weather',$('wxTxt').textContent],['Traffic',$('trTxt').textContent],['Camera',['Chase','Cockpit','Pilot'][sel.cam]]];
+  $('rvList').innerHTML=rows.map(([k,v])=>`<div><span>${k}</span><b>${v}</b></div>`).join('');heroSetAc(sel.ac);showSnap()}
+// Hangar
+function renderHangar(){$('hgrid').innerHTML=Object.keys(AIRCRAFT).map(k=>{const A=AIRCRAFT[k],I=AC_INFO[k];
+  return `<div class="pane hcard ${k===sel.ac?'on':''}" data-k="${k}"><div class="car"><img data-k="${k}" alt="" src="${HERO.snaps[k]||''}" style="${HERO.snaps[k]?'':'visibility:hidden'}"></div>
+    <div class="acn">${A.name}<span class="badge">${k}</span><span class="badge">${I.fam==='nb'?'Narrow-body':'Wide-body'}</span></div><div class="stats">${acStats(A,I)}</div></div>`}).join('');
+  document.querySelectorAll('#hgrid .hcard').forEach(c=>c.onclick=()=>{sel.ac=c.dataset.k;applyType();mGo(hangBack)});
+  Object.keys(AIRCRAFT).forEach(k=>{if(!HERO.snaps[k])heroQueue(k)})}
 function renderSet(){document.querySelectorAll('#setSnd .fc').forEach(c=>{c.classList.toggle('on',(c.dataset.v==='1')===SND.on);c.onclick=()=>{if((c.dataset.v==='1')!==SND.on)sndBtn.onclick();renderSet()}});
   document.querySelectorAll('#setCam .fc').forEach(c=>{c.classList.toggle('on',+c.dataset.v===sel.cam);c.onclick=()=>{sel.cam=+c.dataset.v;localStorage.setItem('ucusCam',sel.cam);renderSet()}})}
 sel.cam=+(localStorage.getItem('ucusCam')||0)||0;
-function renderMenu(){if(mScr==='s1')renderS1();else if(mScr==='s2')renderS2()}
+function renderMenu(){const f={type:renderType,s1:renderS1,s2:renderS2,s3:renderS3,hangar:renderHangar}[mScr];if(f)f()}
 function showCredits(v){$('credits').style.display=v?'flex':'none'}
-// ---- Menyu arxa planı: gün batımında aeroport, seçilmiş təyyarə (canlı 3D) ----
-const HERO={snaps:{}};
+// ---- Menyu arxa planı: gün batımında bulud dənizi üzərində qanad (canlı 3D) ----
+const HERO={snaps:{},queue:Object.keys(AIRCRAFT)};
+function heroQueue(k){if(!HERO.queue.includes(k))HERO.queue.push(k)}
 function heroInit(){
   const s=new THREE.Scene(),H=HERO;H.s=s;
-  const sk=document.createElement('canvas');sk.width=4;sk.height=512;const x=sk.getContext('2d'),g=x.createLinearGradient(0,0,0,512);
-  [[0,'#0b1430'],[0.3,'#1d2b52'],[0.42,'#4a4466'],[0.47,'#a45a4a'],[0.495,'#f0a05a'],[0.5,'#ffd08a'],[0.505,'#5a4038'],[1,'#120e10']].forEach(([o,c])=>g.addColorStop(o,c));x.fillStyle=g;x.fillRect(0,0,4,512);
-  const skyT=new THREE.CanvasTexture(sk);const sky=new THREE.Mesh(new THREE.SphereGeometry(9000,32,32),new THREE.MeshBasicMaterial({map:skyT,side:THREE.BackSide,fog:false,depthWrite:false}));s.add(sky);
-  // bulud zolaqları
-  const cl=document.createElement('canvas');cl.width=512;cl.height=128;const cx=cl.getContext('2d');for(let i=0;i<40;i++){const px=Math.random()*512,py=40+Math.random()*60,rx=40+Math.random()*90,ry=4+Math.random()*8;const gg=cx.createRadialGradient(px,py,0,px,py,rx);gg.addColorStop(0,'rgba(255,170,120,.55)');gg.addColorStop(1,'rgba(255,170,120,0)');cx.fillStyle=gg;cx.save();cx.translate(px,py);cx.scale(1,ry/rx);cx.translate(-px,-py);cx.beginPath();cx.arc(px,py,rx,0,7);cx.fill();cx.restore()}
-  const clT=new THREE.CanvasTexture(cl);[-1,1].forEach((k,i)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(9000,1500),new THREE.MeshBasicMaterial({map:clT,transparent:true,fog:false,depthWrite:false,opacity:0.8}));m.position.set(i?-1500:1800,700+i*500,-6000);s.add(m)});
+  const mkSky=st=>{const c=document.createElement('canvas');c.width=4;c.height=512;const x=c.getContext('2d'),g=x.createLinearGradient(0,0,0,512);st.forEach(([o,k])=>g.addColorStop(o,k));x.fillStyle=g;x.fillRect(0,0,4,512);return new THREE.CanvasTexture(c)};
+  H.skyT=mkSky([[0,'#0e1a3c'],[0.25,'#24365f'],[0.38,'#59587a'],[0.44,'#b8746a'],[0.48,'#f2a36a'],[0.5,'#ffd59a'],[0.52,'#c98a72'],[1,'#3a2c38']]);
+  H.dayT=mkSky([[0,'#164a9c'],[0.3,'#2f6fc4'],[0.44,'#5f9ad8'],[0.49,'#a9cbec'],[0.5,'#d8e8f6'],[0.52,'#b8c8dc'],[1,'#8a9cb4']]);
+  H.sky=new THREE.Mesh(new THREE.SphereGeometry(40000,32,32),new THREE.MeshBasicMaterial({map:H.skyT,side:THREE.BackSide,fog:false,depthWrite:false,toneMapped:false}));s.add(H.sky);
+  // bulud dənizi: fBm tekstura
+  const N=512,cc=document.createElement('canvas');cc.width=cc.height=N;const cx=cc.getContext('2d'),img=cx.createImageData(N,N);
+  const nz=(()=>{const P=new Float32Array(64*64).map(()=>Math.random());const sm=t=>t*t*(3-2*t);return (u,v)=>{const i=Math.floor(u),j=Math.floor(v),fu=sm(u-i),fv=sm(v-j),g=(a,b)=>P[((a&63)<<6)|(b&63)];
+    return g(i,j)*(1-fu)*(1-fv)+g(i+1,j)*fu*(1-fv)+g(i,j+1)*(1-fu)*fv+g(i+1,j+1)*fu*fv}})();
+  const F=new Float32Array(N*N);for(let y=0;y<N;y++)for(let x=0;x<N;x++){let v=0,a=0.5,f=0.125;for(let o=0;o<6;o++){v+=nz(x*f,y*f)*a;a*=0.5;f*=2}F[y*N+x]=v}
+  // 64 periodlu noise → tekstura tikişsiz təkrarlanır; işıq günəş tərəfdən (−y), kölgə arxada
+  for(let y=0;y<N;y++)for(let x=0;x<N;x++){const v=F[y*N+x],c=Math.max(0,Math.min(1,(v-0.4)*3.2)),g=F[((y+N-3)%N)*N+x]-v,l=Math.max(0,Math.min(1,0.55+g*9)),k=4*(y*N+x);
+    const sr=140+(255-140)*l,sg=140+(250-140)*l,sb=165+(245-165)*l;
+    img.data[k]=100+(sr-100)*c;img.data[k+1]=104+(sg-104)*c;img.data[k+2]=128+(sb-128)*c;img.data[k+3]=255}
+  cx.putImageData(img,0,0);const ct=new THREE.CanvasTexture(cc);ct.wrapS=ct.wrapT=THREE.RepeatWrapping;ct.repeat.set(9,9);ct.anisotropy=renderer.capabilities.getMaxAnisotropy();
+  H.cloudM=new THREE.MeshBasicMaterial({map:ct,color:0xffcdb4});
+  const sea=new THREE.Mesh(new THREE.PlaneGeometry(80000,80000),H.cloudM);sea.rotation.x=-Math.PI/2;sea.position.y=-900;s.add(sea);
+  s.fog=new THREE.Fog(0xd99a7c,2000,30000);H.fogSun=0xd99a7c;H.fogDay=0xc4d8ee;
   // günəş
-  const sc=document.createElement('canvas');sc.width=sc.height=256;const sx=sc.getContext('2d'),sg=sx.createRadialGradient(128,128,0,128,128,128);sg.addColorStop(0,'rgba(255,240,200,1)');sg.addColorStop(0.08,'rgba(255,214,140,.95)');sg.addColorStop(0.3,'rgba(255,150,70,.35)');sg.addColorStop(1,'rgba(255,120,60,0)');sx.fillStyle=sg;sx.fillRect(0,0,256,256);
-  const sun=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(sc),blending:THREE.AdditiveBlending,depthWrite:false,fog:false}));sun.scale.set(2600,2600,1);sun.position.set(-1800,140,-7000);s.add(sun);
-  s.fog=new THREE.Fog(0x4a3a44,400,5200);
-  const pm=new THREE.PMREMGenerator(renderer);const es=new THREE.Scene();es.add(sky.clone());s.environment=pm.fromScene(es,0.04).texture;
-  const dl=new THREE.DirectionalLight(0xffb27a,1.5);dl.position.set(-60,22,-160);dl.castShadow=true;const S=dl.shadow.camera;S.left=-70;S.right=70;S.top=70;S.bottom=-70;S.far=400;dl.shadow.mapSize.set(2048,2048);dl.shadow.bias=-0.0005;s.add(dl,dl.target);
-  s.add(new THREE.HemisphereLight(0x7d8fc4,0x3b2c26,0.75));
-  // yaş beton: göyü əks etdirir
-  const gc=document.createElement('canvas');gc.width=gc.height=512;const gx=gc.getContext('2d');gx.fillStyle='#808080';gx.fillRect(0,0,512,512);for(let i=0;i<9000;i++){const v=110+Math.random()*40|0;gx.fillStyle=`rgb(${v},${v},${v})`;gx.fillRect(Math.random()*512,Math.random()*512,2,2)}
-  gx.strokeStyle='rgba(40,40,40,.6)';gx.lineWidth=3;for(let i=0;i<=512;i+=128){gx.beginPath();gx.moveTo(i,0);gx.lineTo(i,512);gx.stroke();gx.beginPath();gx.moveTo(0,i);gx.lineTo(512,i);gx.stroke()}
-  const gt=new THREE.CanvasTexture(gc);gt.wrapS=gt.wrapT=THREE.RepeatWrapping;gt.repeat.set(400,400);gt.anisotropy=renderer.capabilities.getMaxAnisotropy();
-  const gnd=new THREE.Mesh(new THREE.PlaneGeometry(20000,20000),new THREE.MeshStandardMaterial({color:0x5a5c62,map:gt,roughness:0.22,metalness:0.15,envMapIntensity:1.2}));gnd.rotation.x=-Math.PI/2;gnd.receiveShadow=true;s.add(gnd);
-  const yl=new THREE.Mesh(new THREE.PlaneGeometry(0.35,600),new THREE.MeshStandardMaterial({color:0xd8a817,roughness:0.5,emissive:0x2a2000}));yl.rotation.x=-Math.PI/2;yl.position.set(0,0.02,-250);s.add(yl);
-  // terminal, qüllə, işıq dirəkləri
-  const wc=document.createElement('canvas');wc.width=256;wc.height=64;const wx=wc.getContext('2d');wx.fillStyle='#14171e';wx.fillRect(0,0,256,64);for(let i=0;i<256;i+=6){wx.fillStyle=Math.random()<0.7?'#ffcf8a':'#3a3226';wx.fillRect(i,20,4,10);if(Math.random()<0.5){wx.fillRect(i,38,4,8)}}
-  const wt=new THREE.CanvasTexture(wc);wt.wrapS=THREE.RepeatWrapping;
-  const dark=new THREE.MeshStandardMaterial({color:0x15171c,roughness:0.9});
-  [[-900,-1500,900,30],[350,-1700,1100,22],[-2600,-2300,1200,26],[2000,-2400,900,18]].forEach(([px,pz,w,h])=>{const t=wt.clone();t.needsUpdate=true;t.repeat.set(w/60,1);const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,60),[dark,dark,dark,dark,new THREE.MeshBasicMaterial({map:t}),dark]);m.position.set(px,h/2,pz);s.add(m)});
-  const tw=new THREE.Group();tw.position.set(-420,0,-1250);s.add(tw);tw.add(new THREE.Mesh(new THREE.CylinderGeometry(5,8,70,16),dark));const cab=new THREE.Mesh(new THREE.CylinderGeometry(13,10,9,16),new THREE.MeshBasicMaterial({color:0x6fa0b4}));cab.position.y=40;tw.add(cab);const cap=new THREE.Mesh(new THREE.CylinderGeometry(14,14,3,16),dark);cap.position.y=46;tw.add(cap);
-  const lc=document.createElement('canvas');lc.width=lc.height=64;const lx=lc.getContext('2d'),lg=lx.createRadialGradient(32,32,0,32,32,32);lg.addColorStop(0,'rgba(255,230,180,1)');lg.addColorStop(0.2,'rgba(255,190,110,.8)');lg.addColorStop(1,'rgba(255,160,80,0)');lx.fillStyle=lg;lx.fillRect(0,0,64,64);
-  const lm=new THREE.SpriteMaterial({map:new THREE.CanvasTexture(lc),blending:THREE.AdditiveBlending,depthWrite:false});
-  for(let i=0;i<14;i++){const px=-1400+i*220+Math.random()*60,pz=-500-Math.random()*900,hh=24;const p=new THREE.Mesh(new THREE.CylinderGeometry(0.4,0.6,hh,6),dark);p.position.set(px,hh/2,pz);s.add(p);const L=new THREE.Sprite(lm);L.scale.set(40,40,1);L.position.set(px,hh,pz);s.add(L)}
-  for(let i=0;i<70;i++){const L=new THREE.Sprite(lm);const k=6+Math.random()*8;L.scale.set(k,k,1);L.position.set(-3000+Math.random()*6000,1.5,-350-Math.random()*1800);s.add(L)}
-  [[-60,-120],[70,-160],[-150,-240]].forEach(([px,pz])=>{const L=new THREE.Sprite(new THREE.SpriteMaterial({map:lm.map,color:0x8fd3ff,blending:THREE.AdditiveBlending,depthWrite:false}));L.scale.set(5,5,1);L.position.set(px,0.6,pz);s.add(L)});
-  H.cam=new THREE.PerspectiveCamera(34,innerWidth/innerHeight,0.5,20000);H.snapCam=new THREE.PerspectiveCamera(26,16/9,0.5,20000);
-  $('heroCap').innerHTML='Gün batımı · Caspian Air<br>Model: '+'<span id="heroModel"></span>'}
-function heroSetAc(key){if(HERO.want===key)return;HERO.want=key;
+  const sc=document.createElement('canvas');sc.width=sc.height=256;const sx=sc.getContext('2d'),sg=sx.createRadialGradient(128,128,0,128,128,128);sg.addColorStop(0,'rgba(255,246,220,1)');sg.addColorStop(0.07,'rgba(255,220,150,.95)');sg.addColorStop(0.3,'rgba(255,160,80,.35)');sg.addColorStop(1,'rgba(255,120,60,0)');sx.fillStyle=sg;sx.fillRect(0,0,256,256);
+  H.sun=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(sc),depthWrite:false,fog:false,toneMapped:false}));H.sun.scale.set(9000,9000,1);s.add(H.sun);
+  const pm=new THREE.PMREMGenerator(renderer);const es=new THREE.Scene();es.add(H.sky.clone());H.envSun=pm.fromScene(es,0.04).texture;
+  es.children[0].material=new THREE.MeshBasicMaterial({map:H.dayT,side:THREE.BackSide});H.envDay=pm.fromScene(es,0.04).texture;pm.dispose();s.environment=H.envSun;
+  H.dl=new THREE.DirectionalLight(0xffc090,1.7);s.add(H.dl,H.dl.target);H.fill=new THREE.DirectionalLight(0xffffff,0);s.add(H.fill,H.fill.target);
+  H.hemi=new THREE.HemisphereLight(0x8fa4d4,0x8a6a5a,0.7);s.add(H.hemi);
+  H.cam=new THREE.PerspectiveCamera(50,innerWidth/innerHeight,0.3,90000);H.snapCam=new THREE.PerspectiveCamera(24,16/9,0.5,90000);
+  $('heroCap').innerHTML='<span id="heroModel"></span>'}
+function heroSetAc(key){heroQueue(key);if(HERO.want===key)return;HERO.want=key;
   makePlane(key).then(g=>{if(HERO.want!==key||!HERO.s)return;if(HERO.ac)HERO.s.remove(HERO.ac);
     if(g.userData.land&&g.userData.land.parent)g.userData.land.parent.remove(g.userData.land);
-    g.userData.setGear&&g.userData.setGear(1);g.position.set(0,g.userData.yOff,0);g.rotation.set(0,0.42,0);HERO.ac=g;HERO.key=key;HERO.s.add(g);
-    const m=$('heroModel');if(m)m.textContent=AIRCRAFT[key].credit+' (CC BY 4.0)'}).catch(()=>{})}
+    g.userData.setGear&&g.userData.setGear(0);g.position.set(0,0,0);g.rotation.set(0,0,0);g.updateMatrixWorld(true);
+    // gövdənin mərkəz hündürlüyü (pəncərə kamerası üçün)
+    const A=AIRCRAFT[key],rc=new THREE.Raycaster(new THREE.Vector3(0,80,-A.L*0.25),new THREE.Vector3(0,-1,0)),hit=rc.intersectObject(g,true);
+    g.userData.fy=hit.length?hit[0].point.y-A.door.r:A.H*0.1;
+    HERO.ac=g;HERO.key=key;HERO.s.add(g);
+    const m=$('heroModel');if(m)m.textContent='Model: '+AIRCRAFT[key].credit+' (CC BY 4.0)'}).catch(()=>{})}
+function heroMode(day){const H=HERO;H.sky.material.map=day?H.dayT:H.skyT;H.cloudM.color.set(day?0xffffff:0xffcdb4);H.s.fog.color.set(day?H.fogDay:H.fogSun);H.s.environment=day?H.envDay:H.envSun;
+  H.sun.visible=!day;H.dl.color.set(day?0xffffff:0xffc090);H.dl.intensity=day?1.2:1.7;H.fill.intensity=day?0.6:0;H.hemi.color.set(day?0xcfe0ff:0x8fa4d4);H.hemi.groundColor.set(day?0x9aa4b0:0x8a6a5a)}
 function heroRender(t){
   if(!HERO.s)heroInit();if(!HERO.want)heroSetAc(sel.ac);
-  const H=HERO,A=AIRCRAFT[H.key||sel.ac],L=A.L,S=A.S,W=innerWidth,Hh=innerHeight;
-  if(H.ac&&H.ac.userData.beacon){const on=(t%1300)<120;H.ac.userData.beacon.visible=on}
-  // Snapshot (karusel üçün): eyni kadrda çəkilib sonra fon üstünə yazılır, ekranda görünmür
-  if(H.ac&&!H.snaps[H.key]&&H.ac.parent){const c=H.snapCam,a=0.42-0.95;c.aspect=W/Hh;c.clearViewOffset();
-    c.position.set(Math.sin(a)*L*1.25,A.H*0.55,-Math.cos(a)*L*1.25);c.lookAt(0,A.H*0.32,L*0.04);c.updateProjectionMatrix();renderer.render(H.s,c);
-    const cv=document.createElement('canvas');cv.width=480;cv.height=246;const sw=Math.min(W,Hh*480/246)*renderer.getPixelRatio(),sh=sw*246/480,dc=renderer.domElement;
-    cv.getContext('2d').drawImage(dc,(dc.width-sw)/2,(dc.height-sh)/2,sw,sh,0,0,480,246);H.snaps[H.key]=cv.toDataURL('image/jpeg',0.86);showSnap()}
-  const c=H.cam,sway=Math.sin(t*0.00012)*0.07,b=0.2+sway,D=L*0.95;c.aspect=W/Hh;
-  const fx=-Math.sin(0.42),fz=-Math.cos(0.42);c.position.set(Math.sin(b)*D,1.7+A.H*0.04,-Math.cos(b)*D);
-  c.lookAt(fx*L*0.12,A.H*0.36,fz*L*0.12);
-  if(mScr==='home'&&W>H.minW)c.setViewOffset(W,Hh,-W*0.16,0,W,Hh);else c.clearViewOffset();
+  const H=HERO,W=innerWidth,Hh=innerHeight;
+  // gözlənilən təyyarə snapshot-u (karusel/hangar): növbəti modelə keç
+  if(H.ac&&H.snaps[H.key]){const k=H.queue.find(k=>!H.snaps[k]);if(k&&k!==H.want&&!(mScr==='home'))heroSetAc(k);else if(!k&&H.want!==sel.ac)heroSetAc(sel.ac)}
+  if(!H.ac)return;const A=AIRCRAFT[H.key],L=A.L,S=A.S,fy=H.ac.userData.fy,r=A.door.r;
+  if(H.ac.userData.beacon)H.ac.userData.beacon.visible=(t%1300)<120;
+  if(!H.snaps[H.key]&&H.ac.parent){heroMode(true);const c=H.snapCam,a=-0.62;c.aspect=W/Hh;c.clearViewOffset();
+    H.dl.position.set(-300,500,-400);H.fill.position.set(400,100,-200);
+    c.position.set(Math.sin(a)*L*2.35,fy+L*0.26,-Math.cos(a)*L*2.35);c.lookAt(0,fy-L*0.02,L*0.03);c.updateProjectionMatrix();renderer.render(H.s,c);
+    const OW=1280,OH=656,dc=renderer.domElement,sw=Math.min(dc.width,dc.height*OW/OH),sh=sw*OH/OW,ow=Math.min(OW,Math.round(sw)),oh=Math.round(ow*OH/OW);
+    const cv=document.createElement('canvas');cv.width=ow;cv.height=oh;cv.getContext('2d').drawImage(dc,(dc.width-sw)/2,(dc.height-sh)/2,sw,sh,0,0,ow,oh);
+    H.snaps[H.key]=cv.toDataURL('image/jpeg',0.92);heroMode(false);showSnap()}
+  // pəncərədən qanad görünüşü: kamera sağ tərəfdə, qanadın arxasında
+  const sw2=Math.sin(t*0.00025)*0.012,bob=Math.sin(t*0.0007)*0.05;
+  const c=H.cam;c.aspect=W/Hh;c.fov=W/Hh<1.2?62:48;
+  c.position.set(r*1.08,fy+r*0.32+bob,L*0.2);
+  c.lookAt(S*0.42,fy-r*0.6+S*0.05,-L*0.06+sw2*L);
+  H.dl.position.set(S*0.5+3000,fy+400,-6000);H.dl.target.position.set(0,fy,0);
+  H.sun.position.set(c.position.x+11000,fy+500,c.position.z-26000);
+  H.ac.rotation.z=Math.sin(t*0.0003)*0.01;
+  if(mScr==='home'&&W>520)c.setViewOffset(W,Hh,-W*0.2,0,W,Hh);else c.clearViewOffset();
   c.updateProjectionMatrix();renderer.render(H.s,c)}
-HERO.minW=520;
-$('go').disabled=true;$('go').lastChild.textContent='Yüklənir…';
-LAYOUTS_READY=loadLayouts();LAYOUTS_READY.then(()=>loadCities());LAYOUTS_READY.then(()=>{sel.start='rw:'+ROUTES[0].dep;$('go').disabled=false;$('go').lastChild.textContent='Uçuşa başla';renderMenu()});
+$('go').disabled=true;$('go').lastChild.textContent='Loading…';
+LAYOUTS_READY=loadLayouts();LAYOUTS_READY.then(()=>loadCities());LAYOUTS_READY.then(()=>{sel.start='rw:'+ROUTES[0].dep;$('go').disabled=false;$('go').lastChild.textContent='Start Flight';renderMenu()});
 let camMode=0;const camNames=['Arxadan','Kokpit','Pilot','Kənardan','360°'];const ckMode=()=>camMode===1||camMode===2;
 const look={yaw:0,pitch:0,dist:1,t:0};
 const camBtn=document.getElementById('camBtn');camBtn.onclick=()=>{camMode=(camMode+1)%5;camBtn.textContent='📷 '+camNames[camMode];look.yaw=look.pitch=0;look.dist=1;
@@ -954,7 +1045,7 @@ function fitModel(src,A,known){
       const gn=gearNodes.map(o=>{const bb=new THREE.Box3().setFromObject(o),h=bb.getSize(new THREE.Vector3()).y,pi=new THREE.Matrix4().copy(o.parent.matrixWorld).invert();
         const d=new THREE.Vector3(0,h*1.05,0).applyMatrix4(pi).sub(new THREE.Vector3().applyMatrix4(pi));return {o,base:o.position.clone(),d}});
       ud.setGear=f=>{const e=f*f*(3-2*f);gn.forEach(q=>{q.o.position.copy(q.base).addScaledVector(q.d,1-e);q.o.visible=e>0.02})}}
-    src.traverse(o=>{if(o.isMesh){[].concat(o.material).forEach(m=>{if(m&&m.metalness>0.6&&!m.metalnessMap)m.metalness=0.3;if(m&&m.map)m.map.anisotropy=renderer.capabilities.getMaxAnisotropy()})}});
+    src.traverse(o=>{if(o.isMesh){[].concat(o.material).forEach(m=>{if(m&&m.metalness>0.6&&!m.metalnessMap)m.metalness=0.3;if(m&&m.isMeshStandardMaterial){m.envMap=acEnv();m.envMapIntensity=0.9;if(m.roughness>0.6&&!m.roughnessMap)m.roughness=0.45;m.needsUpdate=true}if(m&&m.map)m.map.anisotropy=renderer.capabilities.getMaxAnisotropy()})}});
   }
   if(!ud.setGear){const gg=ud.gear;ud.setGear=f=>{if(gg)gg.visible=f>0.5}}
   ud.yOff=yOff;ud.eye=new THREE.Vector3(0,A.eyeH-yOff,-A.L/2+A.eyeBack);
@@ -1013,15 +1104,20 @@ function buildAirport(A){
   const g=new THREE.Group();g.position.set(A.cx,A.elev,A.cz);g.rotation.y=Math.atan2(-A.ux,-A.uz);scene.add(g);
   // Yerli koordinat: -z = birinci ucdan ikinciyə (ends[0] → ends[1])
   const rw=new THREE.Mesh(new THREE.PlaneGeometry(A.wid,A.len),new THREE.MeshStandardMaterial({map:rwyTex(A),roughness:0.9,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4}));
-  rw.rotation.x=-Math.PI/2;rw.rotation.z=Math.PI;rw.position.y=0.12;rw.receiveShadow=true;g.add(rw);
+  rw.rotation.x=-Math.PI/2;rw.rotation.z=Math.PI;rw.position.y=A.extra?0.19:0.24;rw.receiveShadow=true;g.add(rw);
   const sh=new THREE.Mesh(new THREE.PlaneGeometry(A.wid+30,A.len+120),new THREE.MeshBasicMaterial({color:0x6f7a62,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}));
-  sh.rotation.x=-Math.PI/2;sh.position.y=0.06;g.add(sh);
+  sh.rotation.x=-Math.PI/2;sh.position.y=A.extra?0.02:0.03;g.add(sh);
   const lm=new THREE.MeshBasicMaterial({color:0xfff1b0}),lg=new THREE.BoxGeometry(0.8,0.8,0.8);
   for(let z=-A.len/2;z<=A.len/2;z+=60)[-1,1].forEach(s=>{const L=new THREE.Mesh(lg,lm);L.position.set(s*(A.wid/2+3),0.5,z);g.add(L)});
   // Yaxınlaşma işıqları hər iki uçda
   A.appLights=[];
   [1,-1].forEach(e=>{const arr=[];for(let d=60;d<=900;d+=30){const L=new THREE.Mesh(new THREE.BoxGeometry(14,0.6,0.6),new THREE.MeshBasicMaterial({color:0xfff6cc}));L.position.set(0,1,e*(A.len/2+d));g.add(L);arr.push(L)}A.appLights.push(arr)});
   return g}
+// Təyyarələr üçün səma əksi: gövdə daha aydın və "metal" görünür
+let ACENV=null;function acEnv(){if(ACENV)return ACENV;const c=document.createElement('canvas');c.width=4;c.height=256;const x=c.getContext('2d'),g=x.createLinearGradient(0,0,0,256);
+  [[0,'#5d86c4'],[0.45,'#c9dcf2'],[0.5,'#f2f4f6'],[0.53,'#8a8c8e'],[1,'#4a4c4e']].forEach(([o,k])=>g.addColorStop(o,k));x.fillStyle=g;x.fillRect(0,0,4,256);
+  const es=new THREE.Scene();es.add(new THREE.Mesh(new THREE.SphereGeometry(100,32,16),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),side:THREE.BackSide})));
+  const pm=new THREE.PMREMGenerator(renderer);ACENV=pm.fromScene(es,0.02).texture;pm.dispose();return ACENV}
 function buildWorld(){
   scene=new THREE.Scene();
   const T=TOD[todKey];
@@ -1115,7 +1211,7 @@ function buildAirport3D(A){
   // Əlavə zolaqlar (məs. Bakı 17/35)
   for(const r of (L.extra_runways||[])){const ids=Object.keys(r.ends),p0=W2([r.ends[ids[0]].lat,r.ends[ids[0]].lon]),p1=W2([r.ends[ids[1]].lat,r.ends[ids[1]].lon]);
     const dx=p1.x-p0.x,dz=p1.z-p0.z,len=Math.hypot(dx,dz);
-    buildAirport({cx:(p0.x+p1.x)/2,cz:(p0.z+p1.z)/2,ux:dx/len,uz:dz/len,len,wid:r.width_m||45,elev:A.elev,ends:{[ids[0]]:0,[ids[1]]:0}})}
+    buildAirport({extra:true,cx:(p0.x+p1.x)/2,cz:(p0.z+p1.z)/2,ux:dx/len,uz:dz/len,len,wid:r.width_m||45,elev:A.elev,ends:{[ids[0]]:0,[ids[1]]:0}})}
   // Binalar: hər növ üçün bir dam + bir divar meşi (performans üçün birləşdirilir)
   const kinds={terminal:{wall:T.terminal,roof:0xb7bdc4},hangar:{wall:T.hangar,roof:0x9aa0a6},building:{wall:T.building,roof:0x8c8478}};
   for(const kind in kinds){const roofs=[],walls=[];
@@ -1446,7 +1542,7 @@ function drawTaxiLine(pts,elev){if(taxiLine){scene.remove(taxiLine);taxiLine=nul
     pos.push(p0.x+nx,0,p0.z+nz,p0.x-nx,0,p0.z-nz,p1.x+nx,0,p1.z+nz, p1.x+nx,0,p1.z+nz,p0.x-nx,0,p0.z-nz,p1.x-nx,0,p1.z-nz)}
   const gg=new THREE.BufferGeometry();gg.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
   taxiLine=new THREE.Mesh(gg,new THREE.MeshBasicMaterial({color:0xffd21f,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-6,polygonOffsetUnits:-6}));
-  taxiLine.position.set(ox,elev+0.25,oz);scene.add(taxiLine)}
+  taxiLine.position.set(ox,elev+0.3,oz);scene.add(taxiLine)}
 // Gəliş hava limanında boş stand (terminal körpülü stand üstündür)
 function pickArrStand(B){const c=(B.stands||[]).filter(s=>s.aircraft.includes(ac.key)&&s.taxi_out&&Object.keys(s.taxi_out).length);
   const con=c.filter(s=>s.type==='contact'),L=con.length?con:c;return L.length?L[Math.floor(Math.random()*L.length)]:null}
