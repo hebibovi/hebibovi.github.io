@@ -628,7 +628,7 @@ const camBtn=document.getElementById('camBtn');camBtn.onclick=()=>{camMode=(camM
   if(camMode===4||ckMode())flashTip(camMode===4?'360°: ekranı barmaqla sürüşdür, iki barmaqla (və ya təkərlə) yaxınlaşdır':'Kokpit: ekranı sürüşdürərək ətrafa bax · iki dəfə toxun = irəli')};
 const apBtn=document.getElementById('apBtn');apBtn.onclick=()=>{apOn=!apOn;apBtn.classList.toggle('on',apOn)};
 const tsBtn=document.getElementById('tsBtn');const TS=[1,4,16];
-tsBtn.onclick=()=>{if(!canWarp()){timeScale=1;if(st&&st.air&&st.tookOff)flashTip('Enmə və yaxınlaşmada sürətli uçuş olmur')}else timeScale=TS[(TS.indexOf(timeScale)+1)%TS.length];tsBtn.textContent='⏩ x'+timeScale};
+tsBtn.onclick=()=>{if(!canWarp()){timeScale=1;if(st&&st.air&&!st.done&&navInfo().togo>WARP_END){warpWant=warpWant===16?0:warpWant===4?16:4;flashTip(warpWant?'⏩ x'+warpWant+' 1000 ft-dən sonra avtomatik açılacaq':'⏩ ləğv edildi');tsBtn.textContent='⏩ x1'+(warpWant?' → x'+warpWant:'');return}if(st&&st.air&&st.tookOff)flashTip('Zolağa çox yaxınıq: sürətli uçuş olmur')}else timeScale=TS[(TS.indexOf(timeScale)+1)%TS.length];tsBtn.textContent='⏩ x'+timeScale};
 addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(k==='c')camBtn.click();if(k==='g'&&running)toggleGear();if(k==='a')apBtn.click();if(k==='t')tsBtn.click()});
 
 // ================= RELYEF + PEYK PLİTƏLƏRİ (quadtree LOD) =================
@@ -1594,7 +1594,7 @@ async function startGame(){
     Object.assign(st,{x:DEP.tx+DEP.ux*80,z:DEP.tz+DEP.uz*80,y:DEP.ap.elev,yaw:DEP.yaw});
   }
   eng.n1=st.taxi?0:20;camMode=sel.cam||0;camBtn.textContent='📷 '+camNames[camMode];look.yaw=look.pitch=0;look.dist=1;updGearBtn();
-  input.thr=0;timeScale=1;tsBtn.textContent='⏩ x1';apOn=true;apBtn.classList.add('on');
+  input.thr=0;timeScale=1;warpWant=0;tsBtn.textContent='⏩ x1';apOn=true;apBtn.classList.add('on');
   $('tbRoute').textContent=`${route.from} → ${route.to}`;
   plane.position.set(st.x,st.y+plane.userData.yOff,st.z);plane.rotation.set(0,st.yaw,0);
   const k=ac.L/37.6;camPos.set(st.x+Math.sin(st.yaw)*55*k,st.y+14*k,st.z+Math.cos(st.yaw)*55*k);
@@ -1615,7 +1615,9 @@ function checkLoaded(){
 }
 function showMenu(){if(starting)return;running=false;vxStop();if(taxiLine&&scene){scene.remove(taxiLine);taxiLine=null}loading=false;tkoBtn.style.display='none';document.getElementById('load').style.display='none';document.getElementById('menu').style.display='flex';mGo('home');document.getElementById('msg').style.display='none'}
 function end(title,body){st.done=true;if(title.startsWith('💥')){vxStop();thump(1,50)}timeScale=1;tsBtn.textContent='⏩ x1';tkoBtn.style.display='none';document.getElementById('mT').textContent=title;document.getElementById('mB').innerHTML=body;document.getElementById('msg').style.display='block'}
-function canWarp(){if(st&&st.taxi&&!st.done)return ['board','close','push','turn','park','dock','deboard'].includes(st.taxi.stage)||(st.taxi.stage==='taxi'&&apOn);return st&&st.air&&!st.done&&!st.desc&&(st.y-groundH(st.x,st.z))>450&&navInfo().togo>45000}
+function canWarp(){if(st&&st.taxi&&!st.done)return ['board','close','push','turn','park','dock','deboard'].includes(st.taxi.stage)||(st.taxi.stage==='taxi'&&apOn);return st&&st.air&&!st.done&&(st.y-groundH(st.x,st.z))>300&&navInfo().togo>WARP_END}
+const WARP_END=11000;   // ~11 km qalmış (≈2000 ft, zolaq görünür) sürətli uçuş sönür
+let warpWant=0;
 function navInfo(){
   // Enmə zolağına qalan məsafə: (IAF-a qədər) + IAF-dan astanaya
   const ax=ARR.tx+ARR.ux*300,az=ARR.tz+ARR.uz*300;
@@ -1838,7 +1840,9 @@ function loop(t){
   if(!running||!scene){if(!running&&!starting&&$('menu').style.display!=='none'&&!document.hidden)heroRender(t);return}
   if(loading)checkLoaded();
   else if(!st.done){
-    if(timeScale>1&&!canWarp()){timeScale=1;tsBtn.textContent='⏩ x1';if(st.air&&st.tookOff)flashTip('Enməyə başladıq: sürətli uçuş söndürüldü')}
+    if(warpWant&&canWarp()){timeScale=warpWant;warpWant=0;tsBtn.textContent='⏩ x'+timeScale}
+    if(!st.air&&!st.taxi)warpWant=0;
+    if(timeScale>1&&!canWarp()){timeScale=1;tsBtn.textContent='⏩ x1';if(st.air&&st.tookOff)flashTip('Zolaq görünür: sürətli uçuş söndürüldü')}
     for(let i=0;i<timeScale&&!st.done;i++)step(dt);
   }
   updPlane(dt);updSmoke(dt);

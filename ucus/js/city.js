@@ -99,7 +99,7 @@ function cityStyle(b){const r=hash2(b.mz,b.mx);
 async function loadCities(){
   for(const url of CITY_FILES){try{const r=await fetch(url);if(!r.ok)throw new Error(r.status);parseCity(await r.arrayBuffer())}catch(e){console.warn('Şəhər yüklənmədi',url,e)}}
   CITY.ready=true;
-  for(let i=0;i<ROAD_FILES.length;i++){try{const r=await fetch(ROAD_FILES[i]);if(!r.ok)throw new Error(r.status);parseRoads(await r.arrayBuffer(),CITY.cities[i])}catch(e){console.warn('Yollar yüklənmədi',ROAD_FILES[i],e)}}}
+  for(let i=0;i<ROAD_FILES.length;i++){try{const r=await fetch(ROAD_FILES[i]);if(!r.ok)throw new Error(r.status);parseRoads(await r.arrayBuffer(),CITY.cities[i])}catch(e){console.warn('Yollar yüklənmədi',ROAD_FILES[i],e)}}CITY.roadsReady=true}
 function parseRoads(buf,C){if(!C)return;
   const dv=new DataView(buf);let o=4;const cx=dv.getFloat64(o,true),cz=dv.getFloat64(o+8,true),n=dv.getUint32(o+16,true);o+=20;
   for(let i=0;i<n;i++){const cls=dv.getUint8(o),m=dv.getUint16(o+1,true);o+=3;const P=new Float64Array(m*3);let px=0,pz=0;
@@ -244,8 +244,19 @@ function buildTrees(c){const n=c.trees.length/3;if(!n)return null;const M=cityMa
     const pa=new Float32Array([...a.attributes.position.array,...b.attributes.position.array]),ua=new Float32Array([...a.attributes.uv.array,...b.attributes.uv.array]),na=new Float32Array(pa.length);for(let i=1;i<na.length;i+=3)na[i]=1;
     const ia=[...a.index.array,...b.index.array.map(i=>i+4)];TREE_GEO.setAttribute('position',new THREE.BufferAttribute(pa,3));TREE_GEO.setAttribute('uv',new THREE.BufferAttribute(ua,2));TREE_GEO.setAttribute('normal',new THREE.BufferAttribute(na,3));TREE_GEO.setIndex(ia)}
   const m=new THREE.InstancedMesh(TREE_GEO,M.tree,n),mt=new THREE.Matrix4(),q=new THREE.Quaternion(),sc=new THREE.Vector3(),p=new THREE.Vector3(),ax=new THREE.Vector3(0,1,0);
-  for(let i=0;i<n;i++){const x=c.trees[i*3],z=c.trees[i*3+1],r=hash2(x,z),s=4+r*5;
-    p.set(x-c.x,fixH(x,z,c.trees[i*3+2])-0.3,z-c.z);q.setFromAxisAngle(ax,r*6.28);sc.set(s*(0.8+r*0.4),s,s*(0.8+r*0.4));mt.compose(p,q,sc);m.setMatrixAt(i,mt)}
+  // yollara yaxın ağacları at: qonşu çankların yol seqmentləri 40 m-lik şəbəkədə
+  const C=CITY.cities.find(C=>C.chunks.get(c.k)===c),GS=40,grid=new Map(),[ci,cj]=c.k.split(',').map(Number);
+  if(C)for(let di=-1;di<=1;di++)for(let dj=-1;dj<=1;dj++){const nc=C.chunks.get((ci+di)+','+(cj+dj));if(!nc||!nc.roads)continue;
+    for(const r of nc.roads){const P=r.P,m2=P.length/3;for(let j=1;j<m2;j++){const x0=P[j*3-3],z0=P[j*3-2],x1=P[j*3],z1=P[j*3+1],pad=r.w/2+4;
+      for(let gx=Math.floor((Math.min(x0,x1)-pad)/GS);gx<=Math.floor((Math.max(x0,x1)+pad)/GS);gx++)for(let gz=Math.floor((Math.min(z0,z1)-pad)/GS);gz<=Math.floor((Math.max(z0,z1)+pad)/GS);gz++){
+        const k=gx+','+gz;let L=grid.get(k);if(!L)grid.set(k,L=[]);L.push(x0,z0,x1,z1,pad)}}}}
+  const nearRoad=(x,z)=>{const L=grid.get(Math.floor(x/GS)+','+Math.floor(z/GS));if(!L)return false;
+    for(let i=0;i<L.length;i+=5){const ex=L[i+2]-L[i],ez=L[i+3]-L[i+1],l2=ex*ex+ez*ez||1,t=Math.max(0,Math.min(1,((x-L[i])*ex+(z-L[i+1])*ez)/l2)),dx=x-L[i]-ex*t,dz=z-L[i+1]-ez*t;
+      if(dx*dx+dz*dz<L[i+4]*L[i+4])return true}return false};
+  const okT=typeof gxTreeOk==='function'?gxTreeOk:()=>true;let k2=0;
+  for(let i=0;i<n;i++){const x=c.trees[i*3],z=c.trees[i*3+1],r=hash2(x,z),s=4+r*5;if(nearRoad(x,z)||!okT(x,z))continue;
+    p.set(x-c.x,fixH(x,z,c.trees[i*3+2])-0.3,z-c.z);q.setFromAxisAngle(ax,r*6.28);sc.set(s*(0.8+r*0.4),s,s*(0.8+r*0.4));mt.compose(p,q,sc);m.setMatrixAt(k2++,mt)}
+  m.count=k2;
   m.position.set(c.x,0,c.z);m.frustumCulled=false;const g=new THREE.Group();g.add(m);scene.add(g);return g}
 // Hər kadr: kameraya yaxın çankları qur/göstər, uzaqları gizlət və ya sil. Bir kadrda ən çox bir ağır iş.
 function cityUpdate(cam){
@@ -262,6 +273,6 @@ function cityUpdate(cam){
     else if(c.mSmall&&d>FAR_SMALL*1.4){scene.remove(c.mSmall);c.mSmall.traverse(o=>o.geometry&&o.geometry.dispose());c.mSmall=null}else if(c.mSmall)c.mSmall.visible=false;
     if(d<FAR_ROAD){if(!c.mRoad&&c.roads)want(d-200,()=>c.mRoad=buildRoads(c));if(c.mRoad)c.mRoad.visible=true}
     else if(c.mRoad&&d>FAR_ROAD*1.5){scene.remove(c.mRoad);c.mRoad.traverse(o=>o.geometry&&!o.isInstancedMesh&&o.geometry.dispose());c.mRoad=null}else if(c.mRoad)c.mRoad.visible=false;
-    if(d<FAR_TREE){if(!c.mTree&&c.trees.length)want(d+300,()=>c.mTree=buildTrees(c));if(c.mTree)c.mTree.visible=true}else if(c.mTree)c.mTree.visible=false}
+    if(d<FAR_TREE){if(!c.mTree&&c.trees.length&&CITY.roadsReady)want(d+300,()=>c.mTree=buildTrees(c));if(c.mTree)c.mTree.visible=true}else if(c.mTree)c.mTree.visible=false}
   if(best)best();
 }

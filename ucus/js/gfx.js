@@ -270,6 +270,7 @@ function gxGrassTex(){if(GX.gTex)return GX.gTex;
   GX.tTex.wrapS=GX.tTex.wrapT=THREE.ClampToEdgeWrapping;GX.tTex.generateMipmaps=false;GX.tTex.minFilter=THREE.LinearFilter;return GX.gTex}
 function gxGrass(A){
   const hl=A.len/2+900,hw=Math.min(A.flatW||900,2600)+200,M=gxMask(A,hl,hw,4);gxGrassTex();
+  A.gmask={M,hl,hw};
   // 1) Ot örtüyü (kənarlarda peyk şəklinə yumşaq keçid)
   const geo=new THREE.PlaneGeometry(2*hl,2*hw,1,1);geo.rotateX(-Math.PI/2);
   const mat=new THREE.MeshLambertMaterial({map:GX.gTex,transparent:true,depthWrite:true});
@@ -328,6 +329,14 @@ function gxMarkings(A){
   if(bl.length){const g=new THREE.CylinderGeometry(0.12,0.12,0.35,6);g.translate(0,0.35,0);const m=new THREE.InstancedMesh(g,new THREE.MeshBasicMaterial({color:0x2a6bff}),bl.length),mt=new THREE.Matrix4();
     bl.forEach((p,i)=>{mt.makeTranslation(p.x-O.x,0,p.z-O.z);m.setMatrixAt(i,mt)});m.position.set(O.x,A.elev,O.z);m.frustumCulled=false;scene.add(m)}
 }
+// Ağac üçün yer yoxlaması: aeroport səkisindən (zolaq, taksi yolu, apron, bina) uzaq olmalıdır
+function gxTreeOk(x,z){for(const A of Object.values(AIRPORTS)){const G=A.gmask;if(!G)continue;
+    const rx=x-A.cx,rz=z-A.cz,u=rx*A.ux+rz*A.uz+G.hl,v=-rx*A.uz+rz*A.ux+G.hw;
+    if(u<-60||v<-60||u>2*G.hl+60||v>2*G.hw+60)continue;
+    if(Math.abs(v-G.hw)<A.wid/2+150&&u>G.hl-A.len/2-400&&u<G.hl+A.len/2+400)return false;   // zolaq zolağı (strip)
+    for(const [du,dv] of [[0,0],[45,0],[-45,0],[0,45],[0,-45],[32,32],[-32,32],[32,-32],[-32,-32]]){const uu=u+du,vv=v+dv;
+      if(uu>=0&&vv>=0&&uu<2*G.hl&&vv<2*G.hw&&!G.M.ok(uu,vv))return false}}
+  return true}
 function gxAirportExtras(A){if(!A.layout||!A.layout.aprons)return;gxGrass(A);gxMarkings(A);gxTrafficSetup(A)}
 
 // ================= HƏRƏKƏT EDƏN DÜNYA: apron maşınları + AI təyyarələr =================
