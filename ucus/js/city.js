@@ -61,14 +61,14 @@ function cityMats(){if(CITY.mats)return CITY.mats;
     for(let i=0;i<70;i++){const r=14+Math.random()*20,a=Math.random()*Math.PI*2,d=Math.random()*38,cx=64+Math.cos(a)*d,cy=95+Math.sin(a)*d*1.3;
       const g=x.createRadialGradient(cx-4,cy-4,1,cx,cy,r);const l=25+Math.random()*20;g.addColorStop(0,`hsl(${95+Math.random()*25},45%,${l+12}%)`);g.addColorStop(1,`hsla(${95+Math.random()*25},50%,${l-8}%,0)`);
       x.fillStyle=g;x.beginPath();x.arc(cx,cy,r,0,Math.PI*2);x.fill()}},1,1);
-  tree.wrapS=tree.wrapT=THREE.ClampToEdgeWrapping;
+  tree.wrapS=tree.wrapT=THREE.ClampToEdgeWrapping;const treeT=gxBleed(tree,70,98,48);
   const roofT=gxTex(256,256,(x,w,h)=>{x.fillStyle='#bdbdbd';x.fillRect(0,0,w,h);for(let i=0;i<9000;i++){const v=150+Math.random()*80|0;x.fillStyle=`rgb(${v},${v},${v})`;x.fillRect(Math.random()*w,Math.random()*h,1.5,1.5)}
     x.strokeStyle='rgba(60,60,60,.35)';x.lineWidth=2;for(let i=0;i<=w;i+=64){x.beginPath();x.moveTo(i,0);x.lineTo(i,h);x.stroke();x.beginPath();x.moveTo(0,i);x.lineTo(w,i);x.stroke()}},1,1);
   const night=typeof todKey!=='undefined'&&todKey==='sunset';
   const env=scene&&scene.environment&&scene.environment.isCubeTexture?scene.environment:null;
   const wall=new THREE.MeshPhongMaterial({map:A.map,specularMap:A.gloss,vertexColors:true,shininess:60,specular:0x777777,envMap:env,combine:THREE.MixOperation,reflectivity:0.55,
     emissiveMap:night?A.lit:null,emissive:night?0xffffff:0x000000});
-  const smp=(t,uv)=>gl2?`textureGrad(${t},${uv},dFdx(vUv)*0.25,dFdy(vUv)*0.25)`:`texture2D(${t},${uv})`;
+  const smp=(t,uv)=>gl2?`textureGrad(${t},${uv},dFdx(vUv)*0.6,dFdy(vUv)*0.6)`:`texture2D(${t},${uv})`;
   wall.onBeforeCompile=sh=>{
     sh.vertexShader='attribute float sty;\nvarying float vSty;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvSty=sty;');
     sh.fragmentShader='varying float vSty;\nvec2 cAtlas;float cHash;\n'+sh.fragmentShader
@@ -83,7 +83,7 @@ function cityMats(){if(CITY.mats)return CITY.mats;
       .replace('#include <emissivemap_fragment>',night?`vec4 emissiveColor=${smp('emissiveMap','cAtlas')};emissiveColor.rgb=emissiveMapTexelToLinear(emissiveColor).rgb*step(0.55,fract(cHash*7.13));totalEmissiveRadiance*=emissiveColor.rgb;`:'')};
   CITY.mats={wall,
     roof:new THREE.MeshLambertMaterial({map:roofT,vertexColors:true}),
-    tree:new THREE.MeshLambertMaterial({map:tree,alphaTest:0.45,side:THREE.DoubleSide})};
+    tree:new THREE.MeshLambertMaterial({map:treeT,alphaTest:0.45,side:THREE.DoubleSide})};
   return CITY.mats}
 const WALL_COL=[0xdccaa4,0xebe7df,0xbfc2c4,0xe3e8ec,0xd9c2a0].map(c=>new THREE.Color(c));
 const ROOF_COL=[0xa39d92,0xc4beb3,0x8f9499,0x6a7782,0xa4523a].map(c=>new THREE.Color(c));
@@ -131,16 +131,19 @@ function buildRoads(c){const R=c.roads;if(!R||!R.length)return null;
   g.setIndex(I);g.computeBoundingSphere();
   const mesh=new THREE.Mesh(g,roadMat());mesh.renderOrder=1;mesh.receiveShadow=true;
   // Küçə işıqları (əsas yollarda, hər 40 m)
-  const lamps=[];for(const r of R){if(r.cls>4)continue;const m=r.P.length/3;let acc=0;
+  const onOther=(x,z,own)=>{for(const r of R){if(r===own)continue;const P=r.P,hw=r.w/2+0.8;for(let j=3;j<P.length;j+=3){const ax=P[j-3],az=P[j-2],ex=P[j]-ax,ez=P[j+1]-az;
+      if(Math.abs(x-ax)>Math.abs(ex)+hw+30&&Math.abs(x-P[j])>hw+30)continue;const l2=ex*ex+ez*ez||1,t=Math.max(0,Math.min(1,((x-ax)*ex+(z-az)*ez)/l2)),dx=x-ax-ex*t,dz=z-az-ez*t;if(dx*dx+dz*dz<hw*hw)return true}}return false};
+  const lamps=[];let lampN=0;for(const r of R){if(r.cls>4)continue;const m=r.P.length/3;let acc=0;
     for(let j=1;j<m;j++){const ax=r.P[j*3-3],az=r.P[j*3-2],bx=r.P[j*3],bz=r.P[j*3+1],l=Math.hypot(bx-ax,bz-az);
-      for(let d=40-acc%40;d<l;d+=40){const t=d/l,x=ax+(bx-ax)*t,z=az+(bz-az)*t,nx=-(bz-az)/l,nz=(bx-ax)/l,s=(lamps.length&1)?1:-1;
-        lamps.push(x+nx*(r.w/2+1)*s,fixH(x,z,r.P[j*3+2]),z+nz*(r.w/2+1)*s,Math.atan2(-nx*s,-nz*s))}acc+=l}}
+      for(let d=40-acc%40;d<l;d+=40){const t=d/l,x=ax+(bx-ax)*t,z=az+(bz-az)*t,nx=-(bz-az)/l,nz=(bx-ax)/l,s=((++lampN)&1)?1:-1;
+        const lx=x+nx*(r.w/2+1)*s,lz=z+nz*(r.w/2+1)*s;if(onOther(lx,lz,r))continue;
+        lamps.push(lx,fixH(x,z,r.P[j*3+2]),lz,Math.atan2(-nx*s,-nz*s))}acc+=l}}
   const grp=new THREE.Group();grp.position.set(c.x,0,c.z);grp.add(mesh);
   if(lamps.length){if(!CITY.lampG){const pg=new THREE.CylinderGeometry(0.09,0.14,9,6);pg.translate(0,4.5,0);const ag=new THREE.BoxGeometry(0.18,0.18,2.2);ag.translate(0,8.9,1.0);const hg=new THREE.BoxGeometry(0.5,0.18,0.9);hg.translate(0,8.85,2.0);
       CITY.lampG=[pg,ag,hg];const night=typeof todKey!=='undefined'&&todKey==='sunset';CITY.lampM=[new THREE.MeshLambertMaterial({color:0x5d6267}),new THREE.MeshBasicMaterial({color:night?0xffd27a:0xe8e4d8})]}
     const n=lamps.length/4,mt=new THREE.Matrix4();
     [[CITY.lampG[0],CITY.lampM[0]],[CITY.lampG[1],CITY.lampM[0]],[CITY.lampG[2],CITY.lampM[1]]].forEach(([geo,mat])=>{const im=new THREE.InstancedMesh(geo,mat,n);
-      for(let i=0;i<n;i++){mt.makeRotationY(lamps[i*4+3]);mt.setPosition(lamps[i*4]-c.x,lamps[i*4+1],lamps[i*4+2]-c.z);im.setMatrixAt(i,mt)}im.frustumCulled=false;grp.add(im)})}
+      for(let i=0;i<n;i++){mt.makeRotationY(lamps[i*4+3]);mt.setPosition(lamps[i*4]-c.x,lamps[i*4+1],lamps[i*4+2]-c.z);im.setMatrixAt(i,mt)}im.frustumCulled=false;im.renderOrder=2;grp.add(im)})}
   grp.matrixAutoUpdate=false;grp.updateMatrix();scene.add(grp);return grp}
 // ---- Hərəkət edən avtomobillər (kamera yaxınlığında, yollar boyunca) ----
 function carGeo(){if(CITY.carG)return CITY.carG;
@@ -154,7 +157,7 @@ function cityFrame(dt,cam){
   if(!CITY.car||CITY.car.mesh[0].parent!==scene){const G=carGeo(),n=320;
     const body=new THREE.InstancedMesh(G[0],new THREE.MeshPhongMaterial({color:0xffffff,shininess:80,specular:0x666666}),n),cab=new THREE.InstancedMesh(G[1],new THREE.MeshPhongMaterial({color:0x1c2228,shininess:120,specular:0x999999}),n),wh=new THREE.InstancedMesh(G[2],new THREE.MeshLambertMaterial({color:0x111111}),n);
     const col=new THREE.Color();for(let i=0;i<n;i++){col.setHex(CAR_COL[i%CAR_COL.length]);body.setColorAt(i,col)}
-    [body,cab,wh].forEach(m=>{m.count=0;m.frustumCulled=false;scene.add(m)});CITY.car={mesh:[body,cab,wh],list:[],t:0}}
+    [body,cab,wh].forEach(m=>{m.count=0;m.frustumCulled=false;m.renderOrder=2;scene.add(m)});CITY.car={mesh:[body,cab,wh],list:[],t:0}}
   const K=CITY.car,gh=cam.y-fixH(cam.x,cam.z,0);
   K.t-=dt;if(K.t<=0){K.t=0.8;
     K.list=K.list.filter(o=>Math.hypot(o.x-cam.x,o.z-cam.z)<2600);
@@ -246,8 +249,13 @@ function buildTrees(c){const n=c.trees.length/3;if(!n)return null;const M=cityMa
   const m=new THREE.InstancedMesh(TREE_GEO,M.tree,n),mt=new THREE.Matrix4(),q=new THREE.Quaternion(),sc=new THREE.Vector3(),p=new THREE.Vector3(),ax=new THREE.Vector3(0,1,0);
   // yollara yaxın ağacları at: qonşu çankların yol seqmentləri 40 m-lik şəbəkədə
   const C=CITY.cities.find(C=>C.chunks.get(c.k)===c),GS=40,grid=new Map(),[ci,cj]=c.k.split(',').map(Number);
-  if(C)for(let di=-1;di<=1;di++)for(let dj=-1;dj<=1;dj++){const nc=C.chunks.get((ci+di)+','+(cj+dj));if(!nc||!nc.roads)continue;
-    for(const r of nc.roads){const P=r.P,m2=P.length/3;for(let j=1;j<m2;j++){const x0=P[j*3-3],z0=P[j*3-2],x1=P[j*3],z1=P[j*3+1],pad=r.w/2+4;
+  // uzun yollar bir neçə çankdan keçir: çankla kəsişən bütün yolların seqmentləri (açar orta nöqtə çankı deyil)
+  const bx0=c.x-CH/2-20,bx1=c.x+CH/2+20,bz0=c.z-CH/2-20,bz1=c.z+CH/2+20;
+  if(C)for(const nc of C.chunks.values()){if(!nc.roads)continue;
+    for(const r of nc.roads){if(!r.bb){let a=1e18,b=-1e18,e=1e18,f=-1e18;for(let j=0;j<r.P.length;j+=3){a=Math.min(a,r.P[j]);b=Math.max(b,r.P[j]);e=Math.min(e,r.P[j+1]);f=Math.max(f,r.P[j+1])}r.bb=[a,b,e,f]}
+      if(r.bb[1]<bx0||r.bb[0]>bx1||r.bb[3]<bz0||r.bb[2]>bz1)continue;
+      const P=r.P,m2=P.length/3;for(let j=1;j<m2;j++){const x0=P[j*3-3],z0=P[j*3-2],x1=P[j*3],z1=P[j*3+1],pad=r.w/2+6;
+        if(Math.max(x0,x1)<bx0||Math.min(x0,x1)>bx1||Math.max(z0,z1)<bz0||Math.min(z0,z1)>bz1)continue;
       for(let gx=Math.floor((Math.min(x0,x1)-pad)/GS);gx<=Math.floor((Math.max(x0,x1)+pad)/GS);gx++)for(let gz=Math.floor((Math.min(z0,z1)-pad)/GS);gz<=Math.floor((Math.max(z0,z1)+pad)/GS);gz++){
         const k=gx+','+gz;let L=grid.get(k);if(!L)grid.set(k,L=[]);L.push(x0,z0,x1,z1,pad)}}}}
   const nearRoad=(x,z)=>{const L=grid.get(Math.floor(x/GS)+','+Math.floor(z/GS));if(!L)return false;

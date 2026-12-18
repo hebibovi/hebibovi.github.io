@@ -108,9 +108,10 @@ function buildCockpit(){
     // günlük (yığılmış)
     const sv=new THREE.Mesh(new THREE.BoxGeometry(0.42,0.008,0.24),new THREE.MeshStandardMaterial({color:0x2a2418,transparent:true,opacity:0.7,roughness:0.3}));sv.position.set(s*1.0,0.41,-0.2);sv.rotation.z=-s*0.25;g.add(sv);
     // aşağı divar, yan konsol, yuxarı divar
-    rb(0.08,0.95,2.0,0.03,wall,s*1.29,-0.58,0.0);
+    rb(0.08,0.95,2.3,0.03,wall,s*1.29,-0.58,0.15);
     rb(0.34,0.1,0.95,0.03,panel,s*1.06,-0.52,-0.1);
-    rb(0.08,0.5,2.0,0.03,wall,s*1.23,0.7,0.1);
+    rb(0.08,0.5,2.2,0.03,wall,s*1.23,0.7,0.2);
+    rb(0.08,0.62,0.84,0.02,wall,s*1.27,0.17,0.88);   // pəncərə ilə arxa divar arasındakı boşluq
   });
   // ehtiyat kompas (mərkəz dirəkdə)
   {const cg=new THREE.Group();cg.position.set(0,0.33,-0.6);g.add(cg);rb(0.09,0.07,0.07,0.012,dark,0,0,0,cg);

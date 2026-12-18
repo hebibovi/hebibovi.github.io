@@ -7,6 +7,10 @@ const GX={beacons:[]};
 // ---- Kətan (canvas) teksturları ----
 function gxTex(w,h,draw,rx,ry){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);
   t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rx||1,ry||1);t.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());t.encoding=THREE.sRGBEncoding;return t}
+// Şəffaf piksellərə yarpaq rəngi yay: mipmap-lərdə qara haşiyə (uzaqdan qara ləkə ağaclar) olmasın
+function gxBleed(t,r,g,b){const c=t.image,w=c.width,h=c.height,d=c.getContext('2d').getImageData(0,0,w,h).data,o=new Uint8Array(w*h*4);
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=(y*w+x)*4,j=((h-1-y)*w+x)*4;if(d[i+3]<8){o[j]=r;o[j+1]=g;o[j+2]=b;o[j+3]=0}else{o[j]=d[i];o[j+1]=d[i+1];o[j+2]=d[i+2];o[j+3]=d[i+3]}}
+  const dt=new THREE.DataTexture(o,w,h,THREE.RGBAFormat);dt.encoding=t.encoding;dt.wrapS=t.wrapS;dt.wrapT=t.wrapT;dt.magFilter=THREE.LinearFilter;dt.minFilter=t.minFilter===THREE.LinearFilter?THREE.LinearFilter:THREE.LinearMipmapLinearFilter;dt.generateMipmaps=t.generateMipmaps!==false;dt.anisotropy=t.anisotropy;dt.needsUpdate=true;return dt}
 function gxNoise(x,w,h,amp,n){for(let i=0;i<(n||w*h/5);i++){const v=Math.random();x.fillStyle=`rgba(${v>0.5?255:0},${v>0.5?255:0},${v>0.5?255:0},${Math.random()*amp})`;x.fillRect(Math.random()*w,Math.random()*h,1+Math.random()*2,1+Math.random()*2)}}
 function gxMats(){if(GX.M)return GX.M;
   const S=(c,o)=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:0.55,metalness:0.1},o||{}));
@@ -267,12 +271,12 @@ function gxGrassTex(){if(GX.gTex)return GX.gTex;
     for(let i=0;i<40;i++){x.fillStyle=`rgba(${120+Math.random()*40},${110+Math.random()*30},60,.18)`;x.beginPath();x.arc(Math.random()*w,Math.random()*h,10+Math.random()*30,0,7);x.fill()}});
   GX.tTex=gxTex(128,128,(x,w,h)=>{x.clearRect(0,0,w,h);for(let i=0;i<55;i++){const X=10+Math.random()*108,l=30+Math.random()*30;x.strokeStyle=`hsl(${68+Math.random()*35},${40+Math.random()*25}%,${l}%)`;x.lineWidth=2+Math.random()*2;
     x.beginPath();x.moveTo(X,h);x.quadraticCurveTo(X+(Math.random()-0.5)*20,h*0.5,X+(Math.random()-0.5)*36,h*(0.05+Math.random()*0.4));x.stroke()}});
-  GX.tTex.wrapS=GX.tTex.wrapT=THREE.ClampToEdgeWrapping;GX.tTex.generateMipmaps=false;GX.tTex.minFilter=THREE.LinearFilter;return GX.gTex}
+  GX.tTex.wrapS=GX.tTex.wrapT=THREE.ClampToEdgeWrapping;GX.tTex.generateMipmaps=false;GX.tTex.minFilter=THREE.LinearFilter;GX.tTex=gxBleed(GX.tTex,96,118,52);return GX.gTex}
 function gxGrass(A){
   const hl=A.len/2+900,hw=Math.min(A.flatW||900,2600)+200,M=gxMask(A,hl,hw,4);gxGrassTex();
   A.gmask={M,hl,hw};
   // 1) Ot örtüyü (kənarlarda peyk şəklinə yumşaq keçid)
-  const geo=new THREE.PlaneGeometry(2*hl,2*hw,1,1);geo.rotateX(-Math.PI/2);
+  const geo=new THREE.PlaneGeometry(2*hl,2*hw,Math.ceil(2*hl/100),Math.ceil(2*hw/100));/* böyük üçbucaqlar log-depth-də apronla qarışır */geo.rotateX(-Math.PI/2);
   const mat=new THREE.MeshLambertMaterial({map:GX.gTex,transparent:true,depthWrite:true});
   mat.onBeforeCompile=sh=>{sh.uniforms.gRep={value:new THREE.Vector2(2*hl/9,2*hw/9)};sh.uniforms.gSize={value:new THREE.Vector2(2*hl,2*hw)};
     sh.fragmentShader='uniform vec2 gRep;uniform vec2 gSize;\n'+sh.fragmentShader.replace('#include <map_fragment>',
@@ -319,13 +323,21 @@ function gxMarkings(A){
   const M=gxMats(),poles=[];
   (L.aprons||[]).forEach(r=>{const pts=r.map(W2);let acc=0;for(let i=0;i<pts.length-1;i++){const a=pts[i],b=pts[i+1],l=Math.hypot(b.x-a.x,b.z-a.z);
     for(let d=(150-acc%150);d<l;d+=150)poles.push({x:a.x+(b.x-a.x)*d/l,z:a.z+(b.z-a.z)*d/l});acc+=l}});
+  const twSeg=[];(L.taxiways||[]).forEach((t,ti)=>{const pts=t.pts.map(W2);for(let i=1;i<pts.length;i++)twSeg.push(pts[i-1].x,pts[i-1].z,pts[i].x,pts[i].z,(t.w||23)/2,ti)});
+  const segD=(x,z,i)=>{const ax=twSeg[i],az=twSeg[i+1],ex=twSeg[i+2]-ax,ez=twSeg[i+3]-az,l2=ex*ex+ez*ez||1,t=Math.max(0,Math.min(1,((x-ax)*ex+(z-az)*ez)/l2));return Math.hypot(x-ax-ex*t,z-az-ez*t)};
+  const onTw=(x,z,pad,skip)=>{for(let i=0;i<twSeg.length;i+=6)if(twSeg[i+5]!==skip&&segD(x,z,i)<twSeg[i+4]+pad)return true;return false};
+  const inPoly=(x,z,P)=>{let c=false;for(let i=0,j=P.length-1;i<P.length;j=i++){if(((P[i].z>z)!==(P[j].z>z))&&(x<(P[j].x-P[i].x)*(z-P[i].z)/(P[j].z-P[i].z)+P[i].x))c=!c}return c};
+  const aprP=(L.aprons||[]).map(r=>r.map(W2)),bldP=(L.buildings||[]).map(b=>b.poly.map(W2));
+  const rwys=[{cx:A.cx,cz:A.cz,ux:A.ux,uz:A.uz,len:A.len,w:A.wid}];(L.extra_runways||[]).forEach(r=>{const e=Object.values(r.ends).map(q=>W2([q.lat,q.lon])),dx=e[1].x-e[0].x,dz=e[1].z-e[0].z,l=Math.hypot(dx,dz);rwys.push({cx:(e[0].x+e[1].x)/2,cz:(e[0].z+e[1].z)/2,ux:dx/l,uz:dz/l,len:l,w:r.width_m||45})});
+  const onRw=(x,z,pad)=>rwys.some(R=>{const rx=x-R.cx,rz=z-R.cz;return Math.abs(rx*R.ux+rz*R.uz)<R.len/2+pad&&Math.abs(-rx*R.uz+rz*R.ux)<R.w/2+pad});
+  for(let i=poles.length-1;i>=0;i--){const p=poles[i];if(onTw(p.x,p.z,6,-1)||bldP.some(P=>inPoly(p.x,p.z,P))||onRw(p.x,p.z,20))poles.splice(i,1)}
   if(poles.length){const pg=new THREE.CylinderGeometry(0.22,0.38,28,10);pg.translate(0,14,0);const hg=new THREE.BoxGeometry(3.2,0.7,1.4);hg.translate(0,28.2,0);
     const pm=new THREE.InstancedMesh(pg,M.steel,poles.length),hm=new THREE.InstancedMesh(hg,new THREE.MeshBasicMaterial({color:0xfff3d6}),poles.length),mt=new THREE.Matrix4();
     poles.forEach((p,i)=>{mt.makeRotationY(hash2(p.x,p.z)*6);mt.setPosition(p.x-O.x,0,p.z-O.z);pm.setMatrixAt(i,mt);hm.setMatrixAt(i,mt)});
     [pm,hm].forEach(m=>{m.position.set(O.x,A.elev,O.z);m.castShadow=true;m.frustumCulled=false;scene.add(m)})}
   // Taksi yolu kənar işıqları (mavi)
-  const bl=[];(L.taxiways||[]).forEach(t=>{const pts=t.pts.map(W2),w=(t.w||23)/2+1.5;for(let i=0;i<pts.length-1;i++){const a=pts[i],b=pts[i+1],l=Math.hypot(b.x-a.x,b.z-a.z);if(l<1)continue;const nx=-(b.z-a.z)/l,nz=(b.x-a.x)/l;
-    for(let d=0;d<l;d+=60)[-1,1].forEach(s=>bl.push({x:a.x+(b.x-a.x)*d/l+nx*w*s,z:a.z+(b.z-a.z)*d/l+nz*w*s}))}});
+  const bl=[];(L.taxiways||[]).forEach((t,ti)=>{t._i=ti;const pts=t.pts.map(W2),w=(t.w||23)/2+1.5;for(let i=0;i<pts.length-1;i++){const a=pts[i],b=pts[i+1],l=Math.hypot(b.x-a.x,b.z-a.z);if(l<1)continue;const nx=-(b.z-a.z)/l,nz=(b.x-a.x)/l;
+    for(let d=0;d<l;d+=60)[-1,1].forEach(s=>{const x=a.x+(b.x-a.x)*d/l+nx*w*s,z=a.z+(b.z-a.z)*d/l+nz*w*s;if(!onRw(x,z,3)&&!aprP.some(P=>inPoly(x,z,P))&&!onTw(x,z,0.5,t._i))bl.push({x,z})})}});
   if(bl.length){const g=new THREE.CylinderGeometry(0.12,0.12,0.35,6);g.translate(0,0.35,0);const m=new THREE.InstancedMesh(g,new THREE.MeshBasicMaterial({color:0x2a6bff}),bl.length),mt=new THREE.Matrix4();
     bl.forEach((p,i)=>{mt.makeTranslation(p.x-O.x,0,p.z-O.z);m.setMatrixAt(i,mt)});m.position.set(O.x,A.elev,O.z);m.frustumCulled=false;scene.add(m)}
 }
@@ -345,7 +357,16 @@ function gxTrafficSetup(A){
   // Xidmət yolu: stand burunlarının qabağında (terminala tərəf 14 m) əsas apron oxu boyunca sıralanmış
   let mx=0,mz=0;st0.forEach(s=>{mx+=s.nx;mz+=s.nz});mx/=st0.length;mz/=st0.length;
   let sxx=0,sxz=0,szz=0;st0.forEach(s=>{const dx=s.nx-mx,dz=s.nz-mz;sxx+=dx*dx;sxz+=dx*dz;szz+=dz*dz});const ang=0.5*Math.atan2(2*sxz,sxx-szz),ex=Math.cos(ang),ez=Math.sin(ang);
-  const road=st0.map(s=>{const h=s.nose_heading*Math.PI/180;return {x:s.nx+Math.sin(h)*14,z:s.nz-Math.cos(h)*14}}).sort((a,b)=>(a.x-mx)*ex+(a.z-mz)*ez-((b.x-mx)*ex+(b.z-mz)*ez));
+  const road=st0.map(s=>{const h=s.nose_heading*Math.PI/180,L=s.icao_code==='F'?80:s.icao_code==='E'?72:45;return {x:s.nx-Math.sin(h)*L,z:s.nz+Math.cos(h)*L}}).sort((a,b)=>(a.x-mx)*ex+(a.z-mz)*ez-((b.x-mx)*ex+(b.z-mz)*ez));
+  // yalnız apron üstündən keçən (bina və otdan keçməyən) ən uzun ardıcıl hissəni saxla; nöqtələr stand-dan geriyə (dayanma xəttinin arxasına) çəkilir
+  {const L=A.layout||{},aprP=(L.aprons||[]).map(r=>r.map(W2)),bldP=(L.buildings||[]).map(b=>b.poly.map(W2));
+   const inPoly=(x,z,P)=>{let c=false;for(let i=0,j=P.length-1;i<P.length;j=i++){if(((P[i].z>z)!==(P[j].z>z))&&(x<(P[j].x-P[i].x)*(z-P[i].z)/(P[j].z-P[i].z)+P[i].x))c=!c}return c};
+   const good=(x,z)=>aprP.some(P=>inPoly(x,z,P))&&!bldP.some(P=>inPoly(x,z,P));
+   const segOk=(a,b)=>{const l=Math.hypot(b.x-a.x,b.z-a.z);if(l>260)return false;for(let d=0;d<=l;d+=8){const t=l?d/l:0;if(!good(a.x+(b.x-a.x)*t,a.z+(b.z-a.z)*t))return false}return true};
+   const pts=road.filter(p=>good(p.x,p.z));let best=[],cur=[];
+   for(const p of pts){if(cur.length&&!segOk(cur[cur.length-1],p)){if(cur.length>best.length)best=cur;cur=[]}cur.push(p)}if(cur.length>best.length)best=cur;
+   road.length=0;best.forEach(p=>road.push(p))}
+  if(road.length<2){GX.ai.push({type:'plane',A,state:'idle',t:20+hash2(A.cz,1)*40,o:null});return}
   const mk=[()=>makeBaggage(false),()=>makeTug(),()=>makeFuel(),()=>makeBaggage(true),()=>makeCatering(),()=>makeGPU()];
   const n=Math.min(8,road.length);
   for(let i=0;i<n;i++){const v=mk[i%mk.length]();if(v.userData.bar)v.userData.bar.visible=false;v.position.y=A.elev;GX.ai.push({type:'car',A,o:v,path:road,u:(i/n)*(road.length-1),dir:i%2?1:-1,spd:5+hash2(i,A.cx)*4,lane:i%2?2.5:-2.5})}
@@ -360,8 +381,9 @@ async function gxAIPlane(T,dt){
   if(T.state==='idle'){T.t-=dt;if(T.t>0)return;
     if(R.main&&st&&Math.hypot(st.x-A.cx,st.z-A.cz)<A.len*0.8+1500){T.t=30;return}
     T.state='loading';const key=hash2(T.t,performance.now())>0.5?'A350':'A320';
-    try{T.o=await makePlane(key)}catch(e){T.state='idle';T.t=60;return}
-    if(T.o.userData.land)T.o.userData.land.visible=true;scene.add(T.o);T.ac=AIRCRAFT[key];T.land=Math.random()<0.5;T.s=T.land?-9000:0;T.v=T.land?72:0;T.state='fly';return}
+    const fid=FLIGHT;try{T.o=await makePlane(key)}catch(e){T.state='idle';T.t=60;return}
+    if(fid!==FLIGHT){T.o=null;return}
+    {const L=T.o.userData.land;if(L&&L.parent)L.parent.remove(L)}scene.add(T.o);T.ac=AIRCRAFT[key];T.land=Math.random()<0.5;T.s=T.land?-9000:0;T.v=T.land?72:0;T.state='fly';return}
   if(T.state!=='fly'||!T.o)return;
   const o=T.o,ud=o.userData,yaw=Math.atan2(-R.ux,-R.uz);let y=0,pitch=0;
   if(T.land){T.s+=T.v*dt;if(T.s<0){y=-T.s*Math.tan(3*Math.PI/180)+1;pitch=0.04}else{y=0;pitch=0;T.v=Math.max(15,T.v-2.6*dt);if(T.s>R.len*0.75){T.state='end'}}ud.setGear&&ud.setGear(1)}
