@@ -87,7 +87,7 @@ function makeTug(){const M=gxMats(),g=new THREE.Group();
   const bar=new THREE.Group();g.add(bar);g.userData.bar=bar;
   const tube=new THREE.Mesh(new THREE.CylinderGeometry(0.09,0.09,1,10),M.paintY);tube.rotation.x=Math.PI/2;tube.position.z=-0.5;bar.add(tube);
   bar.position.set(0,0.75,-3.6);
-  gxBake(g,[bar]);scene.add(g);return g}
+  gxBake(g,[bar]);gxLod(g,650);return g}
 // Katerinq maşını: kabina + şassi + qaldırıcı (qayçı) + qutu
 function makeCatering(){const M=gxMats(),g=new THREE.Group();
   g.add(bx(2.3,0.35,8.2,M.darkMetal,0,0.85,0.4));
@@ -100,7 +100,7 @@ function makeCatering(){const M=gxMats(),g=new THREE.Group();
   boxG.add(bx(2.3,0.12,1.4,M.tread,0,0.12,4.6-0.1));                 // platforma (təyyarəyə tərəf)
   [-1,1].forEach(s=>boxG.add(bx(0.05,1.0,1.3,M.paintY,s*1.15,0.65,4.6)));
   g.userData.setLift=hh=>{const H=Math.max(0,hh-1.2);boxG.position.y=H;sc.forEach(({b,k})=>{const a=Math.asin(Math.min(0.95,H/5.4));b.rotation.x=k?a:-a;b.position.y=H/2})};
-  g.userData.setLift(0);gxBake(boxG);gxBake(g,[lift]);scene.add(g);return g}
+  g.userData.setLift(0);gxBake(boxG);gxBake(g,[lift]);gxLod(g,650);return g}
 // Yanacaq maşını: kabina + elliptik çən + şlanq
 function makeFuel(){const M=gxMats(),g=new THREE.Group();
   g.add(bx(2.2,0.35,10.4,M.darkMetal,0,0.85,0.6));
@@ -110,7 +110,7 @@ function makeFuel(){const M=gxMats(),g=new THREE.Group();
   g.add(bx(0.6,0.15,7.2,M.tread,0,3.45,1.3));
   wheels(g,[[-1.05,-4.0],[1.05,-4.0],[-1.05,3.6],[1.05,3.6],[-1.05,4.9],[1.05,4.9]],0.52,0.4);
   const reel=cylX(0.45,0.8,M.steel,1.3,1.6,4.8);g.add(reel);
-  gxBake(g);scene.add(g);return g}
+  gxBake(g);gxLod(g,650);return g}
 // Baqaj: qoşqu (traktor) + 3 araba çamadanla, bant yükləyici
 function makeBaggage(wide){const M=gxMats(),g=new THREE.Group();
   g.add(rbox(1.5,0.9,2.6,0.25,M.paintY,0,0.85,0));cabin(g,1.4,1.3,1.2,M.paintY,0,1.3,0.3);beacon(g,0,2.7,0.3);
@@ -122,7 +122,7 @@ function makeBaggage(wide){const M=gxMats(),g=new THREE.Group();
     if(wide){c.add(rbox(1.55,1.6,1.5,0.05,M.steel,0,1.42,0));c.add(bx(1.4,1.3,0.02,M.glassL,0,1.4,-0.76))}
     else{[-1,1].forEach(s=>c.add(bx(0.05,1.1,2.5,M.paintY,s*0.78,1.15,0)));c.add(bx(1.6,0.06,2.6,M.paintY,0,1.75,0));
       for(let k=0;k<7;k++){const s=bx(0.5+Math.random()*0.25,0.28,0.65+Math.random()*0.2,bagM[(i*7+k)%bagM.length],-0.35+(k%2)*0.7,0.78+Math.floor(k/2)*0.3,-0.9+(k%3)*0.75);c.add(s)}}}
-  gxBake(g);scene.add(g);return g}
+  gxBake(g);gxLod(g,650);return g}
 function makeBeltLoader(h){const M=gxMats(),g=new THREE.Group();
   g.add(bx(1.9,0.6,7.0,M.paintY,0,0.75,0));wheels(g,[[-0.85,-2.4],[0.85,-2.4],[-0.85,2.4],[0.85,2.4]],0.38,0.3);
   cabin(g,1.0,1.1,1.0,M.paintY,0.5,1.05,2.6);beacon(g,0.5,2.25,2.6);
@@ -130,7 +130,7 @@ function makeBeltLoader(h){const M=gxMats(),g=new THREE.Group();
   const L=9.2,a=Math.asin(Math.min(0.6,(h-1.1)/L));belt.rotation.x=a;
   belt.add(bx(1.0,0.18,L,M.darkMetal,0,0,-L/2));belt.add(bx(0.86,0.04,L,M.rubber,0,0.11,-L/2));
   [-1,1].forEach(s=>belt.add(bx(0.05,0.35,L,M.steel,s*0.52,0.25,-L/2)));
-  gxBake(g);scene.add(g);return g}
+  gxBake(g);gxLod(g,650);return g}
 // Hava limanı avtobusu (alçaq döşəmə, panoramik şüşə)
 function makeBus(p,yaw){const M=gxMats(),g=new THREE.Group();g.position.set(p.x,0,p.z);g.rotation.y=yaw;
   g.add(rbox(3.0,1.15,14,0.4,M.logoBus,0,0.95,0));
@@ -140,7 +140,7 @@ function makeBus(p,yaw){const M=gxMats(),g=new THREE.Group();g.position.set(p.x,
   [-4,0,4].forEach(z=>g.add(bx(3.06,2.4,1.3,M.glassL,0,1.65,z)));
   lights(g,3.0,0.85,-7.02,7.02);
   wheels(g,[[-1.25,-4.8],[1.25,-4.8],[-1.25,4.8],[1.25,4.8]],0.5,0.35);
-  gxBake(g);scene.add(g);return g}
+  gxBake(g);gxLod(g,650);return g}
 // Motorlu pilləkən maşını (pilləkən + məhəccər)
 function makeStairs(door,l,h){const M=gxMats(),g=new THREE.Group();g.position.set(door.x,0,door.z);g.rotation.y=Math.atan2(l.x,l.z);
   const run=h*1.25;
@@ -153,15 +153,15 @@ function makeStairs(door,l,h){const M=gxMats(),g=new THREE.Group();g.position.se
     const rail=bx(0.05,0.05,Math.hypot(run,h-1.1),M.chrome,s*0.8,2.0+(h-1.1)/2,0.4+run/2);rail.rotation.x=Math.atan2(h-1.1,run);g.add(rail);
     for(let t=0;t<=1;t+=0.25)g.add(bx(0.04,1.0,0.04,M.chrome,s*0.8,1.6+(h-1.1)*(1-t),0.4+run*t))});
   g.add(bx(1.8,0.08,1.2,M.tread,0,h,-0.2));
-  g.userData.bottom=run+1;gxBake(g);scene.add(g);return g}
+  g.userData.bottom=run+1;gxBake(g);gxLod(g,650);return g}
 // Yerüstü enerji bloku (GPU)
 function makeGPU(){const M=gxMats(),g=new THREE.Group();g.add(rbox(1.4,1.3,2.4,0.15,M.paintW,0,1.05,0));g.add(bx(1.42,0.2,2.42,M.paintB,0,1.4,0));
-  wheels(g,[[-0.55,-0.8],[0.55,-0.8],[-0.55,0.8],[0.55,0.8]],0.3,0.2);gxBake(g);scene.add(g);return g}
+  wheels(g,[[-0.55,-0.8],[0.55,-0.8],[-0.55,0.8],[0.55,0.8]],0.3,0.2);gxBake(g);gxLod(g,650);return g}
 // Konus
 let CONE_GEO=null;
 function makeCone(){const M=gxMats();if(!CONE_GEO)CONE_GEO=new THREE.CylinderGeometry(0.04,0.2,0.75,14);
   const g=new THREE.Group(),c=new THREE.Mesh(CONE_GEO,M.paintO);c.position.y=0.42;c.castShadow=true;g.add(c);
-  const s=new THREE.Mesh(new THREE.CylinderGeometry(0.1,0.13,0.14,14),M.paintW);s.position.y=0.5;g.add(s);g.add(bx(0.45,0.05,0.45,M.paintO,0,0.025,0));gxBake(g);scene.add(g);return g}
+  const s=new THREE.Mesh(new THREE.CylinderGeometry(0.1,0.13,0.14,14),M.paintW);s.position.y=0.5;g.add(s);g.add(bx(0.45,0.05,0.45,M.paintO,0,0.025,0));gxBake(g);gxLod(g,650);return g}
 // ---- İnsan modeli (gövdə, qollar, ayaqlar; yürüş animasiyası) ----
 const PX={};
 function makePerson(vest){if(!PX.leg){PX.leg=new THREE.BoxGeometry(0.15,0.82,0.17);PX.leg.translate(0,-0.41,0);PX.arm=new THREE.BoxGeometry(0.11,0.66,0.12);PX.arm.translate(0,-0.33,0);
@@ -179,7 +179,7 @@ function makePerson(vest){if(!PX.leg){PX.leg=new THREE.BoxGeometry(0.15,0.82,0.1
   if(vest)g.add(bx(0.36,0.06,0.3,new THREE.MeshStandardMaterial({color:0xdfe7d0,emissive:0x555555}),0,1.18,0));
   arms.forEach(a=>a.userData.keep=1);legs.forEach(l=>l.userData.keep=1);gxBake(g);
   g.userData.legs=legs;g.userData.arms=arms;g.userData.walk=w=>{const a=Math.sin(w)*0.5;legs[0].rotation.x=a;legs[1].rotation.x=-a;arms[0].rotation.x=-a*0.8;arms[1].rotation.x=a*0.8};
-  scene.add(g);return g}
+  gxLod(g,650);return g}
 
 // ================= YER XİDMƏTİ (stand-da) =================
 function setupGround(A,stand,mode){mode=mode||'dep';
@@ -399,7 +399,12 @@ function gxTraffic(dt){
       T.o.position.x=p.x+nx;T.o.position.z=p.z+nz;T.o.rotation.y=Math.atan2(-p.dx*T.dir,-p.dz*T.dir);
       (T.o.userData.wheels||[]).forEach(w=>w.rotation.x-=T.spd*dt/0.5)}
     else gxAIPlane(T,dt)}}
-function gxFrame(t,dt){GX.time.value=t/1000;gxTick(t);if(!st||!scene)return;
+// Məsafəyə görə gizlətmə (LOD): uzaqdakı kiçik obyektlər render olunmur, .visible-a toxunmadan (layer 1)
+function gxLod(g,r){g.userData.lodR=r;(GX.lod||(GX.lod=[])).push(g);if(!g.parent)scene.add(g);return g}
+function gxLodTick(cam){if(!GX.lod)return;const now=performance.now();if(now-(GX.lodT||0)<250)return;GX.lodT=now;
+  GX.lod=GX.lod.filter(o=>o.parent);for(const o of GX.lod){const p=o.position,far=Math.hypot(p.x-cam.x,p.y-cam.y,p.z-cam.z)>o.userData.lodR;
+    if(far!==!!o.userData.far){o.userData.far=far;o.traverse(c=>c.layers.set(far?1:0))}}}
+function gxFrame(t,dt){GX.time.value=t/1000;gxTick(t);if(!st||!scene)return;gxLodTick(camera.position);
   const cam=camera.position;for(const c of GX.grassChunks)c.m.visible=Math.hypot(c.x-cam.x,c.z-cam.z)<700&&cam.y-c.m.position.y<400;
   gxTraffic(Math.min(dt,0.1)*(typeof timeScale==='number'?Math.min(timeScale,4):1))}
 

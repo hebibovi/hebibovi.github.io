@@ -424,7 +424,13 @@ const sel={ap:'GYD',start:null,ac:'A320',tab:'rw'};
 
 // ================= SƏHNƏ =================
 const renderer=new THREE.WebGLRenderer({antialias:true,logarithmicDepthBuffer:true});
-renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+const MOBILE=/Mobi|Android|iPhone|iPad/i.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Mac/.test(navigator.platform));
+// Adaptiv keyfiyyət: kadr vaxtına görə piksel sıxlığı avtomatik dəyişir (zəif telefonda axıcı, güclüdə kəskin)
+const DPR={max:Math.min(devicePixelRatio||1,2),min:1,v:0,acc:0,n:0,good:0,t:0};DPR.v=MOBILE?Math.min(DPR.max,1.5):DPR.max;
+renderer.setPixelRatio(DPR.v);
+function dprTick(dt){if(document.hidden||dt<=0||dt>0.5)return;DPR.acc+=dt;DPR.n++;if(DPR.acc<2)return;const avg=DPR.acc/DPR.n;DPR.acc=DPR.n=0;
+  let v=DPR.v;if(avg>1/42){v=Math.max(DPR.min,v-0.25);DPR.good=0}else if(avg<1/57){if(++DPR.good>=3){v=Math.min(DPR.max,v+0.25);DPR.good=0}}else DPR.good=0;
+  if(v!==DPR.v){DPR.v=v;renderer.setPixelRatio(v);renderer.setSize(innerWidth,innerHeight)}}
 renderer.setSize(innerWidth,innerHeight);
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFShadowMap;
 renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;
@@ -695,7 +701,7 @@ async function loadTile(t){
   let dem=null,tex=null;
   try{dem=await loadDEM(t.z,t.x,t.y)}catch(e){dem=new Float32Array(65536)}
   try{tex=await loadSat(t.z,t.x,t.y)}catch(e){tex=demColorTex(dem)}
-  tex.anisotropy=renderer.capabilities.getMaxAnisotropy();tex.minFilter=THREE.LinearMipmapLinearFilter;
+  tex.anisotropy=Math.min(MOBILE?4:8,renderer.capabilities.getMaxAnisotropy());tex.minFilter=THREE.LinearMipmapLinearFilter;
   const pos=new Float32Array(RG*RG*3),uv=new Float32Array(RG*RG*2),hg=new Float32Array((SEG+1)*(SEG+1));
   const skirt=15+tileW(t.z)*0.02;let sum=0;
   for(let j=0;j<RG;j++){const jj=Math.min(SEG,Math.max(0,j-1)),lat=ty2lat(t.y+jj/SEG,t.z);
@@ -710,8 +716,10 @@ async function loadTile(t){
   const m=new THREE.MeshBasicMaterial({map:tex,color:terrainMat?terrainMat.color:0xffffff,side:THREE.DoubleSide});
   if(t.state===-1){geo.dispose();tex.dispose();m.dispose();inflight--;return} // artıq silinib
   t.mesh=new THREE.Mesh(geo,m);t.mesh.visible=false;t.mesh.matrixAutoUpdate=false;terrainGroup.add(t.mesh);
-  t.hg=hg;t.hAvg=sum/((SEG+1)*(SEG+1));t.state=2;inflight--;
+  t.hg=hg;t.hAvg=sum/((SEG+1)*(SEG+1));inflight--;upQ.push(t); // GPU-ya yükləmə kadrlara bölünür (donma olmasın)
 }
+const upQ=[];
+function pumpUploads(){let b=loading?8:2;while(b-->0&&upQ.length){const t=upQ.shift();if(t.state!==1)continue;try{renderer.initTexture(t.mesh.material.map)}catch(e){}t.state=2}}
 function request(t,d){if(t.state===0){t.prio=d;queue.add(t)}else if(queue.has(t))t.prio=Math.min(t.prio,d)}
 function pump(){while(inflight<8&&queue.size){let best=null;for(const t of queue)if(!best||t.prio<best.prio)best=t;queue.delete(best);loadTile(best)}}
 let camRef=new THREE.Vector3();
@@ -732,8 +740,8 @@ function updateTiles(cam){
   for(const t of queue)t.prio=1e12;
   ROOTS.forEach(r=>visit(...r));
   for(const t of [...queue])if(t.prio===1e12)queue.delete(t);
-  pump();
-  if(tiles.size>600){for(const t of tiles.values())if(t.state===2&&t.z>ROOTZ&&frameNo-t.used>200){terrainGroup.remove(t.mesh);t.mesh.geometry.dispose();t.mesh.material.map.dispose();t.mesh.material.dispose();t.state=-1;tiles.delete(t.k)}}
+  pump();pumpUploads();
+  if(tiles.size>(MOBILE?300:560)&&frameNo%30===0){for(const t of tiles.values())if(t.state===2&&t.z>ROOTZ&&frameNo-t.used>200){terrainGroup.remove(t.mesh);t.mesh.geometry.dispose();t.mesh.material.map.dispose();t.mesh.material.dispose();t.state=-1;tiles.delete(t.k)}}
 }
 function groundH(x,z){
   const {lat,lon}=w2ll(x,z);
@@ -1077,30 +1085,54 @@ async function makePlane(key,onProg){
   const p=buildA320(A.livery);p.rotation.set(0,0,0);
   return Object.assign(fitModel(p,A,true),{isGLB:false})}
 
+// ---- Buludlar: kümül topaları (alt düz, üst qübbə), alt tərəf kölgəli; hamısı bir draw call ----
+// Yaxındakı parçalar şeyderdə sönür (ekranı örtüb GPU-nu boğmasın); içindən keçəndə ağ duman effekti
+let CLOUDS=[];
+function cloudTex(){
+  const S=256,c=document.createElement('canvas');c.width=c.height=S;const x=c.getContext('2d'),R=mulberry(11);
+  for(let q=0;q<4;q++){const ox=(q&1)*128,oy=(q>>1)*128;
+    for(let i=0;i<22;i++){const a=R()*6.283,rr=Math.pow(R(),0.7)*34,px=ox+64+Math.cos(a)*rr*1.15,py=oy+70+Math.sin(a)*rr*0.6-(34-rr)*0.35,r=16+R()*22*(1-rr/60);
+      const g=x.createRadialGradient(px,py,0,px,py,r);g.addColorStop(0,'rgba(255,255,255,.42)');g.addColorStop(0.55,'rgba(255,255,255,.22)');g.addColorStop(1,'rgba(255,255,255,0)');
+      x.fillStyle=g;x.fillRect(ox,oy,128,128)}}
+  const t=new THREE.CanvasTexture(c);t.minFilter=THREE.LinearMipmapLinearFilter;return t}
 function buildClouds(){
-  const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d');
-  for(let i=0;i<14;i++){const px=30+Math.random()*68,py=40+Math.random()*48,r=18+Math.random()*26;const g=x.createRadialGradient(px,py,0,px,py,r);g.addColorStop(0,'rgba(255,255,255,.55)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,128,128)}
-  const tex=new THREE.CanvasTexture(c);
-  const tint=new THREE.Color(1,1,1).lerp(new THREE.Color(...TOD[todKey].hor),0.35).getHex();
-  const rnd=mulberry(7),P=[],C=[],U=[],K=[],I=[],tc=new THREE.Color();
-  // Bütün bulud parçaları tək mesh-də (bir draw call); kamera-üzlü billboard vertex shader-də
-  for(let i=0,nc={clear:25,few:160,cloudy:380}[sel.wx]||160;i<nc;i++){
-    const cx=-190000+rnd()*380000,cy=2700+rnd()*1500,cz=-60000+rnd()*120000;
-    const n=4+Math.floor(rnd()*6);
+  const W=sel.wx==='cloudy'?2:sel.wx==='clear'?0:1;
+  const T=TOD[todKey],tint=new THREE.Color(1,1,1).lerp(new THREE.Color(...T.hor),todKey==='day'?0.12:0.4),
+        shade=tint.clone().multiplyScalar(W===2?0.55:0.68).lerp(new THREE.Color(...T.zen),0.15);
+  const rnd=mulberry(7+W),P=[],C=[],U=[],K=[],I=[],top=new THREE.Color(),bot=new THREE.Color();CLOUDS=[];
+  const A=AIRPORTS.GYD,B=AIRPORTS.GNJ,rx=B.cx-A.cx,rz=B.cz-A.cz,rl=Math.hypot(rx,rz),nx=-rz/rl,nz=rx/rl;
+  const cfg=[{n:30,base:[4200,5200],w:[900,1800]},{n:320,base:[1050,1600],w:[1000,2800]},{n:900,base:[850,1250],w:[1900,4400]}][W];
+  const gauss=()=>(rnd()+rnd()+rnd()-1.5)*1.15;
+  for(let i=0;i<cfg.n;i++){
+    let cx,cz;if(rnd()<0.75){const t=-0.15+rnd()*1.3,o=gauss()*22000;cx=A.cx+rx*t+nx*o;cz=A.cz+rz*t+nz*o}else{cx=-190000+rnd()*380000;cz=-70000+rnd()*140000}
+    const w=cfg.w[0]+rnd()*(cfg.w[1]-cfg.w[0]),base=cfg.base[0]+rnd()*(cfg.base[1]-cfg.base[0]),hc=w*(W===0?0.18:0.42)*(0.6+rnd()*0.6);
+    CLOUDS.push({x:cx,y:base+hc*0.45,z:cz,r:w*0.5,h:hc*0.6});
+    const n=Math.round(5+w/260+rnd()*4);
     for(let j=0;j<n;j++){
-      tc.set(tint).offsetHSL(0,0,-rnd()*0.12);const sz=500+rnd()*700,w=sz/2,h=sz*0.3;
-      const x=cx+(rnd()-0.5)*1500,y=cy+(rnd()-0.5)*200,z=cz+(rnd()-0.5)*800,b=P.length/3;
-      [[-1,-1],[1,-1],[1,1],[-1,1]].forEach(([u,v])=>{P.push(x,y,z);K.push(u*w,v*h);U.push((u+1)/2,(v+1)/2);C.push(tc.r,tc.g,tc.b)});
-      I.push(b,b+1,b+2,b,b+2,b+3);
-    }
-  }
+      const a=rnd()*6.283,rr=Math.sqrt(rnd()),sz=(w*0.42+rnd()*w*0.3)*(1.15-rr*0.45);
+      const x=cx+Math.cos(a)*rr*w*0.5,z=cz+Math.sin(a)*rr*w*0.38,y=base+sz*0.22+(1-rr*rr)*hc*(0.45+rnd()*0.55);
+      const lum=0.92+rnd()*0.12;top.copy(tint).multiplyScalar(lum);bot.copy(shade).multiplyScalar(lum);
+      const cell=Math.floor(rnd()*4),u0=(cell&1)*0.5,v0=(cell>>1)*0.5,hw=sz*0.5,hh=sz*0.36,b=P.length/3;
+      [[-1,-1],[1,-1],[1,1],[-1,1]].forEach(([u,v])=>{P.push(x,y,z);K.push(u*hw,v*hh);U.push(u0+(u+1)/4,1-(v0+(1-v)/4));const c=v>0?top:bot;C.push(c.r,c.g,c.b)});
+      I.push(b,b+1,b+2,b,b+2,b+3)}}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('corner',new THREE.Float32BufferAttribute(K,2));
   g.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));g.setAttribute('color',new THREE.Float32BufferAttribute(C,3));g.setIndex(I);
-  const m=new THREE.MeshBasicMaterial({map:tex,vertexColors:true,transparent:true,depthWrite:false,opacity:0.85});
-  m.onBeforeCompile=sh=>{sh.vertexShader='attribute vec2 corner;\n'+sh.vertexShader.replace('#include <project_vertex>',
-    'vec4 mvPosition=modelViewMatrix*vec4(transformed,1.0);mvPosition.xy+=corner;gl_Position=projectionMatrix*mvPosition;')};
+  const m=new THREE.MeshBasicMaterial({map:cloudTex(),vertexColors:true,transparent:true,depthWrite:false,opacity:W===2?0.95:0.9});
+  m.onBeforeCompile=sh=>{sh.vertexShader='attribute vec2 corner;varying float vFade;\n'+sh.vertexShader.replace('#include <project_vertex>',
+    'vec4 mvPosition=modelViewMatrix*vec4(transformed,1.0);float dd=-mvPosition.z;mvPosition.xy+=corner;vFade=smoothstep(length(corner)*0.35,length(corner)*1.3+60.0,dd);gl_Position=projectionMatrix*mvPosition;');
+    sh.fragmentShader='varying float vFade;\n'+sh.fragmentShader.replace('#include <fog_fragment>','gl_FragColor.a*=vFade;if(gl_FragColor.a<0.004)discard;\n#include <fog_fragment>')};
   const cl=new THREE.Mesh(g,m);cl.frustumCulled=false;cl.renderOrder=2;scene.add(cl);
 }
+// Kamera buludun içindədirsə: duman ağarır və yaxınlaşır, səma boza çalır (kokpitin içi aydın qalır)
+let cloudK=0;const CF_COL=new THREE.Color(0.86,0.88,0.9),CF_V=new THREE.Vector3(0.86,0.88,0.9);
+function cloudTick(dt,p){
+  if(!scene||!scene.fog)return;const F=scene.fog,U=window.sky&&sky.material.uniforms;
+  if(!scene.userData.fog0)scene.userData.fog0={c:F.color.clone(),n:F.near,f:F.far,z:U?U.zen.value.clone():null,h:U?U.hor.value.clone():null};
+  let f=0;for(const c of CLOUDS){const dy=(p.y-c.y)/c.h;if(dy>1||dy<-1)continue;const dx=(p.x-c.x)/c.r,dz=(p.z-c.z)/c.r,d=dx*dx+dy*dy+dz*dz;if(d<1)f=Math.max(f,1-d)}
+  const tg=Math.min(1,f*2.2),k0=cloudK;cloudK+=(tg-cloudK)*Math.min(1,dt*(tg>cloudK?3:1.6));if(cloudK<0.003)cloudK=0;
+  if(cloudK===0&&k0===0)return;const B=scene.userData.fog0,k=cloudK;
+  F.color.copy(B.c).lerp(CF_COL,k);F.near=B.n*Math.pow(3/B.n,k);F.far=B.f*Math.pow(420/B.f,k);
+  if(U&&B.z){U.zen.value.copy(B.z).lerp(CF_V,k);U.hor.value.copy(B.h).lerp(CF_V,k)}}
 function rwyTex(A){
   const W=128,H=Math.min(8192,Math.round(A.len/A.wid*128/4)*4),c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
   x.fillStyle='#3b3b3b';x.fillRect(0,0,W,H);
@@ -1123,11 +1155,13 @@ function buildAirport(A){
   rw.rotation.x=-Math.PI/2;rw.rotation.z=Math.PI;rw.position.y=A.extra?0.19:0.24;rw.receiveShadow=true;g.add(rw);
   const sh=new THREE.Mesh(new THREE.PlaneGeometry(A.wid+30,A.len+120),new THREE.MeshBasicMaterial({color:0x6f7a62,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}));
   sh.rotation.x=-Math.PI/2;sh.position.y=A.extra?0.045:0.05;g.add(sh);
-  const lm=new THREE.MeshBasicMaterial({color:0xfff1b0}),lg=new THREE.BoxGeometry(0.8,0.8,0.8);
-  for(let z=-A.len/2;z<=A.len/2;z+=60)[-1,1].forEach(s=>{const L=new THREE.Mesh(lg,lm);L.position.set(s*(A.wid/2+3),0.5,z);g.add(L)});
-  // Yaxınlaşma işıqları hər iki uçda
-  A.appLights=[];
-  [1,-1].forEach(e=>{const arr=[];for(let d=60;d<=900;d+=30){const L=new THREE.Mesh(new THREE.BoxGeometry(14,0.6,0.6),new THREE.MeshBasicMaterial({color:0xfff6cc}));L.position.set(0,1,e*(A.len/2+d));g.add(L);arr.push(L)}A.appLights.push(arr)});
+  // Kənar və yaxınlaşma işıqları: hər biri bir InstancedMesh (yüzlərlə ayrı draw call əvəzinə 2)
+  const mt=new THREE.Matrix4(),ez=[];for(let z=-A.len/2;z<=A.len/2;z+=60)ez.push(z);
+  const el=new THREE.InstancedMesh(new THREE.BoxGeometry(0.8,0.8,0.8),new THREE.MeshBasicMaterial({color:0xfff1b0}),ez.length*2);
+  ez.forEach((z,i)=>[-1,1].forEach((s,j)=>{mt.makeTranslation(s*(A.wid/2+3),0.5,z);el.setMatrixAt(i*2+j,mt)}));el.frustumCulled=false;g.add(el);
+  const N=29,al=new THREE.InstancedMesh(new THREE.BoxGeometry(14,0.6,0.6),new THREE.MeshBasicMaterial({color:0xffffff}),N*2),cc=new THREE.Color(0x99916b);
+  [1,-1].forEach((e,k)=>{for(let i=0;i<N;i++){mt.makeTranslation(0,1,e*(A.len/2+60+i*30));al.setMatrixAt(k*N+i,mt);al.setColorAt(k*N+i,cc)}});
+  al.frustumCulled=false;g.add(al);A.appLights={m:al,n:N,k:-1};
   return g}
 // Təyyarələr üçün səma əksi: gövdə daha aydın və "metal" görünür
 let ACENV=null;function acEnv(){if(ACENV)return ACENV;const c=document.createElement('canvas');c.width=4;c.height=256;const x=c.getContext('2d'),g=x.createLinearGradient(0,0,0,256);
@@ -1166,6 +1200,9 @@ function buildWorld(){
   const sun=new THREE.DirectionalLight(T.sunCol,T.light);
   sun.castShadow=true;const SM=renderer.capabilities.maxTextureSize>=8192&&!/Mobi|Android|iPhone|iPad/i.test(navigator.userAgent)?4096:2048;sun.shadow.mapSize.set(SM,SM);const S=sun.shadow.camera;S.left=-80;S.right=80;S.top=80;S.bottom=-80;S.near=10;S.far=3000;sun.shadow.bias=-0.0002;sun.shadow.normalBias=0.04;
   scene.add(sun);scene.add(sun.target);window.sun=sun;
+  if(sel.wx==='cloudy'){// Buludlu hava: boz səma, zəif günəş, yaxın duman
+    const gr=new THREE.Vector3(0.62,0.66,0.7);skyMat.uniforms.zen.value.lerp(gr,0.55);skyMat.uniforms.hor.value.lerp(new THREE.Vector3(0.78,0.8,0.82),0.5);
+    scene.fog.color.lerp(new THREE.Color(0.72,0.75,0.78),0.55);scene.fog.near=12000;scene.fog.far=110000;sun.intensity*=0.62}
   smoke=[];GX.beacons=[];CITY.mats=null;
   // Mühit xəritəsi (göy) → metal/şüşə səthlərdə real əks
   {const Z=new THREE.Color(...T.zen),H=new THREE.Color(...T.hor),Gc=H.clone().multiplyScalar(0.5).lerp(new THREE.Color(0.45,0.42,0.36),0.5),css=c=>'#'+c.getHexString();
@@ -1176,8 +1213,8 @@ function buildWorld(){
   terrainMat={color:new THREE.Color(T.tint)};
   terrainGroup.children.forEach(m=>m.material.color.copy(terrainMat.color));
   scene.add(terrainGroup);
-  Object.values(AIRPORTS).forEach(buildAirport);
-  GX.grassChunks=[];GX.ai=[];
+  Object.values(AIRPORTS).forEach(buildAirport);APL.length=0;APL.push(...Object.values(AIRPORTS));
+  GX.grassChunks=[];GX.ai=[];GX.lod=[];
   Object.values(AIRPORTS).forEach(buildAirport3D);
   Object.values(AIRPORTS).forEach(gxAirportExtras);
   // PAPI (enmə zolağı, solda)
@@ -1284,7 +1321,7 @@ function makeJetBridge(A,door,f,l){
   // Bina yaxındırsa rotonda divarın yanında; uzaqdırsa binadan rotondaya sabit, sütunlu şüşə dəhliz çəkilir
   if(w&&w.d<130&&w.d>0.5){n={x:(cand.x-w.x)/w.d,z:(cand.z-w.z)/w.d};W={x:w.x,z:w.z};R=w.d<14?{x:w.x+n.x*6,z:w.z+n.z*6}:cand}
   else R=cand;
-  const g=new THREE.Group();g.position.set(R.x,y0,R.z);scene.add(g);
+  const g=new THREE.Group();g.position.set(R.x,y0,R.z);scene.add(g);gxLod(g,2200);
   const GXM=gxMats();if(!GX.jbMet)GX.jbMet=new THREE.MeshStandardMaterial({color:0xffffff,roughness:0.45,metalness:0.45,map:gxTex(256,64,(x,w,h)=>{x.fillStyle='#c9ced3';x.fillRect(0,0,w,h);for(let i=0;i<w;i+=6){const g=x.createLinearGradient(i,0,i+6,0);g.addColorStop(0,'#aeb4ba');g.addColorStop(0.5,'#e4e8eb');g.addColorStop(1,'#9fa6ad');x.fillStyle=g;x.fillRect(i,0,6,h)}gxNoise(x,w,h,0.06)})});
   const MET=GX.jbMet,DK=GXM.darkMetal;
   // Rotonda (dayaq sütunu üzərində) + binaya gedən sabit keçid
@@ -1352,7 +1389,7 @@ async function parkAircraft(A,skip,fid){
     if(fid!==FLIGHT||(!running&&!starting))return;
     if(g.userData.land){g.userData.land.parent&&g.userData.land.parent.remove(g.userData.land)}
     const h=s.nose_heading*Math.PI/180;g.position.set(s.nx-Math.sin(h)*AC.L/2,A.elev+g.userData.yOff,s.nz+Math.cos(h)*AC.L/2);g.rotation.set(0,-h,0);
-    scene.add(g);g.updateMatrixWorld(true);const bb=new THREE.Box3(),sz=new THREE.Vector3();g.traverse(o=>{if(o.isMesh){bb.setFromObject(o).getSize(sz);o.castShadow=Math.max(sz.x,sz.y,sz.z)>6}});n++}}
+    scene.add(g);gxLod(g,3200);g.updateMatrixWorld(true);const bb=new THREE.Box3(),sz=new THREE.Vector3();g.traverse(o=>{if(o.isMesh){bb.setFromObject(o).getSize(sz);o.castShadow=Math.max(sz.x,sz.y,sz.z)>6}});n++}}
 
 function hash2(x,z){const n=Math.sin(x*127.1+z*311.7)*43758.5453;return n-Math.floor(n)}
 function mulberry(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
@@ -1642,7 +1679,11 @@ function checkLoaded(){
   document.getElementById('loadBar').style.width=Math.round(p*100)+'%';
   document.getElementById('loadTxt').textContent=`Xəritə yüklənir… ${AIRPORTS[route.from].city}`;
   if((best>=MAXZ-1&&queue.size<4)||performance.now()-loadStart>25000){
-    loading=false;document.getElementById('load').style.display='none';tkoBtn.textContent=st.taxi?'PUSHBACK ▶':'TAKEOFF ▲';tkoBtn.style.display=st.taxi&&st.taxi.stage!=='ready'?'none':'block';
+    loading=false;document.getElementById('load').style.display='none';
+    // Kokpit və bütün materialların şeyderləri indi qurulur → sonra kamera dəyişəndə donma olmur
+    try{if(!cockpit&&typeof buildCockpit==='function'){cockpit=buildCockpit();scene.add(cockpit);drawCkScreens();ckND()}
+      cockpit.visible=true;cockpit.position.copy(camera.position);cockpit.quaternion.copy(camera.quaternion);cockpit.translateZ(-1.5);cockpit.updateMatrixWorld(true);
+      renderer.compile(scene,camera);renderer.render(scene,camera);cockpit.visible=false}catch(e){}tkoBtn.textContent=st.taxi?'PUSHBACK ▶':'TAKEOFF ▲';tkoBtn.style.display=st.taxi&&st.taxi.stage!=='ready'?'none':'block';
   }
 }
 function showMenu(){if(starting)return;running=false;vxStop();if(SND.ctx&&SND.ctx.suspend)SND.ctx.suspend();if(taxiLine&&scene){scene.remove(taxiLine);taxiLine=null}loading=false;tkoBtn.style.display='none';document.getElementById('load').style.display='none';document.getElementById('menu').style.display='flex';mGo('home');document.getElementById('msg').style.display='none'}
@@ -1840,6 +1881,7 @@ function step(dt){
   if(!st.done)annStep(dt,st.y-g2,navInfo().togo<25000,!!st.desc);
   if(Math.abs(st.x)>260000||Math.abs(st.z)>160000)return end('Uçuş zonasından çıxdın','Yenidən cəhd et.');
 }
+const _v1=new THREE.Vector3(),_v2=new THREE.Vector3(),_v3=new THREE.Vector3(),_v4=new THREE.Vector3();
 function updPlane(dt){
   plane.position.set(st.x,st.y+plane.userData.yOff,st.z);
   plane.rotation.set(st.pitch,st.yaw,-st.roll);
@@ -1855,9 +1897,11 @@ function updPlane(dt){
   plane.userData.fans.forEach(f=>f.rotation.z+=dt*(5+input.thr*40));
   plane.userData.land.visible=true;plane.userData.land.intensity=agl*3.281<3000?1.2:0;
   {// Kölgə kamerasını teksel şəbəkəsinə bağla → hərəkətdə kölgə kənarları titrəmir
-   const S=sun.shadow.camera,tx=(S.right-S.left)/sun.shadow.mapSize.x,d=sunVec,u=new THREE.Vector3(0,1,0).cross(d).normalize(),v=d.clone().cross(u).normalize();
-   const c=new THREE.Vector3(st.x,st.y,st.z),cu=c.dot(u),cv=c.dot(v);c.addScaledVector(u,Math.round(cu/tx)*tx-cu).addScaledVector(v,Math.round(cv/tx)*tx-cv);
-   sun.target.position.copy(c);sun.position.copy(c).addScaledVector(d,1000)}
+   const S=sun.shadow.camera,tx=(S.right-S.left)/sun.shadow.mapSize.x,d=sunVec,u=_v1.set(0,1,0).cross(d).normalize(),v=_v2.copy(d).cross(u).normalize();
+   const c=_v3.set(st.x,st.y,st.z),cu=c.dot(u),cv=c.dot(v);c.addScaledVector(u,Math.round(cu/tx)*tx-cu).addScaledVector(v,Math.round(cv/tx)*tx-cv);
+   sun.target.position.copy(c);sun.position.copy(c).addScaledVector(d,1000);
+   // Yüksəklikdə kölgə xəritəsi hər kadr yenilənmir (yerdə kölgəni görən yoxdur) → GPU yükü azalır
+   renderer.shadowMap.autoUpdate=agl<1500||frameNo%20===0}
 }
 let smoke=[];
 const smokeMat=new THREE.MeshLambertMaterial({color:0xdddddd,transparent:true,opacity:0.6,depthWrite:false});
@@ -1865,14 +1909,14 @@ const smokeGeo=new THREE.SphereGeometry(1,8,6);
 function puff(x,y,z,n){for(let i=0;i<n;i++){const m=new THREE.Mesh(smokeGeo,smokeMat.clone());m.position.set(x+(Math.random()-0.5)*3,y,z+(Math.random()-0.5)*3);m.userData={life:0,v:new THREE.Vector3((Math.random()-0.5)*2,1+Math.random()*2,(Math.random()-0.5)*2)};scene.add(m);smoke.push(m)}}
 function updSmoke(dt){smoke=smoke.filter(m=>{m.userData.life+=dt;const L=m.userData.life;m.position.addScaledVector(m.userData.v,dt);m.scale.setScalar(1+L*5);m.material.opacity=Math.max(0,0.6-L*0.3);if(L>2){scene.remove(m);return false}return true})}
 
-const camPos=new THREE.Vector3();
-let last=performance.now(),hudT=0;
+const camPos=new THREE.Vector3(),C_ON=new THREE.Color(0xffffff),C_DIM=new THREE.Color(0x99916b),APL=[];
+let last=performance.now(),last0=0,hudT=0,pfdT=0;
 function loop(t){
   requestAnimationFrame(loop);
-  const dt=Math.min(0.05,(t-last)/1000);last=t;
+  const dt=Math.min(0.05,(t-last)/1000);last=t;if(!running)last0=t;
   if(!running||!scene){if(!running&&!starting&&$('menu').style.display!=='none'&&!document.hidden)heroRender(t);return}
-  if(loading)checkLoaded();
-  else if(!st.done){
+  if(loading)checkLoaded();else dprTick((t-last0)/1000);last0=t;
+  if(!loading&&!st.done){
     if(warpWant&&canWarp()){timeScale=warpWant;warpWant=0;tsBtn.textContent='⏩ x'+timeScale}
     if(!st.air&&!st.taxi)warpWant=0;
     if(timeScale>1&&!canWarp()){timeScale=1;tsBtn.textContent='⏩ x1';if(st.air&&st.tookOff)flashTip('Zolaq görünür: sürətli uçuş söndürüldü')}
@@ -1880,28 +1924,29 @@ function loop(t){
   }
   updPlane(dt);updSmoke(dt);
   // Yaxınlaşma işıqlarının "qaçan" effekti
-  const k=Math.floor(t/60);Object.values(AIRPORTS).forEach(A=>A.appLights&&A.appLights.forEach(arr=>arr.forEach((L,i)=>L.material.color.setHex(i===arr.length-1-k%arr.length?0xffffff:0x99916b))));
+  {const k=Math.floor(t/60);for(const A of APL){const L=A.appLights;if(!L||!L.m||L.k===k)continue;const n=L.n,on=n-1-k%n,po=n-1-(L.k<0?0:L.k)%n;L.k=k;
+    for(let s=0;s<2;s++){L.m.setColorAt(s*n+po,C_DIM);L.m.setColorAt(s*n+on,C_ON)}L.m.instanceColor.needsUpdate=true}}
   if(window.hoops)hoops.forEach(h=>{if(!h.userData.hit&&h.position.distanceTo(plane.position)<26){h.userData.hit=true;h.material.color.setHex(0xffd600)}});
   // PAPI: süzülmə bucağına görə ağ/qırmızı
   if(window.papi){const px=papi[0].position,ang=Math.atan2(st.y-ARR.ap.elev,Math.hypot(st.x-px.x,st.z-px.z))*180/Math.PI;
     [3.5,3.17,2.83,2.5].forEach((a,i)=>papi[i].material.color.setHex(ang>a?0xffffff:0xff2222))}
   const ck=ac.L/37.6;
-  const ckp=ckMode();plane.visible=!ckp;if(cockpit)cockpit.visible=false;pfd.style.visibility=nd.style.visibility=ckp?'hidden':'visible';
+  const ckp=ckMode();if(plane.userData.ckH!==ckp){plane.userData.ckH=ckp;plane.children.forEach(c=>{if(!c.isLight)c.visible=!ckp})} // işıq sayı dəyişməsin → şeyderlər yenidən qurulmurif(cockpit)cockpit.visible=false;pfd.style.visibility=nd.style.visibility=ckp?'hidden':'visible';
   if(ckp){updCockpit(dt);camPos.copy(camera.position);camera.fov=camMode===1?64:68;camera.near=0.03}
   else{
     // Kamera: sferik ofset; barmaqla fırladılır (360°), Arxadan/Kənardan rejimləri buraxanda yavaşca qayıdır
     if(camMode!==4&&!look.active()&&performance.now()-look.t>2500){const f=Math.exp(-dt*1.2);look.yaw*=f;look.pitch*=f;look.dist=1+(look.dist-1)*f}
     const base=camMode===3?[st.yaw+0.6+Math.PI/2,0.114,70.5]:camMode===4?[st.yaw+2.4,0.3,75]:[st.yaw,0.249,56.8];
     const az=base[0]+look.yaw,el=clamp(base[1]+look.pitch,-0.08,1.45),r=base[2]*ck*look.dist;
-    const target=new THREE.Vector3(st.x+Math.sin(az)*Math.cos(el)*r,st.y+Math.sin(el)*r,st.z+Math.cos(az)*Math.cos(el)*r);
+    const target=_v4.set(st.x+Math.sin(az)*Math.cos(el)*r,st.y+Math.sin(el)*r,st.z+Math.cos(az)*Math.cos(el)*r);
     camPos.lerp(target,camPos.lengthSq()===0||timeScale>1||look.active()||camMode===4?1:Math.min(1,dt*3));
     const gh=groundH(camPos.x,camPos.z)+3;if(camPos.y<gh)camPos.y=gh;
     camera.position.copy(camPos);camera.lookAt(st.x,st.y+5,st.z);camera.fov=60;camera.near=0.5;
   }
   camera.updateProjectionMatrix();
-  if(window.sky)sky.position.copy(camera.position);
+  if(window.sky)sky.position.copy(camera.position);cloudTick(dt,camera.position);
   updateTiles(camera.position);cityUpdate(camera.position);cityFrame(Math.min(dt,0.1),camera.position);gxFrame(t,dt);
-  drawPFD();
+  if(!ckp&&t-pfdT>33){pfdT=t;drawPFD()}
   sndUpdate(dt);
   if(t-hudT>200){hudT=t;drawND();updGearBtn();if(ckMode()&&cockpit){ckND();drawCkScreens()}
     if(performance.now()-flashT<2800){tipEl.textContent=flashTxt;tipEl.style.display='block'}

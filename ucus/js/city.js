@@ -152,6 +152,7 @@ function carGeo(){if(CITY.carG)return CITY.carG;
   CITY.carG=[merge([[1.8,0.75,4.4,0,0.55,0],[1.75,0.12,4.3,0,0.24,0]]),merge([[1.6,0.6,2.3,0,1.2,0.15]]),merge([[0.5,0.5,0.5,-0.55,0.3,-1.6],[0.5,0.5,0.5,0.55,0.3,-1.6],[0.5,0.5,0.5,-0.55,0.3,1.4],[0.5,0.5,0.5,0.55,0.3,1.4]])];
   return CITY.carG}
 const CAR_COL=[0xf2f2f2,0x1b1b1b,0x9aa0a6,0xb5121b,0x1f4fa0,0x2d2d33,0xd8c9a3,0x0d6b3a,0xe6b400,0x6b6f75];
+const CF_TMP={mt:new THREE.Matrix4(),q:new THREE.Quaternion(),ax:new THREE.Vector3(0,1,0),p:new THREE.Vector3(),one:new THREE.Vector3(1,1,1)};
 function cityFrame(dt,cam){
   if(!CITY.ready||!scene)return;
   if(!CITY.car||CITY.car.mesh[0].parent!==scene){const G=carGeo(),n=320;
@@ -164,7 +165,7 @@ function cityFrame(dt,cam){
     if(gh<1800){const pool=[];for(const C of CITY.cities)for(const c of C.chunks.values())if(c.mRoad&&c.roads&&Math.hypot(c.x-cam.x,c.z-cam.z)<2200)for(const r of c.roads)if(r.cls<=6)pool.push(r);
       for(let k=0;k<40&&K.list.length<320&&pool.length;k++){const r=pool[Math.floor(Math.random()*pool.length)],m=r.P.length/3;if(m<2)continue;
         const seg=Math.floor(Math.random()*(m-1)),dir=Math.random()<0.5?1:-1;K.list.push({r,seg,t:Math.random(),dir,spd:[24,20,14,12,11,8,7][r.cls]*(0.75+Math.random()*0.4),x:r.P[seg*3],z:r.P[seg*3+1]})}}}
-  const mt=new THREE.Matrix4(),q=new THREE.Quaternion(),ax=new THREE.Vector3(0,1,0),p=new THREE.Vector3(),one=new THREE.Vector3(1,1,1);let n=0;
+  const {mt,q,ax,p,one}=CF_TMP;let n=0;
   for(const o of K.list){const r=o.r,P=r.P,m=P.length/3;
     let a=o.seg,b=a+1,l=Math.hypot(P[b*3]-P[a*3],P[b*3+1]-P[a*3+1])||1;o.t+=o.dir*o.spd*dt/l;
     while(o.t>1){o.t-=1;o.seg++;if(o.seg>=m-1){o.seg=m-2;o.t=1;o.dir=-1;break}}

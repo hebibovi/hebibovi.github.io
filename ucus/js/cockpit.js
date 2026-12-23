@@ -323,10 +323,11 @@ function drawCkScreens(){
     L.forEach(([a,b],i)=>{x.fillStyle=CKC.w;x.font='12px monospace';x.fillText(a,8,40+i*30);x.fillStyle=CKC.c;x.font='bold 15px monospace';x.fillText(b,8,55+i*30)});CKP.mcdu.t.needsUpdate=true}
 }
 let ckPfdT=0;
+const CK_T={v:new THREE.Vector3(),q:new THREE.Quaternion(),e:new THREE.Euler()};
 function updCockpit(dt){
   if(!cockpit){cockpit=buildCockpit();scene.add(cockpit);drawCkScreens();ckND()}
   cockpit.visible=true;plane.updateMatrixWorld();
-  const e=plane.userData.eye;cockpit.position.copy(plane.localToWorld(new THREE.Vector3(0,e.y,e.z)));cockpit.quaternion.copy(plane.quaternion);
+  const e=plane.userData.eye;cockpit.position.copy(plane.localToWorld(CK_T.v.set(0,e.y,e.z)));cockpit.quaternion.copy(plane.quaternion);
   const now=performance.now();if(now-ckPfdT>60){ckPfdT=now;ckPFD()}
   CKP.tl.forEach(L=>L.rotation.x=0.35-input.thr*0.85);CKP.flap.rotation.x=0.3-(plane.userData.flapA||0)*0.9;
   CKP.stick.rotation.x=-input.y*0.3;CKP.stick.rotation.z=-input.x*0.3;
@@ -334,6 +335,6 @@ function updCockpit(dt){
   const down=st.gearA>0.99,tr=Math.abs(st.gearT-st.gearA)>0.005;CKP.glights.forEach(m=>m.material.color.setHex(down?0x22ff55:tr?0xff3020:0x101410));
   cockpit.updateMatrixWorld();
   // camMode 1 = geniş görünüş (oturacaqların arxasından), 2 = pilot gözü
-  const wideV=camMode===1;camera.position.copy(cockpit.localToWorld(wideV?new THREE.Vector3(0,0.28,1.08):new THREE.Vector3(-0.55,0,0)));
-  camera.quaternion.copy(plane.quaternion).multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler((wideV?-0.3:-0.13)+look.pitch,-look.yaw,0,"YXZ")));
+  const wideV=camMode===1;camera.position.copy(cockpit.localToWorld(wideV?CK_T.v.set(0,0.28,1.08):CK_T.v.set(-0.55,0,0)));
+  camera.quaternion.copy(plane.quaternion).multiply(CK_T.q.setFromEuler(CK_T.e.set((wideV?-0.3:-0.13)+look.pitch,-look.yaw,0,"YXZ")));
 }
