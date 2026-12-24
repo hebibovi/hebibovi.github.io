@@ -71,6 +71,9 @@ Leave the game|Leave the game|Oyundan çık|Выйти из игры
 See All|See All|Tümü|Все
 Choose your flight type|Choose your flight type|Uçuş türünü seç|Выберите тип полёта
 Free Flight|Free Flight|Serbest Uçuş|Свободный полёт
+Drag to rotate · pinch or scroll to zoom|Drag to rotate · pinch or scroll to zoom|Döndürmek için sürükle · yakınlaştırmak için iki parmak|Вращайте, проводя пальцем · масштаб — двумя пальцами
+Log in to fly every aircraft in Free Flight|Log in to fly every aircraft in Free Flight|Serbest Uçuşta tüm uçakları uçurmak için giriş yap|Войдите, чтобы летать на всех самолётах в свободном полёте
+Model yüklənmədi|Model failed to load|Model yüklenemedi|Модель не загрузилась
 Fly anywhere with custom settings.|Fly anywhere with custom settings.|İstediğin ayarlarla her yere uç.|Летайте куда угодно со своими настройками.
 Scheduled Flight|Scheduled Flight|Tarifeli Uçuş|Рейсовый полёт
 Choose a route and flight plan.|Choose a route and flight plan.|Rota ve uçuş planı seç.|Выберите маршрут и план полёта.

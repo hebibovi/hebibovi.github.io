@@ -2,7 +2,7 @@
 // Google girişi üçün Client ID (gizli deyil): Google Cloud Console → APIs & Services → Credentials →
 // OAuth client ID (Web application), Authorized JavaScript origins: https://ismayilhabibov.com
 const GOOGLE_CLIENT_ID='';
-const ECON={start:50000,price:{A320:0,B737:120000,A350:200000,B787:320000,A3ST:350000,B744:420000,A124:450000,A380:500000}};
+const ECON={start:50000,price:{A320:0,B737:120000,A350:200000,B787:320000,A3ST:350000,B744:420000,A380:500000,A225:600000}};
 const ACCT={user:null,d:null};
 const fmt$=n=>'$'+Math.round(n).toLocaleString('en-US');
 const acKey=u=>'fsAcct:'+(u&&u.id||'guest');
@@ -13,6 +13,9 @@ function acLoad(u){let d=null;try{d=JSON.parse(lsGet(acKey(u))||'null')}catch(e)
 function acSave(){if(ACCT.d)lsSet(acKey(ACCT.user),JSON.stringify(ACCT.d))}
 function acSetUser(u){ACCT.user=u;ACCT.d=acLoad(u);acSave();lsSet('fsUser',JSON.stringify(u));if(!acOwned(sel.ac))sel.ac='A320';acctUI()}
 function acOwned(k){return !!(ACCT.d&&ACCT.d.owned.includes(k))}
+// Sərbəst uçuş: daxil olmuş pilot bütün təyyarələri sürə bilər (alış digər rejimlər üçündür)
+function acFreeAll(){return sel.type==='free'&&!!ACCT.user&&!ACCT.user.guest}
+function acUsable(k){return acOwned(k)||acFreeAll()}
 function acBuy(k){const p=ECON.price[k]||0,A=AIRCRAFT[k];if(acOwned(k)||ACCT.d.cash<p)return false;
   {const q=`Buy the ${A.name} for ${fmt$(p)}?`;if(!confirm(typeof tr==="function"?tr(q):q))return false}
   ACCT.d.cash-=p;ACCT.d.owned.push(k);acSave();sel.ac=k;applyType();acctUI();return true}
@@ -37,11 +40,11 @@ function acctUI(){const u=ACCT.user,d=ACCT.d;if(!d)return;
   if(nx){const p=ECON.price[nx];$('gLbl').textContent=`Next: ${AIRCRAFT[nx].name}`;$('gVal').textContent=`${fmt$(Math.min(d.cash,p))} / ${fmt$(p)}`;$('gBar').style.width=Math.min(100,d.cash/p*100)+'%'}
   else{$('gLbl').textContent='Total earned';$('gVal').textContent=fmt$(d.earned);$('gBar').style.width='100%'}
   if($('hCash'))$('hCash').textContent=fmt$(d.cash)}
-function acctS1(){const own=acOwned(sel.ac),p=ECON.price[sel.ac]||0;
-  $('s1Lock').innerHTML=own?'':`<svg class="ico" style="width:18px;height:18px"><use href="#i-lock"/></svg>${fmt$(p)} · unlock in the Hangar`;
+function acctS1(){const own=acUsable(sel.ac),p=ECON.price[sel.ac]||0,guestFree=sel.type==='free'&&ACCT.user&&ACCT.user.guest;
+  $('s1Lock').innerHTML=own?'':guestFree?`<svg class="ico" style="width:18px;height:18px"><use href="#i-lock"/></svg>Log in to fly every aircraft in Free Flight`:`<svg class="ico" style="width:18px;height:18px"><use href="#i-lock"/></svg>${fmt$(p)} · unlock in the Hangar`;
   $('s1Next').firstChild.textContent=own?'Next ':'Hangar ';
   let lb=$('acCar').querySelector('.lockb');if(!own&&!lb){lb=document.createElement('span');lb.className='lockb';lb.innerHTML='<svg class="ico"><use href="#i-lock"/></svg>Locked';$('acCar').appendChild(lb)}if(own&&lb)lb.remove()}
-function s1Next(){if(acOwned(sel.ac))mGo('s2');else mGo('hangar')}
+function s1Next(){if(acUsable(sel.ac))mGo('s2');else mGo('hangar')}
 // ---- Profil paneli ----
 function acctPanel(v){const u=ACCT.user,d=ACCT.d;$('acct').style.display=v?'flex':'none';if(!v)return;
   acAvatar($('acAv'),u);$('acNm').textContent=u&&!u.guest?u.name:'Guest pilot';
