@@ -51,8 +51,6 @@
   .me b{display:block;font-size:14px;font-weight:700;line-height:1.2}
   .me small{display:block;font-size:12px;color:var(--ink2)}
   .right{display:flex;gap:10px;justify-content:flex-end;align-items:center}
-  .status{display:flex;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;background:rgba(255,255,255,.9);box-shadow:0 6px 24px rgba(23,32,61,.08);font-size:13px;font-weight:500}
-  .status i{width:8px;height:8px;border-radius:50%;background:#3ccf6e;box-shadow:0 0 0 4px rgba(60,207,110,.18)}
   .li{display:flex;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;background:#0a66c2;color:#fff;box-shadow:0 6px 24px rgba(10,102,194,.25);font-size:13px;font-weight:600;transition:transform .25s,box-shadow .25s}
   .li:hover{transform:translateY(-1px);box-shadow:0 10px 28px rgba(10,102,194,.35)}
   .li svg{width:15px;height:15px;flex:none}
@@ -78,17 +76,12 @@
 
   /* sections */
   section.s{max-width:1080px;margin:0 auto;padding:110px 28px}
-  .eyebrow{display:flex;align-items:center;gap:10px;font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--ink3);margin-bottom:18px}
+  .eyebrow{margin-top:0;display:flex;align-items:center;gap:10px;font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--ink3);margin-bottom:18px}
   .eyebrow::before{content:"";width:18px;height:2px;background:var(--accent);border-radius:2px}
-  .about{text-align:center}.about .eyebrow{justify-content:center}.about .chips{justify-content:center}
-  .about h2{margin:0 auto;font-size:clamp(34px,4.6vw,58px);line-height:1.05;font-weight:800;letter-spacing:-.045em;max-width:12.5em}
-  .chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:30px}
-  .chip{display:flex;align-items:center;gap:9px;padding:9px 16px 9px 10px;border-radius:999px;background:#fff;box-shadow:0 6px 22px rgba(23,32,61,.08);font-size:14px;font-weight:500}
-  .chip span{width:22px;height:22px;border-radius:7px;display:grid;place-items:center}
 
   .work .grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}
   .work .grid>.proj:last-child:nth-child(odd){grid-column:1/-1;justify-self:center;width:calc(50% - 10px)}
-  .proj{border-radius:26px;background:#fff;box-shadow:0 20px 50px rgba(23,32,61,.1);padding:10px 10px 22px}
+  .proj{display:flex;flex-direction:column;border-radius:26px;background:#fff;box-shadow:0 20px 50px rgba(23,32,61,.1);padding:10px 10px 22px}
   .shot{border-radius:18px;background:radial-gradient(80% 60% at 50% 110%,#1b2a55,#07090f 70%);height:260px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#fff;overflow:hidden;position:relative}
   .shot b{font-size:48px;font-weight:400;letter-spacing:-.04em;line-height:1}
   .shot b:nth-child(2){background:linear-gradient(90deg,#8fb2ff,#9aa6ff);-webkit-background-clip:text;background-clip:text;color:transparent;margin-bottom:12px}
@@ -106,15 +99,11 @@
   .live{font-size:11px;font-weight:600;color:#1a9a4b;background:#e5f8ec;padding:2px 8px;border-radius:999px;display:flex;align-items:center;gap:5px}
   .live::before{content:"";width:6px;height:6px;border-radius:50%;background:#3ccf6e}
   .proj p.d{margin:6px 0 0;color:var(--ink2);font-size:15px;line-height:1.45}
-  .proj .foot{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:18px 12px 0;flex-wrap:wrap}
+  .proj .foot{margin-top:auto;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:18px 12px 0;flex-wrap:wrap}
   .tags{display:flex;gap:6px;flex-wrap:wrap}
   .tags span{font-size:12px;padding:5px 10px;border-radius:999px;background:#eef3fb;color:var(--ink2)}
   .btn{display:inline-flex;align-items:center;gap:8px;padding:12px 20px;border-radius:999px;background:var(--accent);color:#fff;font-weight:600;font-size:15px;box-shadow:0 10px 24px rgba(238,118,85,.35);transition:transform .25s}
   .btn:hover{transform:translateY(-2px)}
-  .next{border-radius:26px;border:1.5px dashed #c9d1e0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:420px;color:var(--ink2)}
-  .next .plus{width:58px;height:58px;border-radius:18px;border:1.5px dashed #b9c2d4;display:grid;place-items:center;font-size:28px;font-weight:300;transform:rotate(45deg);margin-bottom:14px}
-  .next .plus span{transform:rotate(-45deg)}
-  .next b{color:var(--ink);font-size:18px}
 
   .contact{text-align:center;padding-top:150px;padding-bottom:120px}
   .contact .eyebrow{justify-content:center}
@@ -134,12 +123,11 @@
 
   @media (max-width:860px){
     header{grid-template-columns:1fr auto;padding:12px 16px;gap:10px}
-    .me small,.status{display:none}
+    .me small{display:none}
     .li{padding:9px 12px}.li span{display:none}
     .left{gap:10px}.me{gap:10px}
     .work .grid{grid-template-columns:1fr}
     .work .grid>.proj:last-child:nth-child(odd){width:auto}
-    .next{min-height:200px}
     .hero h1{left:18px;right:18px;bottom:30px;transform:none;width:auto}
     .hint{display:none}
     .bubble{left:56%;top:24%;font-size:16px}
@@ -178,7 +166,7 @@
 
 
 <section class="s work reveal" id="work">
-  <div class="eyebrow" data-i="eWork">Projects</div>
+  <h2 class="eyebrow" data-i="eWork">Projects</h2>
   <div class="grid">
     <article class="proj">
       <a class="shot" href="https://netspeedapp.com" target="_blank" rel="noopener noreferrer" aria-label="NetSpeed">
@@ -235,9 +223,9 @@
 <script>
 /* ---------- text, language, header, copy ---------- */
 const T={
- en:{cmText:'Know what your car really costs — fuel cost by car model, plus free loan, maintenance, EV charging and Azerbaijan customs calculators.',cm1:'Car costs',cm2:'Calculators',openCm:'Visit CarMetric',fsText:'A 3D flight simulator that runs in the browser — fly between Baku and Ganja on desktop or phone.',fs1:'Browser game',openFs:'Play FlightSim',role:'Product Owner · Business Analyst',nAbout:'About',nWork:'Work',nContact:'Contact',status:'Building with AI',h1a:'From business need',h1b:'to working product.',hint:'Drag to rotate · hover the icons',eAbout:'About',about:'Turning business needs into reliable digital products — from strategy and analysis to delivery.',c1:'Product strategy',c2:'Business analysis',c3:'Fintech integrations',c4:'Payments',c5:'Transfers',c6:'AI tools',eWork:'Projects',s1:'One tap.',s2:'Ten seconds.',sp:'Is your internet good enough for gaming, video and calls? Measure download, upload and ping for free and get the answer right away.',su:'Start test',nsText:'A free speed test for gaming, video and calls — with game-server ping, a download-time calculator and IP lookup.',t1:'Speed test',t2:'Gaming latency',openNs:'Visit NetSpeed',next:'Next project',prog:'Coming soon',eContact:'Contact',talk1:'Get in',talk2:'touch.',copy:'Copy email',copied:'Email copied ✓'},
- az:{cmText:'Avtomobilin real xərcini öyrən — modelə görə yanacaq xərci, həmçinin pulsuz kredit, texniki xidmət, elektromobil şarjı və Azərbaycan gömrük kalkulyatorları.',cm1:'Avtomobil xərcləri',cm2:'Kalkulyatorlar',openCm:'CarMetric-ə keç',fsText:'Brauzerdə işləyən 3D uçuş simulyatoru — kompüterdə və ya telefonda Bakı ilə Gəncə arasında uç.',fs1:'Brauzer oyunu',openFs:'FlightSim-i oyna',role:'Product Owner · Biznes Analitik',nAbout:'Haqqımda',nWork:'Layihələr',nContact:'Əlaqə',status:'AI ilə qurulur',h1a:'Biznes ehtiyacından',h1b:'işlək məhsula.',hint:'Fırlatmaq üçün sürüşdürün · ikonlara toxunun',eAbout:'Haqqımda',about:'Biznes ehtiyaclarının etibarlı rəqəmsal məhsullara çevrilməsi — strategiya və analizdən tətbiqə qədər.',c1:'Məhsul strategiyası',c2:'Biznes analizi',c3:'Fintex inteqrasiyaları',c4:'Ödənişlər',c5:'Köçürmələr',c6:'AI alətləri',eWork:'Layihələr',s1:'Bir toxunuş.',s2:'On saniyə.',sp:'İnternetiniz oyun, video və zənglər üçün kifayət edirmi? Yükləmə, göndərmə sürətini və ping-i pulsuz ölçün, cavabı dərhal alın.',su:'Testə başla',nsText:'Oyun, video və zənglər üçün pulsuz sürət testi — oyun serverlərinə ping, yükləmə vaxtı hesablayıcısı və IP yoxlaması ilə.',t1:'Sürət testi',t2:'Oyun gecikməsi',openNs:'NetSpeed-ə keç',next:'Növbəti layihə',prog:'Tezliklə',eContact:'Əlaqə',talk1:'Əlaqə',talk2:'saxlayın.',copy:'Email-i kopyala',copied:'Email kopyalandı ✓'},
- ru:{cmText:'Узнайте, сколько на самом деле стоит ваш автомобиль — расход топлива по модели, а также бесплатные калькуляторы кредита, обслуживания, зарядки электромобиля и растаможки в Азербайджане.',cm1:'Расходы на авто',cm2:'Калькуляторы',openCm:'Перейти в CarMetric',fsText:'3D-симулятор полётов прямо в браузере — летайте между Баку и Гянджой на компьютере или телефоне.',fs1:'Браузерная игра',openFs:'Играть в FlightSim',role:'Product Owner · Бизнес-аналитик',nAbout:'Обо мне',nWork:'Проекты',nContact:'Контакты',status:'Создаю с AI',h1a:'От бизнес-задачи',h1b:'к рабочему продукту.',hint:'Тяните, чтобы вращать · наведите на иконки',eAbout:'Обо мне',about:'Превращение бизнес-задач в надёжные цифровые продукты — от стратегии и анализа до внедрения.',c1:'Продуктовая стратегия',c2:'Бизнес-анализ',c3:'Финтех-интеграции',c4:'Платежи',c5:'Переводы',c6:'AI-инструменты',eWork:'Проекты',s1:'Одно касание.',s2:'Десять секунд.',sp:'Хватает ли вашего интернета для игр, видео и звонков? Бесплатно измерьте загрузку, отдачу и пинг — и сразу получите ответ.',su:'Начать тест',nsText:'Бесплатный тест скорости для игр, видео и звонков — с пингом до игровых серверов, калькулятором загрузки и проверкой IP.',t1:'Тест скорости',t2:'Игровая задержка',openNs:'Перейти в NetSpeed',next:'Следующий проект',prog:'Скоро',eContact:'Контакты',talk1:'Напишите',talk2:'мне.',copy:'Скопировать email',copied:'Email скопирован ✓'}
+ en:{cmText:'Know what your car really costs — fuel cost by car model, plus free loan, maintenance, EV charging and Azerbaijan customs calculators.',cm1:'Car costs',cm2:'Calculators',openCm:'Visit CarMetric',fsText:'A 3D flight simulator that runs in the browser — fly between Baku and Ganja on desktop or phone.',fs1:'Browser game',openFs:'Play FlightSim',role:'Product Owner · Business Analyst',h1a:'From business need',h1b:'to working product.',hint:'Drag to rotate · hover the icons',eWork:'Projects',s1:'One tap.',s2:'Ten seconds.',sp:'Is your internet good enough for gaming, video and calls? Measure download, upload and ping for free and get the answer right away.',su:'Start test',nsText:'A free speed test for gaming, video and calls — with game-server ping, a download-time calculator and IP lookup.',t1:'Speed test',t2:'Gaming latency',openNs:'Visit NetSpeed',eContact:'Contact',talk1:'Get in',talk2:'touch.',copy:'Copy email',copied:'Email copied ✓'},
+ az:{cmText:'Avtomobilin real xərcini öyrən — modelə görə yanacaq xərci, həmçinin pulsuz kredit, texniki xidmət, elektromobil şarjı və Azərbaycan gömrük kalkulyatorları.',cm1:'Avtomobil xərcləri',cm2:'Kalkulyatorlar',openCm:'CarMetric-ə keç',fsText:'Brauzerdə işləyən 3D uçuş simulyatoru — kompüterdə və ya telefonda Bakı ilə Gəncə arasında uç.',fs1:'Brauzer oyunu',openFs:'FlightSim-i oyna',role:'Product Owner · Biznes Analitik',h1a:'Biznes ehtiyacından',h1b:'işlək məhsula.',hint:'Fırlatmaq üçün sürüşdürün · ikonlara toxunun',eWork:'Layihələr',s1:'Bir toxunuş.',s2:'On saniyə.',sp:'İnternetiniz oyun, video və zənglər üçün kifayət edirmi? Yükləmə, göndərmə sürətini və ping-i pulsuz ölçün, cavabı dərhal alın.',su:'Testə başla',nsText:'Oyun, video və zənglər üçün pulsuz sürət testi — oyun serverlərinə ping, yükləmə vaxtı hesablayıcısı və IP yoxlaması ilə.',t1:'Sürət testi',t2:'Oyun gecikməsi',openNs:'NetSpeed-ə keç',eContact:'Əlaqə',talk1:'Əlaqə',talk2:'saxlayın.',copy:'Email-i kopyala',copied:'Email kopyalandı ✓'},
+ ru:{cmText:'Узнайте, сколько на самом деле стоит ваш автомобиль — расход топлива по модели, а также бесплатные калькуляторы кредита, обслуживания, зарядки электромобиля и растаможки в Азербайджане.',cm1:'Расходы на авто',cm2:'Калькуляторы',openCm:'Перейти в CarMetric',fsText:'3D-симулятор полётов прямо в браузере — летайте между Баку и Гянджой на компьютере или телефоне.',fs1:'Браузерная игра',openFs:'Играть в FlightSim',role:'Product Owner · Бизнес-аналитик',h1a:'От бизнес-задачи',h1b:'к рабочему продукту.',hint:'Тяните, чтобы вращать · наведите на иконки',eWork:'Проекты',s1:'Одно касание.',s2:'Десять секунд.',sp:'Хватает ли вашего интернета для игр, видео и звонков? Бесплатно измерьте загрузку, отдачу и пинг — и сразу получите ответ.',su:'Начать тест',nsText:'Бесплатный тест скорости для игр, видео и звонков — с пингом до игровых серверов, калькулятором загрузки и проверкой IP.',t1:'Тест скорости',t2:'Игровая задержка',openNs:'Перейти в NetSpeed',eContact:'Контакты',talk1:'Напишите',talk2:'мне.',copy:'Скопировать email',copied:'Email скопирован ✓'}
 };
 let lang='en';
 const PAGE=document.documentElement.dataset.page||'en',URLS={en:'/',az:'/az/',ru:'/ru/'};
