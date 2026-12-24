@@ -53,6 +53,7 @@ Aeroport həndəsəsi Overture Maps vasitəsilə (ODbL). Peyk şəkilləri: Esri
 Buy|Buy|Satın al|Купить
 Buy the * for *?|Buy the {1} for {2}?|{1} uçağını {2} karşılığında satın al?|Купить {1} за {2}?
 Narrow-body|Narrow-body|Dar gövde|Узкофюзеляжный
+Cargo|Cargo|Kargo|Грузовой
 Wide-body|Wide-body|Geniş gövde|Широкофюзеляжный
 Need $# more|Need $# more|$# daha gerekli|Нужно ещё $#
 Need $#,# more|Need $#,# more|$#,# daha gerekli|Нужно ещё $#,#
@@ -202,6 +203,9 @@ Toxunma: # ft/dəq|Touchdown: # ft/min|Teker koyma: # ft/dk|Касание: # ф
 Halqalar: #/# · Uçuş vaxtı: # dəq|Rings: #/# · Flight time: # min|Halkalar: #/# · Uçuş süresi: # dk|Кольца: #/# · Время полёта: # мин
 * · # sərnişin düşdü|{1} · # passengers deboarded|{1} · # yolcu indi|{1} · высажено пассажиров: #
 Bilet gəliri (# sərnişin)|Ticket revenue (# passengers)|Bilet geliri (# yolcu)|Доход от билетов (# пасс.)
+Yük gəliri (# t)|Cargo revenue (# t)|Kargo geliri (# t)|Доход от груза (# т)
+Yük yüklənir: #% · ⏩ ilə sürətləndir|Loading cargo: #% · ⏩ to speed up|Kargo yükleniyor: %# · ⏩ ile hızlandır|Погрузка: #% · ⏩ ускорить
+Yük boşaldılır: #% · ⏩ ilə sürətləndir|Unloading cargo: #% · ⏩ to speed up|Kargo boşaltılıyor: %# · ⏩ ile hızlandır|Разгрузка: #% · ⏩ ускорить
 Bərə uçuşu (zolaqdan)|Ferry flight (from runway)|Feribot uçuşu (pistten)|Перегоночный полёт (с полосы)
 Eniş keyfiyyəti *|Landing quality {1}|İniş kalitesi {1}|Качество посадки {1}
 Yumşaq eniş bonusu|Soft landing bonus|Yumuşak iniş bonusu|Бонус за мягкую посадку
