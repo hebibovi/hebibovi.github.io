@@ -153,6 +153,7 @@ Səs açılmadı|Sound could not start|Ses açılamadı|Звук не включ
 Sürətlənir...|Accelerating...|Hızlanıyor...|Разгон...
 Burun qalxır!|Rotate!|Burun kalkıyor!|Подъём носа!
 Yerdə şassi yığıla bilməz|Gear can't be retracted on the ground|Yerde iniş takımı toplanamaz|На земле шасси не убрать
+Spoylerlər enişdə özü açılır|Spoilers deploy by themselves on landing|Spoyler inişte kendiliğinden açılır|Спойлеры выпускаются сами при посадке
 Şassini yığ: GEAR düyməsi (G)|Retract the gear: GEAR button (G)|İniş takımını topla: GEAR düğmesi (G)|Уберите шасси: кнопка GEAR (G)
 ⚠ Şassini burax: GEAR düyməsi (G)|⚠ Lower the gear: GEAR button (G)|⚠ İniş takımını indir: GEAR düğmesi (G)|⚠ Выпустите шасси: кнопка GEAR (G)
 Şassi buraxılmamışdı! Enişdən əvvəl GEAR düyməsini (G) bas.|The gear was up! Press GEAR (G) before landing.|İniş takımı açık değildi! İnişten önce GEAR (G) düğmesine bas.|Шасси не выпущены! Нажмите GEAR (G) перед посадкой.
