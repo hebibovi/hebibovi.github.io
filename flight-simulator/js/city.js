@@ -6,7 +6,7 @@
 const CITY={cities:[],mats:null,ready:false,t:0,building:false};
 const CITY_FILES=['assets/city/BAK.bin','assets/city/GNJ.bin'],ROAD_FILES=['assets/city/BAK_roads.bin','assets/city/GNJ_roads.bin'];
 const CH=1500;                         // çank ölçüsü (m)
-const FAR_BIG=30000,FAR_SMALL=6500,FAR_TREE=6000,FAR_ROAD=4500;
+const FAR_BIG=30000,FAR_SMALL=6500,FAR_ROAD=4500;let FAR_TREE=6000;   // FAR_TREE qrafika ayarından (GFXQ) dəyişir
 const ROAD_W=[24,20,15,12,10,7.5,6.5,5];
 // ---- Fasad atlası: 4 üslub (sütun) × 4 sıra (0,1,3 = yuxarı mərtəbə variantları, 2 = birinci mərtəbə) ----
 // Üslublar: 0 panel (sovet), 1 şüşə göydələn, 2 klassik daş (İçərişəhər/mərkəz), 3 müasir yaşayış.
@@ -259,13 +259,37 @@ function buildBlds(list,c){
   const gr=new THREE.BufferGeometry();gr.setAttribute('position',new THREE.Float32BufferAttribute(RP,3));gr.setAttribute('color',new THREE.BufferAttribute(new Uint8Array(RC),3,true));
   gr.setAttribute('normal',new THREE.BufferAttribute(new Int8Array(RN),3,true));gr.setAttribute('uv',new THREE.Float32BufferAttribute(RU,2));gr.computeBoundingSphere();
   const grp=new THREE.Group();grp.position.set(ox,0,oz);const mw=new THREE.Mesh(gw,M.wall),mr=new THREE.Mesh(gr,M.roof);mw.castShadow=mr.castShadow=false;grp.add(mw,mr);grp.matrixAutoUpdate=false;grp.updateMatrix();scene.add(grp);return grp}
-let TREE_GEO=null;
-function buildTrees(c){const n=c.trees.length/3;if(!n)return null;const M=cityMats();
-  if(!TREE_GEO){const a=new THREE.PlaneGeometry(1,2);a.translate(0,1,0);const b=a.clone();b.rotateY(Math.PI/3);const c3=a.clone();c3.rotateY(-Math.PI/3);TREE_GEO=new THREE.BufferGeometry();
-    const pa=new Float32Array([...a.attributes.position.array,...b.attributes.position.array,...c3.attributes.position.array]),ua=new Float32Array([...a.attributes.uv.array,...b.attributes.uv.array,...c3.attributes.uv.array]),na=new Float32Array(pa.length);for(let i=1;i<na.length;i+=3)na[i]=1;
-    const ia=[...a.index.array,...b.index.array.map(i=>i+4),...c3.index.array.map(i=>i+8)];TREE_GEO.setAttribute('position',new THREE.BufferAttribute(pa,3));TREE_GEO.setAttribute('uv',new THREE.BufferAttribute(ua,2));TREE_GEO.setAttribute('normal',new THREE.BufferAttribute(na,3));TREE_GEO.setIndex(ia)}
-  const tg=TREE_GEO.clone(),aoff=new Float32Array(n*2);tg.setAttribute('aOff',new THREE.InstancedBufferAttribute(aoff,2));
-  const m=new THREE.InstancedMesh(tg,M.tree,n),tcol=new THREE.Color(),mt=new THREE.Matrix4(),q=new THREE.Quaternion(),sc=new THREE.Vector3(),p=new THREE.Vector3(),ax=new THREE.Vector3(0,1,0);
+// ---- 3D ağaclar (düz şəkil deyil): gövdə + topa-topa yarpaq tacı. 2 forma: enli yarpaqlı və sərv ----
+let TREE_G3=null,TREE_M3=null;
+function treeGeos(){if(TREE_G3)return TREE_G3;
+  const hsh=(x,y,z)=>{const v=Math.sin(x*12.99+y*78.23+z*37.71)*43758.55;return v-Math.floor(v)};
+  const part=(geo,cx,cy,cz,sx,sy,sz,col,bump,leaf)=>{const g=geo.toNonIndexed?geo.toNonIndexed():geo,P=g.attributes.position,n=P.count,N=new Float32Array(n*3),C=new Float32Array(n*3),U=new Float32Array(n*2),pos=new Float32Array(n*3);
+    for(let i=0;i<n;i++){let x=P.getX(i),y=P.getY(i),z=P.getZ(i);const l=Math.hypot(x,y,z)||1,b=1+(hsh(x*3.1,y*3.1,z*3.1)-0.5)*bump;
+      const nx=x/l,ny=y/l,nz=z/l;if(leaf){x*=b;y*=b;z*=b}
+      pos[i*3]=cx+x*sx;pos[i*3+1]=cy+y*sy;pos[i*3+2]=cz+z*sz;
+      if(leaf){const qn=Math.hypot(nx/sx,ny/sy,nz/sz)||1;N[i*3]=nx/sx/qn;N[i*3+1]=ny/sy/qn;N[i*3+2]=nz/sz/qn}else{const q=Math.hypot(x,z)||1;N[i*3]=x/q;N[i*3+1]=0;N[i*3+2]=z/q}
+      const ao=leaf?0.55+0.45*(ny*0.5+0.5):1-0.25*(1-y);C[i*3]=col[0]*ao;C[i*3+1]=col[1]*ao;C[i*3+2]=col[2]*ao;   // tacın altı kölgəli
+      U[i*2]=(Math.atan2(nz,nx)/6.283+0.5)*5;U[i*2+1]=pos[i*3+1]*1.6}
+    return {pos,N,C,U}};
+  const merge=parts=>{let n=0;parts.forEach(p=>n+=p.pos.length);const g=new THREE.BufferGeometry(),A=(k,d)=>{const a=new Float32Array(n/3*d);let o=0;parts.forEach(p=>{a.set(p[k],o);o+=p[k].length});return a};
+    g.setAttribute('position',new THREE.BufferAttribute(A('pos',3),3));g.setAttribute('normal',new THREE.BufferAttribute(A('N',3),3));g.setAttribute('color',new THREE.BufferAttribute(A('C',3),3));g.setAttribute('uv',new THREE.BufferAttribute(A('U',2),2));return g};
+  const trunk=(h,r,col)=>{const t=new THREE.CylinderGeometry(r*0.7,r,h,6,1,true);t.translate(0,h/2,0);return part(t,0,0,0,1,1,1,col,0,false)};
+  const LF=[0.36,0.5,0.24],LF2=[0.30,0.45,0.2],BR=[0.42,0.32,0.24];
+  // enli yarpaqlı: əsas tac + 3 kiçik topa (vahid ölçü: hündürlük ~2)
+  const ico=d=>new THREE.IcosahedronGeometry(1,d);
+  const broad=merge([trunk(0.95,0.045,BR),part(ico(1),0,1.2,0,0.66,0.56,0.66,LF,0.16,true),part(ico(1),0.36,1.02,0.14,0.4,0.34,0.4,LF2,0.14,true),
+    part(ico(1),-0.3,1.48,-0.18,0.42,0.36,0.42,[0.4,0.55,0.27],0.14,true)]);
+  // sərv: dar, hündür, sivri
+  const cyp=merge([trunk(0.35,0.035,BR),part(ico(1),0,1.05,0,0.24,0.95,0.24,[0.2,0.36,0.16],0.14,true),part(ico(0),0,1.7,0,0.14,0.35,0.14,[0.22,0.38,0.17],0.15,true)]);
+  return TREE_G3=[broad,cyp]}
+function treeMat(){if(TREE_M3)return TREE_M3;
+  const t=gxTex(128,128,(x,w,h)=>{x.fillStyle='#d8d8d8';x.fillRect(0,0,w,h);const R=mulberry(9);   // yarpaq dənəsi (boz → rəngi vertex verir)
+    for(let i=0;i<1400;i++){const v=R()<0.45?150+R()*60:220+R()*35|0;x.fillStyle=`rgb(${v|0},${v|0},${v|0})`;const a=R()*6.28,l=2+R()*3;x.save();x.translate(R()*w,R()*h);x.rotate(a);x.beginPath();x.ellipse(0,0,l,l*0.5,0,0,6.28);x.fill();x.restore()}},1,1);
+  t.wrapS=t.wrapT=THREE.RepeatWrapping;
+  return TREE_M3=new THREE.MeshLambertMaterial({vertexColors:true,map:t})}
+function buildTrees(c){const n=c.trees.length/3;if(!n)return null;
+  const G=treeGeos(),MAT=treeMat(),ms=G.map(g=>{const m=new THREE.InstancedMesh(g,MAT,n);m.frustumCulled=false;return m}),cnt=[0,0];
+  const tcol=new THREE.Color(),mt=new THREE.Matrix4(),q=new THREE.Quaternion(),sc=new THREE.Vector3(),p=new THREE.Vector3(),ax=new THREE.Vector3(0,1,0);
   // yollara yaxın ağacları at: qonşu çankların yol seqmentləri 40 m-lik şəbəkədə
   const C=CITY.cities.find(C=>C.chunks.get(c.k)===c),GS=40,grid=new Map(),[ci,cj]=c.k.split(',').map(Number);
   // uzun yollar bir neçə çankdan keçir: çankla kəsişən bütün yolların seqmentləri (açar orta nöqtə çankı deyil)
@@ -280,13 +304,12 @@ function buildTrees(c){const n=c.trees.length/3;if(!n)return null;const M=cityMa
   const nearRoad=(x,z)=>{const L=grid.get(Math.floor(x/GS)+','+Math.floor(z/GS));if(!L)return false;
     for(let i=0;i<L.length;i+=5){const ex=L[i+2]-L[i],ez=L[i+3]-L[i+1],l2=ex*ex+ez*ez||1,t=Math.max(0,Math.min(1,((x-L[i])*ex+(z-L[i+1])*ez)/l2)),dx=x-L[i]-ex*t,dz=z-L[i+1]-ez*t;
       if(dx*dx+dz*dz<L[i+4]*L[i+4])return true}return false};
-  const okT=typeof gxTreeOk==='function'?gxTreeOk:()=>true;let k2=0;
-  for(let i=0;i<n;i++){const x=c.trees[i*3],z=c.trees[i*3+1],r=hash2(x,z),s=4+r*5;if(nearRoad(x,z)||!okT(x,z))continue;
-    const r2=hash2(z*1.7,x*0.3),ty=r2<0.3?0:r2<0.55?1:r2<0.8?2:3,wk=[1,0.75,1.2,1.05][ty],hk=[1,1.25,0.95,0.6][ty];aoff[k2*2]=(ty&1)*0.5;aoff[k2*2+1]=ty<2?0.5:0;
-    p.set(x-c.x,fixH(x,z,c.trees[i*3+2])-0.3,z-c.z);q.setFromAxisAngle(ax,r*6.28);sc.set(s*wk*(0.85+r*0.3),s*hk,s*wk*(0.85+r*0.3));mt.compose(p,q,sc);m.setMatrixAt(k2,mt);
-    tcol.setHSL(0.25+(r2-0.5)*0.05,0.25+r*0.15,0.82+r*0.22);m.setColorAt(k2,tcol);k2++}
-  m.count=k2;
-  m.position.set(c.x,0,c.z);m.frustumCulled=false;const g=new THREE.Group();g.add(m);scene.add(g);return g}
+  const okT=typeof gxTreeOk==='function'?gxTreeOk:()=>true,dens=typeof GFXQ!=='undefined'&&GFXQ?GFXQ.treeDens:1;
+  for(let i=0;i<n;i++){const x=c.trees[i*3],z=c.trees[i*3+1],r=hash2(x,z),s=4+r*5;if(hash2(x*0.7,z*1.3)>dens||nearRoad(x,z)||!okT(x,z))continue;
+    const r2=hash2(z*1.7,x*0.3),ty=r2<0.22?1:0,m=ms[ty],k=cnt[ty]++,wk=ty?1:(0.8+hash2(x*2.1,z)*0.6),hk=ty?1.3:(0.7+r2*0.5);
+    p.set(x-c.x,fixH(x,z,c.trees[i*3+2])-0.2,z-c.z);q.setFromAxisAngle(ax,r*6.28);sc.set(s*wk,s*hk,s*wk);mt.compose(p,q,sc);m.setMatrixAt(k,mt);
+    tcol.setHSL(0.07+r*0.12,0.35,0.42+r2*0.18);tcol.r=0.8+tcol.r*0.4;tcol.g=0.8+tcol.g*0.4;tcol.b=0.8+tcol.b*0.4;m.setColorAt(k,tcol)}   // hər ağac bir az fərqli çalar (sarımtıl/göyümtül)
+  const g=new THREE.Group();ms.forEach((m,i)=>{m.count=cnt[i];m.position.set(c.x,0,c.z);if(cnt[i])g.add(m)});scene.add(g);return g}
 // Hər kadr: kameraya yaxın çankları qur/göstər, uzaqları gizlət və ya sil. Bir kadrda ən çox bir ağır iş.
 function cityUpdate(cam){
   if(!CITY.ready||!scene)return;const now=performance.now();if(now-CITY.t<120)return;CITY.t=now;

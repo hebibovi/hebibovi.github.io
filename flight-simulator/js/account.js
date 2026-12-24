@@ -14,7 +14,7 @@ function acSave(){if(ACCT.d)lsSet(acKey(ACCT.user),JSON.stringify(ACCT.d))}
 function acSetUser(u){ACCT.user=u;ACCT.d=acLoad(u);acSave();lsSet('fsUser',JSON.stringify(u));if(!acOwned(sel.ac))sel.ac='A320';acctUI()}
 function acOwned(k){return !!(ACCT.d&&ACCT.d.owned.includes(k))}
 function acBuy(k){const p=ECON.price[k]||0,A=AIRCRAFT[k];if(acOwned(k)||ACCT.d.cash<p)return false;
-  if(!confirm(`Buy the ${A.name} for ${fmt$(p)}?`))return false;
+  {const q=`Buy the ${A.name} for ${fmt$(p)}?`;if(!confirm(typeof tr==="function"?tr(q):q))return false}
   ACCT.d.cash-=p;ACCT.d.owned.push(k);acSave();sel.ac=k;applyType();acctUI();return true}
 // Uçuş qazancı: bilet gəliri × eniş keyfiyyəti + bonuslar
 function acPay(o){if(!ACCT.d)return '';

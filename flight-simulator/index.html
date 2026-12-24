@@ -230,11 +230,17 @@ body.inMenu #topbar,body.inMenu #pfd,body.inMenu #nd,body.inMenu #joy,body.inMen
   box-shadow:0 0 0 0 rgba(255,255,255,.5);animation:spPulse 2.2s ease-out infinite,spIn 1s .3s ease both}
 .spStart:hover{background:#e6f0ff}
 .spHint{margin-top:16px;font-size:12px;color:rgba(255,255,255,.5);letter-spacing:.1em;animation:spIn 1s .5s ease both}
+.spGear{position:absolute;top:max(16px,env(safe-area-inset-top));left:max(16px,env(safe-area-inset-left));width:46px;height:46px;border-radius:14px;border:1px solid rgba(255,255,255,.18);background:rgba(10,18,34,.55);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:2}
+.spGear .ico{width:24px;height:24px}.spGear:hover{background:rgba(31,123,255,.5)}
+.spSet{position:absolute;inset:0;z-index:5;display:none;align-items:center;justify-content:center;background:rgba(3,8,18,.55)}.spSet.on{display:flex}
+.spSetB{width:min(560px,calc(100% - 28px));max-height:calc(100% - 28px);overflow:auto;padding:22px;border-radius:20px;background:rgba(10,18,34,.92);border:1px solid rgba(255,255,255,.12);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+.spSetB h2{font-size:20px;margin-bottom:14px}.spSetB .setl{display:flex;flex-direction:column;gap:10px}.spSetB .setr{flex-wrap:wrap}
+.spDone{display:block;margin:18px auto 0;width:180px;height:46px;border:0;border-radius:23px;background:#fff;color:#0a1222;font:700 14px Inter,system-ui,sans-serif;letter-spacing:.12em;cursor:pointer}.spDone:hover{background:#dfe9ff}
 .spFoot{position:absolute;bottom:16px;left:0;right:0;text-align:center;font-size:11px;color:rgba(255,255,255,.35)}
 @keyframes spIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 @keyframes spPulse{0%{box-shadow:0 0 0 0 rgba(255,255,255,.45)}70%{box-shadow:0 0 0 22px rgba(255,255,255,0)}100%{box-shadow:0 0 0 0 rgba(255,255,255,0)}}
 .auth{display:none;width:min(400px,calc(100% - 32px));padding:30px 28px 24px;border-radius:22px;background:rgba(10,18,34,.82);border:1px solid rgba(255,255,255,.12);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);text-align:center;animation:spIn .45s ease both;box-shadow:0 24px 60px rgba(0,0,0,.5)}
-#splash.step2 .spStart,#splash.step2 .spHint{display:none}#splash.step2 .auth{display:block}#splash.step2 .spLogo{gap:10px;margin-bottom:18px}#splash.step2 .spMark{width:56px;height:56px;border-radius:16px}#splash.step2 .spMark .ico{width:30px;height:30px}#splash.step2 .spLogo h1{font-size:34px}#splash.step2 .spLogo p{display:none}
+#splash.step2 .spStart,#splash.step2 .spGear{display:none}#splash.step2 .auth{display:block}#splash.step2 .spLogo{gap:10px;margin-bottom:18px}#splash.step2 .spMark{width:56px;height:56px;border-radius:16px}#splash.step2 .spMark .ico{width:30px;height:30px}#splash.step2 .spLogo h1{font-size:34px}#splash.step2 .spLogo p{display:none}
 body.spl #menu .scr,body.spl .ver,body.spl #heroCap{visibility:hidden}
 @media (max-height:560px){#splash.step2 .spLogo{display:none}.auth{padding:18px 20px 14px}.auth>p{margin:4px 0 12px}.orl{margin:8px 0}.authN{margin-top:8px}}
 .auth h2{font-size:21px;font-weight:800}.auth>p{font-size:13.5px;color:#a9bbd6;margin:8px 0 22px;line-height:1.5}
@@ -278,6 +284,7 @@ body.spl #menu .scr,body.spl .ver,body.spl #heroCap{visibility:hidden}
 <div id="msg" class="glass"><h2 id="mT"></h2><div id="mB"></div><button onclick="showMenu()">DAVAM ET</button></div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <symbol id="i-plane" viewBox="0 0 24 24"><path d="M12 2c.8 0 1.3.7 1.3 1.6V9l7.7 4.6v2l-7.7-2.3v4.6l2 1.5V21l-3.3-.9-3.3.9v-1.6l2-1.5v-4.6L3 15.6v-2L10.7 9V3.6C10.7 2.7 11.2 2 12 2z"/></symbol>
+  <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.6"/><path d="M3.4 12h17.2M12 3.4c2.4 2.4 3.6 5.3 3.6 8.6s-1.2 6.2-3.6 8.6c-2.4-2.4-3.6-5.3-3.6-8.6s1.2-6.2 3.6-8.6z"/></symbol>
   <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/><circle cx="12" cy="12" r="6.6"/></symbol>
   <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></symbol>
   <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20.5c.8-4 3.8-6.2 7.5-6.2s6.7 2.2 7.5 6.2"/></symbol>
@@ -313,9 +320,17 @@ body.spl #menu .scr,body.spl .ver,body.spl #heroCap{visibility:hidden}
   <symbol id="i-chev" viewBox="0 0 24 24"><path d="M7 10l5 5 5-5"/></symbol>
 </svg>
 <div id="splash">
-  <div class="spLogo"><div class="spMark"><svg class="ico f"><use href="#i-plane"/></svg></div><h1>Flight<i>Sim</i></h1><p>FLIGHT SIMULATOR</p></div>
+  <div class="spLogo"><div class="spMark"><svg class="ico f"><use href="#i-plane"/></svg></div><h1 translate="no">Flight<i>Sim</i></h1><p>FLIGHT SIMULATOR</p></div>
   <button class="spStart" id="spStart">START</button>
-  <div class="spHint">Bakı ⇄ Gəncə · Airbus A320 · A350 · A380</div>
+  <button class="spGear" onclick="spSettings(true)" aria-label="Settings"><svg class="ico"><use href="#i-gear"/></svg></button>
+  <div class="spSet" id="spSet" onclick="if(event.target===this)spSettings(false)"><div class="spSetB">
+    <h2>Settings</h2>
+    <div class="setl">
+      <div class="setr"><svg class="ico"><use href="#i-layers"/></svg><div><b>Graphics</b><small>Quality and draw distance</small></div><div class="fchips setGfx"><span class="fc" data-v="low">Low</span><span class="fc" data-v="med">Medium</span><span class="fc" data-v="high">High</span></div></div>
+      <div class="setr"><svg class="ico"><use href="#i-globe"/></svg><div><b>Language</b><small>Interface language</small></div><div class="fchips setLang"><span class="fc" data-v="en">EN</span><span class="fc" data-v="tr">TR</span><span class="fc" data-v="ru">RU</span></div></div>
+    </div>
+    <button class="spDone" onclick="spSettings(false)">Done</button>
+  </div></div>
   <div class="auth" id="authBox">
     <h2>Create your pilot account</h2>
     <p>Sign in to save your money, aircraft and flight progress.</p>
@@ -339,7 +354,7 @@ body.spl #menu .scr,body.spl .ver,body.spl #heroCap{visibility:hidden}
   <div id="mScrim"></div>
   <!-- Home -->
   <section class="scr on" id="scrHome">
-    <div class="hhead"><div class="brand"><svg class="ico f"><use href="#i-plane"/></svg><div class="bt"><b>Flight<i>Sim</i></b><span>FLIGHT SIMULATOR</span></div></div></div>
+    <div class="hhead"><div class="brand"><svg class="ico f"><use href="#i-plane"/></svg><div class="bt"><b translate="no">Flight<i>Sim</i></b><span>FLIGHT SIMULATOR</span></div></div></div>
     <div class="pcard" id="pCard" onclick="acctPanel(true)">
       <div class="pav" id="pAv"></div>
       <div class="pnm"><b id="pName">Pilot</b><span id="pSub">Guest pilot</span></div>
@@ -349,7 +364,7 @@ body.spl #menu .scr,body.spl .ver,body.spl #heroCap{visibility:hidden}
     <button class="flyb" onclick="mGo('type')"><span class="fi"><svg class="ico f"><use href="#i-plane"/></svg></span><div><b>FLY NOW</b><span id="flySub">Start a new flight</span></div><svg class="ico ar"><use href="#i-next"/></svg></button>
     <div class="mtiles">
       <button class="mt" onclick="mGo('hangar')"><svg class="ico"><use href="#i-hangar"/></svg><b>Hangar</b><span id="tHang">1 / 3 aircraft</span></button>
-      <button class="mt" onclick="mGo('set')"><svg class="ico"><use href="#i-gear"/></svg><b>Settings</b><span>Sound · camera</span></button>
+      <button class="mt" onclick="mGo('set')"><svg class="ico"><use href="#i-gear"/></svg><b>Settings</b><span>Graphics · language · sound</span></button>
       <button class="mt" onclick="showCredits(true)"><svg class="ico"><use href="#i-info"/></svg><b>About</b><span>Credits</span></button>
       <button class="mt" onclick="location.href='../'"><svg class="ico"><use href="#i-exit"/></svg><b>Exit</b><span>Leave the game</span></button>
     </div>
@@ -434,6 +449,8 @@ body.spl #menu .scr,body.spl .ver,body.spl #heroCap{visibility:hidden}
   <section class="scr" id="scrSet">
     <div class="shdr"><div class="back" onclick="mGo('home')"><svg class="ico"><use href="#i-back"/></svg></div><div><h2>Settings</h2><p>Game, controls and graphics</p></div></div>
     <div class="sbody"><div class="setl">
+      <div class="setr"><svg class="ico"><use href="#i-layers"/></svg><div><b>Graphics</b><small>Quality and draw distance</small></div><div class="fchips setGfx"><span class="fc" data-v="low">Low</span><span class="fc" data-v="med">Medium</span><span class="fc" data-v="high">High</span></div></div>
+      <div class="setr"><svg class="ico"><use href="#i-globe"/></svg><div><b>Language</b><small>Interface language</small></div><div class="fchips setLang"><span class="fc" data-v="en">EN</span><span class="fc" data-v="tr">TR</span><span class="fc" data-v="ru">RU</span></div></div>
       <div class="setr"><svg class="ico"><use href="#i-sound"/></svg><div><b>Sound</b><small>Engines, cabin announcements, GPWS</small></div><div class="fchips" id="setSnd"><span class="fc" data-v="1">On</span><span class="fc" data-v="0">Off</span></div></div>
       <div class="setr"><svg class="ico"><use href="#i-cam"/></svg><div><b>Start camera</b><small>Change in flight with the 📷 button</small></div><div class="fchips" id="setCam"><span class="fc" data-v="0">Chase</span><span class="fc" data-v="1">Cockpit</span><span class="fc" data-v="2">Pilot</span></div></div>
       <div class="setr"><svg class="ico f"><use href="#i-plane"/></svg><div><b>Controls</b><div class="howto">From a gate press <b>PUSHBACK</b>; the aircraft taxis to the runway. Press <b>TAKEOFF</b>: the autopilot (<b>AP</b>) climbs to 7000 ft and follows the route, <b>⏩</b> speeds up time. On approach fly through the green rings and touch down gently.<br>Keyboard: arrows, W/S throttle, B brake, C camera, A autopilot, T time, Space = PUSHBACK/TAKEOFF.</div></div></div>
@@ -825,7 +842,7 @@ function updateTiles(cam){
   ROOTS.forEach(r=>visit(...r));
   for(const t of [...queue])if(t.prio===1e12)queue.delete(t);
   pump();pumpUploads();
-  if(tiles.size>(MOBILE?300:560)&&frameNo%30===0){for(const t of tiles.values())if(t.state===2&&t.z>ROOTZ&&frameNo-t.used>200){terrainGroup.remove(t.mesh);t.mesh.geometry.dispose();t.mesh.material.map.dispose();t.mesh.material.dispose();t.state=-1;tiles.delete(t.k)}}
+  if(tiles.size>Math.min(MOBILE?300:560,typeof GFXQ!=='undefined'&&GFXQ?GFXQ.tiles:560)&&frameNo%30===0){for(const t of tiles.values())if(t.state===2&&t.z>ROOTZ&&frameNo-t.used>200){terrainGroup.remove(t.mesh);t.mesh.geometry.dispose();t.mesh.material.map.dispose();t.mesh.material.dispose();t.state=-1;tiles.delete(t.k)}}
 }
 function groundH(x,z){
   const {lat,lon}=w2ll(x,z);
@@ -1304,7 +1321,7 @@ function buildWorld(){
   window.sunVec=sunDir;
   scene.add(new THREE.HemisphereLight(new THREE.Color(...T.zen).lerp(new THREE.Color(1,1,1),0.5),0x5a5040,T.amb));
   const sun=new THREE.DirectionalLight(T.sunCol,T.light);
-  sun.castShadow=true;const SM=renderer.capabilities.maxTextureSize>=8192&&!/Mobi|Android|iPhone|iPad/i.test(navigator.userAgent)?4096:2048;sun.shadow.mapSize.set(SM,SM);const S=sun.shadow.camera;S.left=-80;S.right=80;S.top=80;S.bottom=-80;S.near=10;S.far=3000;sun.shadow.bias=-0.0002;sun.shadow.normalBias=0.04;
+  sun.castShadow=true;const SM=Math.min(renderer.capabilities.maxTextureSize>=8192&&!/Mobi|Android|iPhone|iPad/i.test(navigator.userAgent)?4096:2048,typeof GFXQ!=='undefined'&&GFXQ?GFXQ.shadow:4096);sun.shadow.mapSize.set(SM,SM);const S=sun.shadow.camera;S.left=-80;S.right=80;S.top=80;S.bottom=-80;S.near=10;S.far=3000;sun.shadow.bias=-0.0002;sun.shadow.normalBias=0.04;
   scene.add(sun);scene.add(sun.target);window.sun=sun;
   if(sel.wx==='cloudy'){// Buludlu hava: boz səma, zəif günəş, yaxın duman
     const gr=new THREE.Vector3(0.62,0.66,0.7);skyMat.uniforms.zen.value.lerp(gr,0.55);skyMat.uniforms.hor.value.lerp(new THREE.Vector3(0.78,0.8,0.82),0.5);
@@ -2095,5 +2112,6 @@ function loop(t){
 requestAnimationFrame(loop);
 </script>
 <script src="js/account.js"></script>
+<script src="js/i18n.js"></script>
 </body>
 </html>
