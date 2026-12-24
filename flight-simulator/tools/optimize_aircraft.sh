@@ -5,8 +5,8 @@
 # Ölçü/istiqamət dəyişmir: bunu oyun özü edir (index.html → fitModel).
 #
 # İstifadə:
-#   ucus/tools/optimize_aircraft.sh ~/Downloads/a320-200_with_cockpit_ver_viii.glb ucus/assets/aircraft/A320.glb
-#   ucus/tools/optimize_aircraft.sh ~/Downloads/delta_airlines_airbus_a350-900.glb  ucus/assets/aircraft/A350.glb
+#   flight-simulator/tools/optimize_aircraft.sh ~/Downloads/a320-200_with_cockpit_ver_viii.glb flight-simulator/assets/aircraft/A320.glb
+#   flight-simulator/tools/optimize_aircraft.sh ~/Downloads/delta_airlines_airbus_a350-900.glb  flight-simulator/assets/aircraft/A350.glb
 set -euo pipefail
 src="$1"; dst="$2"
 tmp="$(mktemp -d)"; trap 'rm -rf "$tmp"' EXIT

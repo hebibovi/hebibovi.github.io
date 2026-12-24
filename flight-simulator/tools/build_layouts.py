@@ -1,4 +1,4 @@
-"""Overture/OSM aeroport həndəsəsindən ucus/assets/airports/*.json layout fayllarını qurur.
+"""Overture/OSM aeroport həndəsəsindən flight-simulator/assets/airports/*.json layout fayllarını qurur.
 
 Stand-lar həndəsi olaraq hesablanır:
   * contact stand-lar: OSM-dəki terminal gate nöqtələrindən fasada perpendikulyar, burun terminala;
@@ -265,7 +265,7 @@ def run(icao, cfg):
         'icao': icao, 'name': cfg['name'], 'city': cfg['city'], 'elevation_m': cfg['elev'],
         'attribution': 'Airport data © OpenStreetMap contributors (via Overture Maps)',
         'notes': 'position = burun dayanma nöqtəsi (stop line); nose_heading = burnun baxdığı istiqamət, dərəcə, həqiqi şimaldan saat əqrəbi ilə. '
-                 'taxi_out = stand-dan zolağa taksi marşrutu (lat, lon), açar = qalxış zolağının ucu. Yaradan: ucus/tools/build_layouts.py',
+                 'taxi_out = stand-dan zolağa taksi marşrutu (lat, lon), açar = qalxış zolağının ucu. Yaradan: flight-simulator/tools/build_layouts.py',
         'runways': [dict(id=rw['id'], width_m=rw['width'], ends={k: dict(lat=v[0], lon=v[1]) for k, v in rw['ends'].items()})],
         'extra_runways': extra_rw,
         'aprons': apron_out,
