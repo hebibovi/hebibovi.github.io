@@ -91,9 +91,9 @@ canvas{touch-action:none}
 /* Uçuş növü kartları */
 .types{display:grid;grid-template-columns:repeat(4,1fr);gap:calc(18*var(--u));padding:calc(14*var(--u)) calc(30*var(--u));flex:1;min-height:0;align-content:start}
 .tcard{position:relative;border-radius:calc(14*var(--u));overflow:hidden;border:1px solid rgba(255,255,255,.12);background:#0d1a33;cursor:pointer;aspect-ratio:205/240;display:flex;flex-direction:column;align-items:center;text-align:center;padding-top:calc(22*var(--u));transition:.18s}
-.tcard canvas{position:absolute;left:0;right:0;bottom:0;width:100%;height:58%}
-.tcard::before{content:'';position:absolute;inset:0;background:linear-gradient(180deg,#132443 30%,rgba(19,36,67,0) 55%);z-index:1}
-.tcard>*:not(canvas){position:relative;z-index:2}
+.tcard .timg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .4s;background:#0d1a33}.tcard:hover .timg{transform:scale(1.04)}
+.tcard::before{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,20,42,.88) 0%,rgba(10,20,42,.62) 28%,rgba(10,20,42,0) 52%);z-index:1}
+.tcard>*:not(.timg){position:relative;z-index:2}
 .tcard .ico{width:calc(42*var(--u));height:calc(42*var(--u));color:#dce8f8}
 .tcard b{font-size:calc(19*var(--u));font-weight:700;margin-top:calc(10*var(--u))}
 .tcard span{font-size:calc(14.5*var(--u));color:#c3cfdf;margin-top:calc(8*var(--u));line-height:1.35;padding:0 calc(14*var(--u))}
@@ -259,10 +259,10 @@ body.inMenu #topbar,body.inMenu #pfd,body.inMenu #nd,body.inMenu #joy,body.inMen
   <section class="scr" id="scrType">
     <div class="shdr"><div class="back" onclick="mGo('home')"><svg class="ico"><use href="#i-back"/></svg></div><div><h2>Flight</h2><p>Choose your flight type</p></div></div>
     <div class="types" id="types">
-      <div class="tcard" data-t="free"><div class="ck"><svg class="ico"><use href="#i-check"/></svg></div><svg class="ico f"><use href="#i-plane"/></svg><b>Free Flight</b><span>Fly anywhere with custom settings.</span><canvas data-img="mtn"></canvas></div>
-      <div class="tcard" data-t="sched"><div class="ck"><svg class="ico"><use href="#i-check"/></svg></div><svg class="ico"><use href="#i-cal"/></svg><b>Scheduled Flight</b><span>Choose a route and flight plan.</span><canvas data-img="apt"></canvas></div>
-      <div class="tcard" data-t="train"><div class="ck"><svg class="ico"><use href="#i-check"/></svg></div><svg class="ico"><use href="#i-cap"/></svg><b>Training</b><span>Learn and practice essential flight skills.</span><canvas data-img="rwy"></canvas></div>
-      <div class="tcard" data-t="chal"><div class="ck"><svg class="ico"><use href="#i-check"/></svg></div><svg class="ico"><use href="#i-trophy"/></svg><b>Challenges</b><span>Complete specific aviation missions.</span><canvas data-img="mtn2"></canvas></div>
+      <div class="tcard" data-t="free"><div class="ck"><svg class="ico"><use href="#i-check"/></svg></div><svg class="ico f"><use href="#i-plane"/></svg><b>Free Flight</b><span>Fly anywhere with custom settings.</span><img class="timg" src="assets/menu/t_free.jpg" alt="" decoding="async"></div>
+      <div class="tcard" data-t="sched"><div class="ck"><svg class="ico"><use href="#i-check"/></svg></div><svg class="ico"><use href="#i-cal"/></svg><b>Scheduled Flight</b><span>Choose a route and flight plan.</span><img class="timg" src="assets/menu/t_sched.jpg" alt="" decoding="async"></div>
+      <div class="tcard" data-t="train"><div class="ck"><svg class="ico"><use href="#i-check"/></svg></div><svg class="ico"><use href="#i-cap"/></svg><b>Training</b><span>Learn and practice essential flight skills.</span><img class="timg" src="assets/menu/t_train.jpg" alt="" decoding="async"></div>
+      <div class="tcard" data-t="chal"><div class="ck"><svg class="ico"><use href="#i-check"/></svg></div><svg class="ico"><use href="#i-trophy"/></svg><b>Challenges</b><span>Complete specific aviation missions.</span><img class="timg" src="assets/menu/t_chal.jpg" alt="" decoding="async"></div>
     </div>
   </section>
   <!-- Setup 1: Location & Aircraft -->
@@ -466,31 +466,9 @@ const STEPS=['Location & Aircraft','Flight Conditions','Review'];
 document.querySelectorAll('.stepper').forEach(st=>{const n=+st.dataset.s;st.innerHTML=STEPS.map((t,i)=>`<div class="stp ${i+1<n?'done':i+1===n?'on':''}"><i>${i+1<n?'<svg class="ico" style="width:calc(17*var(--u));height:calc(17*var(--u));stroke-width:3"><use href="#i-check"/></svg>':i+1}</i>${t}</div>`).join('')});
 // Flight type kartları
 function renderType(){document.querySelectorAll('#types .tcard').forEach(c=>{c.classList.toggle('on',c.dataset.t===sel.type);
-  c.onclick=()=>{sel.type=c.dataset.t;applyType();renderType();setTimeout(()=>mGo('s1'),180)};
-  const cv=c.querySelector('canvas');if(!cv._drawn&&cv.clientWidth){cv._drawn=1;drawCard(cv,cv.dataset.img)}})}
+  c.onclick=()=>{sel.type=c.dataset.t;applyType();renderType();setTimeout(()=>mGo('s1'),180)};})}
 function applyType(){if(sel.type==='train'||sel.type==='chal'||sel.type==='free')sel.gate='rw';
   else if(sel.type==='sched'&&sel.gate==='rw'){const s=(AIRPORTS[sel.ap].stands||[]).find(s=>s.type==='contact'&&standOk(s,sel.ac));if(s)sel.gate='st:'+s.id}}
-function drawCard(cv,kind){const d=Math.min(devicePixelRatio||1,3),W=cv.width=cv.clientWidth*d,H=cv.height=cv.clientHeight*d,x=cv.getContext('2d');
-  const R=(a,b)=>a+Math.random()*(b-a);let seed=kind.length*99;const rnd=()=>((seed=(seed*9301+49297)%233280)/233280);
-  const grad=(st)=>{const g=x.createLinearGradient(0,0,0,H);st.forEach(([o,c])=>g.addColorStop(o,c));return g};
-  const ridge=(y0,amp,col,rough)=>{x.fillStyle=col;x.beginPath();x.moveTo(0,H);let y=y0;for(let i=0;i<=W;i+=W/60){y=y0-Math.abs(Math.sin(i/W*rough*3.1+rnd()))*amp*(0.6+rnd()*0.5);x.lineTo(i,y)}x.lineTo(W,H);x.fill()};
-  if(kind==='mtn'||kind==='mtn2'){const sun=kind==='mtn';
-    x.fillStyle=grad(sun?[[0,'#1a2b4f'],[0.45,'#5d5a7a'],[0.75,'#e59a6a'],[1,'#f4c68e']]:[[0,'#1a2d52'],[0.5,'#4f6a98'],[1,'#b9c7dd']]);x.fillRect(0,0,W,H);
-    if(sun){const g=x.createRadialGradient(W*0.7,H*0.72,0,W*0.7,H*0.72,W*0.45);g.addColorStop(0,'rgba(255,220,160,.9)');g.addColorStop(1,'rgba(255,200,140,0)');x.fillStyle=g;x.fillRect(0,0,W,H)}
-    ridge(H*0.62,H*0.32,sun?'#4a4566':'#55678c',2.2);ridge(H*0.78,H*0.3,sun?'#2c2a44':'#2f3e5e',3);ridge(H*0.95,H*0.22,sun?'#171a2c':'#18223a',4.2);
-    if(!sun){x.fillStyle='rgba(235,242,255,.8)';for(let i=0;i<5;i++){const px=W*(0.1+i*0.2),py=H*(0.36+rnd()*0.12);x.beginPath();x.moveTo(px,py);x.lineTo(px-W*0.05,py+H*0.08);x.lineTo(px+W*0.05,py+H*0.08);x.fill()}}
-    if(sun){x.save();x.translate(W*0.3,H*0.3);x.rotate(-0.15);x.fillStyle='#10131f';x.fillRect(-W*0.06,-H*0.008,W*0.12,H*0.016);x.fillRect(-W*0.012,-H*0.05,W*0.025,H*0.1);x.restore()}}
-  if(kind==='apt'){x.fillStyle=grad([[0,'#0b1430'],[0.6,'#1f3160'],[0.8,'#47548a'],[1,'#121a2c']]);x.fillRect(0,0,W,H);
-    for(let i=0;i<60;i++){x.fillStyle=`rgba(255,255,255,${rnd()*0.6})`;x.fillRect(rnd()*W,rnd()*H*0.5,d,d)}
-    x.fillStyle='#0b1020';x.fillRect(0,H*0.68,W,H*0.32);
-    const tx=W*0.32;x.fillStyle='#1a2236';x.fillRect(tx-W*0.025,H*0.3,W*0.05,H*0.4);x.fillStyle='#8fd0ff';x.fillRect(tx-W*0.06,H*0.24,W*0.12,H*0.07);x.fillStyle='#1a2236';x.fillRect(tx-W*0.07,H*0.21,W*0.14,H*0.03);
-    x.fillStyle='#202a40';x.fillRect(W*0.45,H*0.52,W*0.55,H*0.17);for(let i=W*0.47;i<W;i+=W*0.03){x.fillStyle=rnd()<0.75?'#ffc978':'#2e3448';x.fillRect(i,H*0.56,W*0.018,H*0.05)}
-    for(let i=0;i<40;i++){const g=x.createRadialGradient(0,0,0,0,0,W*0.02);const px=rnd()*W,py=H*(0.72+rnd()*0.25);x.save();x.translate(px,py);g.addColorStop(0,'rgba(255,210,140,.9)');g.addColorStop(1,'rgba(255,210,140,0)');x.fillStyle=g;x.fillRect(-W*0.02,-W*0.02,W*0.04,W*0.04);x.restore()}}
-  if(kind==='rwy'){x.fillStyle=grad([[0,'#0d1736'],[0.42,'#2b3f78'],[0.5,'#7a6f98'],[0.52,'#10162a'],[1,'#05070e']]);x.fillRect(0,0,W,H);
-    const hy=H*0.5,cx=W*0.5;x.fillStyle='#1a1e2a';x.beginPath();x.moveTo(cx-W*0.02,hy);x.lineTo(cx+W*0.02,hy);x.lineTo(cx+W*0.75,H);x.lineTo(cx-W*0.75,H);x.fill();
-    for(let k=0;k<26;k++){const t=Math.pow(k/26,2),y=hy+(H-hy)*t,hw=W*0.02+W*0.73*t,r=1+t*W*0.025;
-      [[cx-hw,'255,240,200'],[cx+hw,'255,240,200'],[cx,'255,255,255']].forEach(([px,c],j)=>{if(j===2&&k%2)return;const g=x.createRadialGradient(px,y,0,px,y,r*3);g.addColorStop(0,`rgba(${c},1)`);g.addColorStop(1,`rgba(${c},0)`);x.fillStyle=g;x.fillRect(px-r*3,y-r*3,r*6,r*6)})}}
-}
 // Setup 1: aeroportlar, xəritə, təyyarə
 function apLabel(k){return k+' – '+AP_EN[k]}
 function renderS1(){
@@ -507,8 +485,8 @@ function acStats(A,I){return `<span><svg class="ico"><use href="#i-users"/></svg
 function apSwap(){const r=ROUTES.find(r=>r.from===sel.ap);sel.ap=r.to;sel.gate='rw';sel.rwy=null;applyType();renderS1()}
 $('selDep').onchange=e=>{if(sel.ap!==e.target.value){sel.ap=e.target.value;sel.gate='rw';sel.rwy=null;applyType()}renderS1()};
 function acStep(d){const l=Object.keys(AIRCRAFT);sel.ac=l[(l.indexOf(sel.ac)+d+l.length)%l.length];applyType();renderS1()}
-function showSnap(){const u=HERO.snaps&&HERO.snaps[sel.ac];[['acImg','acLd'],['ovImg',null]].forEach(([im,ld])=>{const e=$(im);if(u){if(e.src!==u)e.src=u;e.style.visibility='visible'}else e.style.visibility='hidden';if(ld)$(ld).style.display=u?'none':'grid'});
-  if(mScr==='hangar')document.querySelectorAll('#hgrid img').forEach(im=>{const s=HERO.snaps[im.dataset.k];if(s&&im.src!==s)im.src=s})}
+function showSnap(){const u=HERO.snaps&&HERO.snaps[sel.ac];[['acImg','acLd'],['ovImg',null]].forEach(([im,ld])=>{const e=$(im);if(u){if(e.getAttribute('src')!==u)e.src=u;e.style.visibility='visible'}else e.style.visibility='hidden';if(ld)$(ld).style.display=u?'none':'grid'});
+  if(mScr==='hangar')document.querySelectorAll('#hgrid img').forEach(im=>{const s=HERO.snaps[im.dataset.k];if(s&&im.getAttribute('src')!==s)im.src=s})}
 // Xəritə: Esri tünd fon (varsa) + sahil xətti, pinlər, qövs
 const COAST=[[43.6,47.5],[43.0,47.5],[42.05,48.3],[41.6,48.85],[41.1,49.2],[40.75,49.5],[40.6,49.65],[40.55,50.0],[40.45,50.38],[40.33,50.1],[40.35,49.85],[40.15,49.5],[39.95,49.42],[39.4,49.3],[38.75,48.86],[38.45,48.88],[37.6,49.0],[37.3,50.2],[36.8,51.5]];
 const MAPT={};
@@ -576,7 +554,8 @@ addEventListener('popstate',()=>{if(running||starting){if(!starting)showMenu();r
 function renderMenu(){const f={type:renderType,s1:renderS1,s2:renderS2,s3:renderS3,hangar:renderHangar}[mScr];if(f)f()}
 function showCredits(v){$('credits').style.display=v?'flex':'none'}
 // ---- Menyu arxa planı: gün batımında bulud dənizi üzərində qanad (canlı 3D) ----
-const HERO={snaps:{},queue:Object.keys(AIRCRAFT)};
+// Təyyarə şəkilləri əvvəlcədən render olunub (assets/menu) → dərhal görünür, telefonda canlı snapshot lazım deyil
+const HERO={snaps:Object.fromEntries(Object.keys(AIRCRAFT).map(k=>[k,'assets/menu/ac_'+k+'.jpg'])),queue:Object.keys(AIRCRAFT)};
 function heroQueue(k){if(!HERO.queue.includes(k))HERO.queue.push(k)}
 function heroInit(){
   const s=new THREE.Scene(),H=HERO;H.s=s;
