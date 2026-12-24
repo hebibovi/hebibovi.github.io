@@ -2,7 +2,7 @@
 // Google girişi üçün Client ID (gizli deyil): Google Cloud Console → APIs & Services → Credentials →
 // OAuth client ID (Web application), Authorized JavaScript origins: https://ismayilhabibov.com
 const GOOGLE_CLIENT_ID='';
-const ECON={start:50000,price:{A320:0,B737:120000,B38M:150000,A350:200000,B787:320000,BLXL:380000,B744:420000,A124:450000,A380:500000,BLCF:520000}};
+const ECON={start:50000,price:{A320:0,B737:120000,A350:200000,B787:320000,A380:500000}};
 const ACCT={user:null,d:null};
 const fmt$=n=>'$'+Math.round(n).toLocaleString('en-US');
 const acKey=u=>'fsAcct:'+(u&&u.id||'guest');
@@ -18,9 +18,8 @@ function acBuy(k){const p=ECON.price[k]||0,A=AIRCRAFT[k];if(acOwned(k)||ACCT.d.c
   ACCT.d.cash-=p;ACCT.d.owned.push(k);acSave();sel.ac=k;applyType();acctUI();return true}
 // Uçuş qazancı: bilet gəliri × eniş keyfiyyəti + bonuslar
 function acPay(o){if(!ACCT.d)return '';
-  // yük təyyarəsi: tonla ödənilir (bileti yoxdur)
-  const base=ac.cargo?ac.cargo*(o.stand?160:70):ac.pax*(o.stand?45:20),q=[0,0.55,0.8,1][o.stars],tk=Math.round(base*q);
-  const L=[[ac.cargo?`Yük gəliri (${ac.cargo} t)`:o.stand?`Bilet gəliri (${ac.pax} sərnişin)`:'Bərə uçuşu (zolaqdan)',fmt$(base)],[`Eniş keyfiyyəti ${'⭐'.repeat(o.stars)}`,'×'+q]];
+  const base=ac.pax*(o.stand?45:20),q=[0,0.55,0.8,1][o.stars],tk=Math.round(base*q);
+  const L=[[o.stand?`Bilet gəliri (${ac.pax} sərnişin)`:'Bərə uçuşu (zolaqdan)',fmt$(base)],[`Eniş keyfiyyəti ${'⭐'.repeat(o.stars)}`,'×'+q]];
   let tot=tk;if(o.touch>-150){tot+=1500;L.push(['Yumşaq eniş bonusu','+'+fmt$(1500)])}
   if(o.hits){tot+=o.hits*250;L.push([`Halqalar (${o.hits})`,'+'+fmt$(o.hits*250)])}
   ACCT.d.cash+=tot;ACCT.d.earned+=tot;ACCT.d.flights++;acSave();acctUI();

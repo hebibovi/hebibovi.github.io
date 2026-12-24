@@ -466,8 +466,7 @@ body.spl #menu .scr,body.spl .ver,body.spl #heroCap{visibility:hidden}
 </div>
 <div id="credits"><div class="box glass">
   <h2>CREDITS</h2>
-  <p>A320neo, Boeing 737 MAX 8, 747-400, 747 Dreamlifter, Airbus Beluga XL, Antonov An-124: original procedural models made for FlightSim (real dimensions; Caspian Air is a fictional airline)</p>
-  <p>A350-900, Boeing 737-800 & 787-9 by <a href="https://github.com/amvlab/aircraft-models" target="_blank" rel="noopener">amvlab</a> — <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a><br>Airbus A380 by davidbroutian — Sketchfab, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></p>
+  <p>A320-200, A350-900, Boeing 737-800 və 787-9 by <a href="https://github.com/amvlab/aircraft-models" target="_blank" rel="noopener">amvlab</a> — <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a><br>Airbus A380 by davidbroutian — Sketchfab, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></p>
   <p>Airport data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a></p>
   <p>City buildings &amp; green areas: <a href="https://overturemaps.org" target="_blank" rel="noopener">Overture Maps Foundation</a> (incl. © OpenStreetMap contributors, ODbL); heights estimated where missing</p>
   <p class="help">Modellər oyun üçün miqyaslanıb, istiqamətləndirilib və teksturaları sıxılıb.<br>
@@ -480,7 +479,6 @@ body.spl #menu .scr,body.spl .ver,body.spl #heroCap{visibility:hidden}
 <script src="js/gfx.js"></script>
 <script src="js/city.js"></script>
 <script src="js/cockpit.js"></script>
-<script src="js/airliner.js"></script>
 <script>
 // ================= REAL COĞRAFİYA =================
 // Koordinatlar: OurAirports (zolaq ucları), relyef: AWS Terrain Tiles, peyk: Esri World Imagery
@@ -513,10 +511,8 @@ for(const A of Object.values(AIRPORTS)){
 }
 // Real ölçülər (m): L = uzunluq, S = qanad açıqlığı, H = hündürlük. code = ICAO aerodrom kodu (stand ölçüsü).
 // eyeH/eyeBack = pilotun göz hündürlüyü yerdən və burundan arxaya məsafə (kokpit kamerası).
-// Orijinal prosedur modellər (js/airliner.js): real ölçülər, Caspian Air livreyası
-const GEN_CREDIT='FlightSim procedural (original)';
 const AIRCRAFT={
-  A320:{key:'A320',name:'Airbus A320neo',gen:'A320',credit:GEN_CREDIT,L:37.6,S:35.97,H:11.1,code:'C',eyeH:4.5,eyeBack:2.44,door:{back:3.4,h:3.56,r:1.98},pax:180,gs:{clear:0.6,nose:5.1,base:12.64,track:7.59,rN:0.37,rM:0.58,wN:0.24,wM:0.36,bogie:0},
+  A320:{key:'A320',name:'Airbus A320-200',file:'assets/aircraft/A320.glb',credit:'A320 by amvlab',L:37.6,S:35.8,H:11.8,code:'C',eyeH:5.1,eyeBack:1.4,door:{back:5.6,h:3.4,r:1.98},pax:180,gs:{clear:0.6,nose:5.1,base:12.64,track:7.59,rN:0.37,rM:0.58,wN:0.24,wM:0.36,bogie:0},
     vr:75,stall:62,maxThrust:3.2,dragFlap:0.00035,dragClean:0.00016,livery:{body:0xffffff,stripe:0x00b5e2,tail:0x0b2a4a,flag:true}},
   B737:{key:'B737',name:'Boeing 737-800',file:'assets/aircraft/B737.glb',credit:'B737 by amvlab',L:39.5,S:35.8,H:12.5,code:'C',eyeH:4.7,eyeBack:1.3,door:{back:4.8,h:2.8,r:1.88},pax:189,gs:{clear:0.5,nose:4.3,base:15.6,track:5.72,rN:0.35,rM:0.57,wN:0.2,wM:0.42,bogie:0},
     vr:76,stall:63,maxThrust:3.2,dragFlap:0.00036,dragClean:0.00016,livery:{body:0xffffff,stripe:0x00b5e2,tail:0x0b2a4a,flag:true}},
@@ -524,16 +520,6 @@ const AIRCRAFT={
     vr:80,stall:66,maxThrust:3.1,dragFlap:0.00030,dragClean:0.00014,livery:{body:0xffffff,stripe:0x00b5e2,tail:0x0b2a4a,flag:true}},
   B787:{key:'B787',name:'Boeing 787-9',file:'assets/aircraft/B787.glb',credit:'B787 by amvlab',L:62.8,S:60.1,H:17.0,code:'E',eyeH:6.0,eyeBack:2.3,door:{back:6.9,h:4.8,r:2.88},pax:290,gs:{clear:0.9,nose:6.0,base:25.9,track:9.8,rN:0.5,rM:0.66,wN:0.3,wM:0.42,bogie:1},
     vr:79,stall:65,maxThrust:3.1,dragFlap:0.00030,dragClean:0.00014,livery:{body:0xffffff,stripe:0x00b5e2,tail:0x0b2a4a,flag:true}},
-  B38M:{key:'B38M',name:'Boeing 737 MAX 8',gen:'B38M',credit:GEN_CREDIT,L:39.5,S:35.77,H:10.9,code:'C',eyeH:3.9,eyeBack:2.33,door:{back:3.2,h:3.15,r:1.88},pax:178,gs:{clear:0.45,nose:4.3,base:16.0,track:5.72,rN:0.35,rM:0.57,wN:0.2,wM:0.42,bogie:0},
-    vr:76,stall:63,maxThrust:3.25,dragFlap:0.00035,dragClean:0.00015,livery:{body:0xffffff,stripe:0x00b5e2,tail:0x0b2a4a,flag:true}},
-  B744:{key:'B744',name:'Boeing 747-400',gen:'B744',credit:GEN_CREDIT,L:70.7,S:62.92,H:17.7,code:'E',eyeH:8.75,eyeBack:3.95,door:{back:8.0,h:4.84,r:3.25},pax:416,gs:{clear:1.2,nose:7.4,base:25.6,track:11.0,rN:0.62,rM:0.64,wN:0.34,wM:0.46,bogie:1},
-    vr:85,stall:70,maxThrust:3.0,dragFlap:0.00028,dragClean:0.000135,livery:{body:0xffffff,stripe:0x00b5e2,tail:0x0b2a4a,flag:true}},
-  BLXL:{key:'BLXL',name:'Airbus Beluga XL',gen:'BLXL',credit:GEN_CREDIT,L:63.1,S:58.3,H:19.3,code:'E',eyeH:4.86,eyeBack:3.19,door:{back:3.8,h:4.84,r:2.82},flapR0:4.7,pax:6,cargo:51,gs:{clear:0.85,nose:5.6,base:22.2,track:10.7,rN:0.55,rM:0.63,wN:0.33,wM:0.45,bogie:1},
-    vr:78,stall:64,maxThrust:3.0,dragFlap:0.00034,dragClean:0.00017,livery:{body:0xffffff,stripe:0x00b5e2,tail:0x0b2a4a,flag:true}},
-  A124:{key:'A124',name:'Antonov An-124',gen:'A124',credit:GEN_CREDIT,L:69.1,S:73.3,H:18.4,code:'F',eyeH:8.3,eyeBack:4.56,door:{back:6.5,h:5.0,r:3.6},pax:6,cargo:120,gs:{clear:1.3,nose:5.6,base:22.8,track:6.2,rN:0.6,rM:0.62,wN:0.34,wM:0.42,bogie:1},
-    vr:80,stall:66,maxThrust:3.0,dragFlap:0.0003,dragClean:0.00015,livery:{body:0xffffff,stripe:0x00b5e2,tail:0x0b2a4a,flag:true}},
-  BLCF:{key:'BLCF',name:'Boeing 747 Dreamlifter',gen:'BLCF',credit:GEN_CREDIT,L:71.7,S:62.92,H:20.3,code:'E',eyeH:8.9,eyeBack:3.95,door:{back:8.0,h:4.84,r:3.25},flapR0:5.0,pax:6,cargo:113,gs:{clear:1.2,nose:7.4,base:26.0,track:11.0,rN:0.62,rM:0.64,wN:0.34,wM:0.46,bogie:1},
-    vr:86,stall:71,maxThrust:3.0,dragFlap:0.00031,dragClean:0.00016,livery:{body:0xffffff,stripe:0x00b5e2,tail:0x0b2a4a,flag:true}},
   A380:{key:'A380',name:'Airbus A380-800',file:'assets/aircraft/A380.glb',credit:'Airbus A380 by davidbroutian',L:72.7,S:79.75,H:24.1,code:'F',eyeH:7.4,eyeBack:2.6,door:{back:9.6,h:5.2,r:3.57},pax:500,
     vr:82,stall:68,maxThrust:3.3,dragFlap:0.00027,dragClean:0.00013,livery:{body:0xffffff,stripe:0x00b5e2,tail:0x0b2a4a,flag:true}}
 };
@@ -588,7 +574,7 @@ addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updat
 // ---- Menyu: Home → Flight type → Setup (1 Location & Aircraft, 2 Flight Conditions, 3 Review) ----
 const $=id=>document.getElementById(id);
 const lsGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}},lsSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
-const AC_INFO={A320:{fam:'nb',range:6300,spd:833},B38M:{fam:'nb',range:6570,spd:839},B744:{fam:'wb',range:13450,spd:913},BLXL:{fam:'cg',range:4000,spd:737},A124:{fam:'cg',range:4800,spd:800},BLCF:{fam:'cg',range:7800,spd:878},B737:{fam:'nb',range:5400,spd:842},B787:{fam:'wb',range:14000,spd:903},A350:{fam:'wb',range:15000,spd:903},A380:{fam:'wb',range:14800,spd:903}};
+const AC_INFO={A320:{fam:'nb',range:6100,spd:830},B737:{fam:'nb',range:5400,spd:842},B787:{fam:'wb',range:14000,spd:903},A350:{fam:'wb',range:15000,spd:903},A380:{fam:'wb',range:14800,spd:903}};
 const AP_EN={GYD:'Baku Heydar Aliyev',GNJ:'Ganja International'};
 const TYPE_EN={free:'Free Flight',sched:'Scheduled Flight',train:'Training',chal:'Challenges'};
 Object.assign(sel,{wx:'few',traffic:'med',cam:0,gate:'rw',rwy:null,type:'free'});
@@ -599,9 +585,8 @@ function startOptions(k){const A=AIRPORTS[k],r=ROUTES.find(r=>r.from===k),out=[]
   return out}
 function curStart(){return startOptions(sel.ap).find(o=>o.id===sel.start)}
 // Stand uyğunluğu ICAO ölçü sinfi ilə: B737 = A320 (C), B787 = A350 (E)
-const STAND_AS={B737:'A320',B38M:'A320',B787:'A350',B744:'A350',BLXL:'A350',BLCF:'A350',A124:'A380'};
-const famLbl=I=>I.fam==='nb'?'Narrow-body':I.fam==='cg'?'Cargo':'Wide-body';
-function standOk(s,key){const A=AIRCRAFT[key];if(!A)return false;if(A.code==='F'&&sel.ap!=='GYD')return false;return s.aircraft.includes(STAND_AS[key]||key)}
+const STAND_AS={B737:'A320',B787:'A350'};
+function standOk(s,key){if(key==='A380'&&sel.ap!=='GYD')return false;return s.aircraft.includes(STAND_AS[key]||key)}
 function acAllowed(key){const o=curStart();if(!o||o.kind==='rw')return {ok:true};
   if(!standOk(o.stand,key))return {ok:false,why:'Bu stand bu təyyarə üçün kiçikdir'};return {ok:true}}
 const SCR={home:'scrHome',type:'scrType',s1:'scrS1',s2:'scrS2',s3:'scrS3',hangar:'scrHangar',set:'scrSet'};
@@ -626,11 +611,11 @@ function renderS1(){
   $('depTxt').textContent=apLabel(sel.ap);$('arrTxt').textContent=apLabel(r.to);
   const l=Object.keys(AIRCRAFT),i=l.indexOf(sel.ac),A=AIRCRAFT[sel.ac],I=AC_INFO[sel.ac];
   $('acDots').innerHTML=l.map((k,j)=>`<i class="${j===i?'on':''}"></i>`).join('');
-  $('acName').textContent=A.name;$('acBadge').textContent=A.key;$('acFam').textContent=famLbl(I);
+  $('acName').textContent=A.name;$('acBadge').textContent=A.key;$('acFam').textContent=I.fam==='nb'?'Narrow-body':'Wide-body';
   $('acStats').innerHTML=acStats(A,I);
-  $('acNote').textContent=A.code==='F'&&sel.ap!=='GYD'?'No '+A.key+' gate at Ganja: the flight starts on the runway.':'';
+  $('acNote').textContent=sel.ac==='A380'&&sel.ap!=='GYD'?'No A380 gate at Ganja: the flight starts on the runway.':'';
   heroSetAc(sel.ac);showSnap();drawMap();acctS1()}
-function acStats(A,I){return `<span><svg class="ico"><use href="#i-users"/></svg>${A.cargo?A.cargo+' t':A.pax}</span><span><svg class="ico"><use href="#i-range"/></svg>${I.range.toLocaleString('en')} km</span><span><svg class="ico"><use href="#i-speed"/></svg>${I.spd} km/h</span>`}
+function acStats(A,I){return `<span><svg class="ico"><use href="#i-users"/></svg>${A.pax}</span><span><svg class="ico"><use href="#i-range"/></svg>${I.range.toLocaleString('en')} km</span><span><svg class="ico"><use href="#i-speed"/></svg>${I.spd} km/h</span>`}
 function apSwap(){const r=ROUTES.find(r=>r.from===sel.ap);sel.ap=r.to;sel.gate='rw';sel.rwy=null;applyType();renderS1()}
 $('selDep').onchange=e=>{if(sel.ap!==e.target.value){sel.ap=e.target.value;sel.gate='rw';sel.rwy=null;applyType()}renderS1()};
 function acStep(d){const l=Object.keys(AIRCRAFT);sel.ac=l[(l.indexOf(sel.ac)+d+l.length)%l.length];applyType();renderS1()}
@@ -693,7 +678,7 @@ function renderS3(){renderS2();const A=AIRPORTS[sel.ap],r=ROUTES.find(r=>r.from=
 // Hangar
 function renderHangar(){const cash=ACCT.d?ACCT.d.cash:0;$('hgrid').innerHTML=Object.keys(AIRCRAFT).map(k=>{const A=AIRCRAFT[k],I=AC_INFO[k],own=acOwned(k),p=ECON.price[k]||0;
   return `<div class="pane hcard ${k===sel.ac?'on':''} ${own?'':'locked'}" data-k="${k}"><div class="car">${own?'':'<span class="lockb"><svg class="ico"><use href="#i-lock"/></svg>Locked</span>'}<img data-k="${k}" alt="" src="${HERO.snaps[k]||''}" style="${HERO.snaps[k]?'':'visibility:hidden'}"></div>
-    <div class="acn">${A.name}<span class="badge">${k}</span><span class="badge">${famLbl(I)}</span></div><div class="stats">${acStats(A,I)}</div>
+    <div class="acn">${A.name}<span class="badge">${k}</span><span class="badge">${I.fam==='nb'?'Narrow-body':'Wide-body'}</span></div><div class="stats">${acStats(A,I)}</div>
     <div class="own">${own?`<span class="owned"><svg class="ico"><use href="#i-check"/></svg>${p?'Owned':'Free · Owned'}</span>${k===sel.ac?'<span class="badge">Selected</span>':''}`:`<span class="price"><svg class="ico f"><use href="#i-coin"/></svg>${fmt$(p)}</span><button class="buyb" data-buy="${k}" ${cash>=p?'':'disabled'}>${cash>=p?'Buy':'Need '+fmt$(p-cash)+' more'}</button>`}</div></div>`}).join('');
   document.querySelectorAll('#hgrid .hcard').forEach(c=>c.onclick=e=>{const b=e.target.closest('[data-buy]');
     if(b){if(!b.disabled&&acBuy(b.dataset.buy))renderHangar();return}
@@ -765,7 +750,7 @@ function heroSetAc(key){heroQueue(key);if(HERO.want===key)return;HERO.want=key;
     const A=AIRCRAFT[key],rc=new THREE.Raycaster(new THREE.Vector3(0,80,-A.L*0.25),new THREE.Vector3(0,-1,0)),hit=rc.intersectObject(g,true);
     g.userData.fy=hit.length?hit[0].point.y-A.door.r:A.H*0.1;
     HERO.ac=g;HERO.key=key;HERO.s.add(g);
-    const m=$('heroModel');if(m)m.textContent='Model: '+AIRCRAFT[key].credit+(AIRCRAFT[key].gen?'':' (CC BY 4.0)')}).catch(()=>{})}
+    const m=$('heroModel');if(m)m.textContent='Model: '+AIRCRAFT[key].credit+' (CC BY 4.0)'}).catch(()=>{})}
 function heroMode(day){const H=HERO;H.sky.material.map=day?H.dayT:H.skyT;if(H.deckM)H.deckM.color.set(day?0xffffff:0xffd2b8);H.cloudM.color.set(day?0xffffff:0xffcdb4);H.s.fog.color.set(day?H.fogDay:H.fogSun);H.s.environment=day?H.envDay:H.envSun;
   H.sun.visible=!day;H.dl.color.set(day?0xffffff:0xffc090);H.dl.intensity=day?1.2:1.7;H.fill.intensity=day?0.6:0;H.hemi.color.set(day?0xcfe0ff:0x9a98b8);H.hemi.intensity=day?0.7:0.5;H.hemi.groundColor.set(day?0x9aa4b0:0x8a6a5a)}
 function heroRender(t){
@@ -1172,7 +1157,7 @@ function gearKnee(a,b,l,up,out){_gd.subVectors(b,a);const d=Math.min(_gd.length(
 // Qanad arxa kənarını modelin təpələrindən tapıb Fowler flapları (geri və aşağı çıxır) və üst spoylerləri qurur.
 // Yığılı vəziyyətdə gizlidir (qanadın içində), yalnız açılanda görünür
 function buildFlaps(A,gs,fin,g,src){
-  const zM=-A.L/2+gs.nose+gs.base,win=A.L*0.25,hs=A.S/2,r0=A.flapR0||A.door.r+0.45,k=A.S/35.8;
+  const zM=-A.L/2+gs.nose+gs.base,win=A.L*0.2,hs=A.S/2,r0=A.door.r+0.45,k=A.S/35.8;
   // şüa ilə yuxarıdan aşağı: hər stansiyada qanadın arxa kənarını (ən arxadakı toxunuş) tapır; nəticə tip üzrə yadda saxlanır
   if(!A._flapST){g.updateMatrixWorld(true);const sides=new Map();src.traverse(m=>{if(m.isMesh)(Array.isArray(m.material)?m.material:[m.material]).forEach(q=>{if(!sides.has(q)){sides.set(q,q.side);q.side=THREE.DoubleSide}})});const rc=new THREE.Raycaster(),dn=new THREE.Vector3(0,-1,0),o=new THREE.Vector3(),yTop=A.H*2;
     const hit=(x,z)=>{o.set(x,yTop,z);rc.set(o,dn);const h=rc.intersectObject(src,true);return h.length?h[0].point.y:null};
@@ -1286,7 +1271,7 @@ function fitModel(src,A,known){
     for(let i=0;i<p.count;i+=st)pts.push(new THREE.Vector3().fromBufferAttribute(p,i).applyMatrix4(o.matrixWorld))}});
   const bb=new THREE.Box3().setFromPoints(pts),c=bb.getCenter(new THREE.Vector3()),sz=bb.getSize(new THREE.Vector3());
   let fwd=new THREE.Vector3(0,0,-1),upv=new THREE.Vector3(0,1,0);
-  if(!known&&!A.gen){
+  if(!known){
     const ax=['x','y','z'],u=ax.reduce((a,b)=>sz[a]<=sz[b]?a:b),hz=ax.filter(a=>a!==u);
     const asym=a=>{const n=40,h=new Array(n).fill(0);for(const p of pts)h[Math.min(n-1,Math.floor((p[a]-bb.min[a])/sz[a]*n))]++;let s=0;for(let i=0;i<n;i++)s+=Math.abs(h[i]-h[n-1-i]);return s};
     const lenAx=asym(hz[0])>asym(hz[1])?hz[0]:hz[1];
@@ -1300,14 +1285,13 @@ function fitModel(src,A,known){
   const R=new THREE.Matrix4().makeBasis(right,upv,back).transpose();   // model → oyun oxları
   const pr=pts.map(p=>p.clone().applyMatrix4(R)),b2=new THREE.Box3().setFromPoints(pr),s2=b2.getSize(new THREE.Vector3()),c2=b2.getCenter(new THREE.Vector3());
   const gs=!known&&A.gs,clr=gs?gs.clear:0;     // şassisiz model: mühərrik altı boşluq qədər qaldır
-  const k=A.gen?new THREE.Vector3(1,1,1):new THREE.Vector3(A.S/s2.x,(A.H-clr)/s2.y,A.L/s2.z);
+  const k=new THREE.Vector3(A.S/s2.x,(A.H-clr)/s2.y,A.L/s2.z);
   const rot=new THREE.Group();rot.quaternion.setFromRotationMatrix(R);rot.position.set(-c2.x,-b2.min.y,-c2.z);rot.add(src);
   const scl=new THREE.Group();scl.scale.copy(k);scl.add(rot);
   const yOff=A.H*0.27;scl.position.y=-yOff+clr;               // fırlanma mərkəzi təkərlərdən bir az yuxarıda
   const g=new THREE.Group();g.add(scl);g.rotation.order='YXZ';
   const fin=pr.map(p=>new THREE.Vector3((p.x-c2.x)*k.x,(p.y-b2.min.y)*k.y-yOff+clr,(p.z-c2.z)*k.z));   // son koordinatlar (g-də)
   const ud=Object.assign({fans:[],flaps:[],spoilers:[],flapA:0,spA:0},src.userData||{});
-  if(A.gen)src.traverse(o=>{if(o.name==='fan')ud.fans.push(o)});
   if(!known){
     // GLB üçün naviqasiya işıqları qanad uclarında, mayak gövdə üstündə
     const nl=(c,v,r)=>{const m=new THREE.Mesh(new THREE.SphereGeometry(r||0.25,8,6),new THREE.MeshBasicMaterial({color:c}));m.position.copy(v);g.add(m);return m};
@@ -1348,7 +1332,6 @@ function fitModel(src,A,known){
 // GLB tapılmasa sadələşdirilmiş prosedur model eyni real ölçülərə gətirilir
 async function makePlane(key,onProg){
   const A=AIRCRAFT[key];
-  if(A.gen){const lo=MOBILE&&typeof GFXQ!=='undefined'&&GFXQ.q==='low';return Object.assign(fitModel(airGen(A.gen,AIRSPEC[A.gen],lo).clone(true),A,false),{isGLB:true})}
   if(!modelCache[key])modelCache[key]=loadGLB(A.file,onProg).then(sc=>({sc})).catch(e=>{console.warn('GLB yüklənmədi, sadə model istifadə olunur:',A.file,e);delete modelCache[key];return {sc:null}});
   const m=await modelCache[key];
   if(m.sc)return Object.assign(fitModel(m.sc.clone(true),A,false),{isGLB:true});
@@ -1733,10 +1716,9 @@ async function parkAircraft(A,skip,fid){
   const list=A.stands.filter(s=>s!==skip);let n=0;
   const TR={low:[3,4],med:[3,9],high:[99,16]}[sel.traffic]||[3,9];
   for(let i=0;i<list.length;i++){const s=list[i];if((TR[0]<99&&i%TR[0]===1)||(sel.traffic==='low'&&i%3===2)||n>=TR[1])continue;
-    const hk=hash2(i*3.1,7.7),key=s.icao_code==='C'?(hk<0.3?'B737':hk<0.55?'B38M':'A320'):(hk<0.3?'B787':hk<0.5?'B744':'A350');const AC=AIRCRAFT[key];
+    const key=s.icao_code==='C'?(hash2(i*3.1,7.7)<0.4?'B737':'A320'):(hash2(i*5.3,2.9)<0.4?'B787':'A350');const AC=AIRCRAFT[key];
     let g;try{g=await makePlane(key)}catch(e){continue}
     if(g.userData.gearG){g.userData.setGear(1);gxBake(g.userData.gearG)}   // dayanan təyyarə: şassi bir mesh
-    if(AC.gen){const u=g.userData;gxBake(g,[u.beacon,...(u.strobe||[])].filter(Boolean));u.fans=[]}   // prosedur model: material başına bir mesh (draw call azalır)
     if(fid!==FLIGHT||(!running&&!starting))return;
     if(g.userData.land){g.userData.land.parent&&g.userData.land.parent.remove(g.userData.land)}
     const h=s.nose_heading*Math.PI/180;g.position.set(s.nx-Math.sin(h)*AC.L/2,A.elev+g.userData.yOff,s.nz+Math.cos(h)*AC.L/2);g.rotation.set(0,-h,0);
@@ -2014,7 +1996,7 @@ async function startGame(){
   buildWorld();
   plane=await makePlane(sel.ac,f=>{$('loadBar').style.width=Math.round(f*100)+'%'});if(fid!==FLIGHT)return;
   scene.add(plane);
-  $('attrModel').textContent=ac.gen?` · Model: ${ac.credit}`:plane.isGLB?` · Model: ${ac.credit} (CC BY 4.0)`:` · Model: sadələşdirilmiş ${ac.key} (${ac.file} tapılmadı)`;
+  $('attrModel').textContent=plane.isGLB?` · Model: ${ac.credit} (CC BY 4.0)`:` · Model: sadələşdirilmiş ${ac.key} (${ac.file} tapılmadı)`;
   {const R=Math.max(80,ac.S*0.75),S=sun.shadow.camera;S.left=-R;S.right=R;S.top=R;S.bottom=-R;S.updateProjectionMatrix()}
   st={pitch:0,roll:0,spd:0,vy:0,air:false,done:false,tookOff:false,t:0,loc:false,autoTO:false,manThr:0,gearT:1,gearA:1,ann:{},flapSel:null,flapLvl:2,sb:false,rev:false};
   ARR_STAND=pickArrStand(AIRPORTS[route.to]);
@@ -2076,7 +2058,7 @@ function taxiStep(dt){
   const T=st.taxi,brake=input.brake||keys['b'],k=ac.L/37.6;
   let tip='',phase='Taksi';
   updGround(T,dt);
-  if(T.stage==='board'){st.spd=0;phase='Boarding';const n=Math.min(ac.pax,Math.round(ac.pax*T.G.boarded/T.G.vis));tip=ac.cargo?`Yük yüklənir: ${Math.round(100*n/ac.pax)}% · ⏩ ilə sürətləndir`:`Sərnişinlər minir: ${n}/${ac.pax} · ⏩ ilə sürətləndir`}
+  if(T.stage==='board'){st.spd=0;phase='Boarding';const n=Math.min(ac.pax,Math.round(ac.pax*T.G.boarded/T.G.vis));tip=`Sərnişinlər minir: ${n}/${ac.pax} · ⏩ ilə sürətləndir`}
   else if(T.stage==='close'){st.spd=0;phase='Boarding';tip=T.G.jb?'Qapılar bağlanır, körpü çəkilir':'Qapılar bağlanır, pilləkən və avtobus gedir'}
   else if(T.stage==='ready'){st.spd=0;phase='Stand';tip=`${T.name} · hazırdır · PUSHBACK düyməsini bas (Space)`}
   else if(T.stage==='push'){
@@ -2131,7 +2113,7 @@ function taxiStep(dt){
     if(Math.abs(d)<0.004&&dd<0.05){st.yaw=T.yawT;st.x=T.C.x;st.z=T.C.z;T.G=setupGround(ARR.ap,T.stand,'arr');T.stage='dock';
       if(taxiLine){scene.remove(taxiLine);taxiLine=null}timeScale=1;tsBtn.textContent='⏩ x1'}
   }else if(T.stage==='dock'){st.spd=0;phase='Stand';tip=T.G.jb?'Körpü terminaldan təyyarənin qapısına qoşulur':'Pilləkən və avtobus yaxınlaşır'
-  }else if(T.stage==='deboard'){st.spd=0;phase='Deboarding';const n=Math.min(ac.pax,Math.round(ac.pax*T.G.boarded/T.G.vis));tip=ac.cargo?`Yük boşaldılır: ${Math.round(100*n/ac.pax)}% · ⏩ ilə sürətləndir`:`Sərnişinlər düşür: ${n}/${ac.pax} · ⏩ ilə sürətləndir`
+  }else if(T.stage==='deboard'){st.spd=0;phase='Deboarding';const n=Math.min(ac.pax,Math.round(ac.pax*T.G.boarded/T.G.vis));tip=`Sərnişinlər düşür: ${n}/${ac.pax} · ⏩ ilə sürətləndir`
   }else if(T.stage==='arrived'){st.spd=0;phase='Stand';arrivalDone();return
   }else if(T.stage==='align'){
     st.spd=0;const d=angDiff(DEP.yaw,st.yaw);st.yaw+=clamp(d,-0.25*dt,0.25*dt);phase='Zolaqda';tip=`Zolaq ${DEP.id} üzərində düzlənir`;
