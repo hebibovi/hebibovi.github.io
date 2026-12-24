@@ -25,9 +25,17 @@ function gxMats(){if(GX.M)return GX.M;
   const tread=gxTex(64,64,(x,w,h)=>{x.fillStyle='#8d9296';x.fillRect(0,0,w,h);x.fillStyle='#6f7478';for(let i=0;i<w;i+=8)for(let j=0;j<h;j+=8)x.fillRect(i+(j%16?4:0),j,4,2)});
   const logo=(txt,bg,fg,stripe)=>gxTex(512,128,(x,w,h)=>{x.fillStyle=bg;x.fillRect(0,0,w,h);if(stripe){x.fillStyle=stripe;x.fillRect(0,h-26,w,12);x.fillStyle='#e30613';x.fillRect(0,h-12,w,6)}
     x.fillStyle=fg;x.font='bold 44px Arial';x.textAlign='center';x.fillText(txt,w/2,62);gxNoise(x,w,h,0.04,2000)});
+  // Köhnəlmiş boya: altda toz/çirk, panel tikişləri, cızıqlar (rəng material.color ilə vurulur)
+  const wear=gxTex(256,256,(x,w,h)=>{x.fillStyle='#fff';x.fillRect(0,0,w,h);
+    const g=x.createLinearGradient(0,h,0,0);g.addColorStop(0,'rgba(70,58,44,.55)');g.addColorStop(0.28,'rgba(90,78,60,.18)');g.addColorStop(0.5,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,w,h);
+    x.fillStyle='rgba(0,0,0,.22)';[0.33,0.68].forEach(v=>x.fillRect(v*w,0,1.5,h));x.fillRect(0,h*0.5,w,1.2);
+    for(let i=0;i<260;i++){x.fillStyle=`rgba(60,50,40,${Math.random()*0.16})`;const r=1+Math.random()*5;x.beginPath();x.arc(Math.random()*w,h*0.45+Math.random()*h*0.55,r,0,7);x.fill()}
+    for(let i=0;i<40;i++){x.strokeStyle=`rgba(255,255,255,${0.08+Math.random()*0.15})`;x.lineWidth=0.7;x.beginPath();const a=Math.random()*w,b=Math.random()*h;x.moveTo(a,b);x.lineTo(a+(Math.random()-0.5)*30,b+(Math.random()-0.5)*6);x.stroke()}
+    gxNoise(x,w,h,0.06,3000)});
+  const P=(c,o)=>S(c,Object.assign({map:wear,roughness:0.62,metalness:0.05},o||{}));
   GX.M={
-    paintY:S(0xf2b705,{roughness:0.35,metalness:0.15}),paintW:S(0xf3f4f5,{roughness:0.3,metalness:0.12}),paintB:S(0x1f5fa8,{roughness:0.32,metalness:0.2}),
-    paintR:S(0xc8102e,{roughness:0.35}),paintO:S(0xff6a00,{roughness:0.5}),
+    paintY:P(0xd9a514),paintW:P(0xe9ebec,{roughness:0.5}),paintB:P(0x24548f),
+    paintR:P(0xb3182c),cartM:P(0x4d5a68,{roughness:0.7}),tarp:S(0x2c3238,{roughness:0.95,metalness:0}),alu:S(0xc3c8cc,{roughness:0.38,metalness:0.75}),paintO:S(0xff6a00,{roughness:0.5}),
     chrome:S(0xdfe3e6,{roughness:0.15,metalness:0.95}),steel:S(0x8a9096,{roughness:0.4,metalness:0.8}),darkMetal:S(0x2b2f33,{roughness:0.5,metalness:0.6}),
     rubber:S(0x121212,{roughness:0.95,metalness:0}),plastic:S(0x24272b,{roughness:0.7}),concrete:S(0xb4b2ab,{roughness:0.9,metalness:0}),
     glass:new THREE.MeshPhysicalMaterial({color:0x22313d,roughness:0.05,metalness:0.6,transparent:true,opacity:0.75,clearcoat:1}),
@@ -48,7 +56,7 @@ function rbox(w,h,d,r,mat,x,y,z){r=Math.min(r,h/2-0.01,d/2-0.01);const b=Math.mi
   const g=new THREE.ExtrudeGeometry(s,{depth:Math.max(0.01,w-2*b),bevelEnabled:true,bevelThickness:b,bevelSize:b,bevelSegments:2,curveSegments:5});
   g.translate(0,0,-(w-2*b)/2);g.rotateY(Math.PI/2);
   // UV: yan üzlər üçün metrlə
-  const p=g.attributes.position,uv=g.attributes.uv;for(let i=0;i<p.count;i++)uv.setXY(i,(p.getZ(i)+d/2)/d,(p.getY(i)+h/2)/h);
+  const p=g.attributes.position,uv=g.attributes.uv,nn=g.attributes.normal;for(let i=0;i<p.count;i++){let u=(p.getZ(i)+d/2)/d;if(nn&&nn.getX(i)>0.5)u=1-u;uv.setXY(i,u,(p.getY(i)+h/2)/h)}  // sol/sağ üzdə yazı tərs olmasın
   const m=new THREE.Mesh(g,mat);m.position.set(x||0,y||0,z||0);m.castShadow=m.receiveShadow=true;return m}
 function cylX(r,len,mat,x,y,z,seg){const m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,len,seg||20),mat);m.rotation.z=Math.PI/2;m.position.set(x||0,y||0,z||0);m.castShadow=true;return m}
 function cylZ(r,len,mat,x,y,z,seg){const m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,len,seg||20),mat);m.rotation.x=Math.PI/2;m.position.set(x||0,y||0,z||0);m.castShadow=true;return m}
@@ -68,9 +76,15 @@ function wheels(g,pts,r,w){const M=gxMats();for(const [x,z] of pts){const wh=gxW
 function lights(g,w,y,zf,zr){const M=gxMats();[-1,1].forEach(s=>{const hl=bx(0.22,0.14,0.05,M.lightW,s*(w/2-0.25),y,zf);g.add(hl);const tl=bx(0.2,0.12,0.05,M.lightR,s*(w/2-0.22),y,zr);g.add(tl)})}
 function beacon(g,x,y,z){const M=gxMats();const b=new THREE.Mesh(new THREE.CylinderGeometry(0.09,0.11,0.16,12),M.beacon);b.position.set(x,y,z);g.add(b);(GX.beacons||(GX.beacons=[])).push(b);return b}
 // Sürücü kabinəsi (yuvarlaq, şüşəli)
-function cabin(g,w,h,d,mat,x,y,z){const M=gxMats();g.add(rbox(w,h,d,0.25,mat,x,y+h/2,z));
-  g.add(rbox(w+0.02,h*0.5,d*0.86,0.15,M.glass,x,y+h*0.68,z-0.02));
-  g.add(bx(w*0.9,0.04,0.25,M.plastic,x,y+h*0.42,z-d/2-0.05));   // qabaq bamper/haşiyə
+function cabin(g,w,h,d,mat,x,y,z){const M=gxMats();
+  g.add(rbox(w,h*0.5,d,0.12,mat,x,y+h*0.25,z));                                 // aşağı gövdə
+  g.add(bx(w*0.95,h*0.42,d*0.9,M.glass,x,y+h*0.71,z));                          // şüşə
+  [-1,1].forEach(sx=>[-1,1].forEach(sz=>g.add(bx(0.07,h*0.44,0.07,mat,x+sx*(w/2-0.05),y+h*0.71,z+sz*(d/2-0.05)))));  // dirəklər
+  g.add(bx(w*0.95,0.05,0.05,mat,x,y+h*0.71,z+d/2-0.05));
+  g.add(rbox(w*1.03,0.1,d*1.03,0.04,mat,x,y+h*0.95,z));                          // dam
+  [-1,1].forEach(s=>{g.add(bx(0.16,0.025,0.025,M.plastic,x+s*(w/2+0.08),y+h*0.62,z-d/2+0.15));g.add(bx(0.04,0.22,0.13,M.plastic,x+s*(w/2+0.17),y+h*0.66,z-d/2+0.15));   // güzgülər
+    const wp=bx(0.025,h*0.3,0.02,M.plastic,x+s*w*0.2,y+h*0.66,z-d*0.45-0.01);wp.rotation.z=s*0.5;g.add(wp)});                     // silənlər
+  g.add(bx(w*0.9,0.06,0.2,M.rubber,x,y+0.05,z-d/2-0.06));
   return g}
 
 // Sərnişin körpüsü (terminala bağlı, bütün stand-larda) → index.html makeJetBridge; materiallar gxBridgeSkin ilə
@@ -105,31 +119,58 @@ function makeCatering(){const M=gxMats(),g=new THREE.Group();
 function makeFuel(){const M=gxMats(),g=new THREE.Group();
   g.add(bx(2.2,0.35,10.4,M.darkMetal,0,0.85,0.6));
   cabin(g,2.5,2.4,2.1,M.paintR,0,0.95,-4.4);lights(g,2.5,1.3,-5.47,5.85);beacon(g,0,3.45,-4.4);
-  const tank=new THREE.Mesh(new THREE.CylinderGeometry(1.25,1.25,7.8,28),M.logoFuel);tank.rotation.x=Math.PI/2;tank.rotation.y=Math.PI/2;tank.scale.set(1,1,0.85);tank.position.set(0,2.35,1.3);tank.castShadow=true;g.add(tank);
+  const tank=new THREE.Mesh(new THREE.CylinderGeometry(1.25,1.25,7.8,28),M.alu);tank.rotation.x=Math.PI/2;tank.rotation.y=Math.PI/2;tank.scale.set(1,1,0.85);tank.position.set(0,2.35,1.3);tank.castShadow=true;g.add(tank);
   [-1,1].forEach(s=>{const cp=new THREE.Mesh(new THREE.SphereGeometry(1.25,24,12,0,Math.PI*2,0,Math.PI/2),M.chrome);cp.rotation.x=s*Math.PI/2;cp.scale.set(1,0.25,0.85);cp.position.set(0,2.35,1.3+s*3.9);g.add(cp)});
   g.add(bx(0.6,0.15,7.2,M.tread,0,3.45,1.3));
+  [-1,1].forEach(s=>{const dc=new THREE.Mesh(new THREE.PlaneGeometry(5.2,1.0),M.logoFuel);dc.rotation.y=s*Math.PI/2;dc.position.set(s*1.08,2.3,1.3);g.add(dc)});   // yan yazılar (hər iki tərəf düz oxunur)
   wheels(g,[[-1.05,-4.0],[1.05,-4.0],[-1.05,3.6],[1.05,3.6],[-1.05,4.9],[1.05,4.9]],0.52,0.4);
   const reel=cylX(0.45,0.8,M.steel,1.3,1.6,4.8);g.add(reel);
   gxBake(g);gxLod(g,650);return g}
-// Baqaj: qoşqu (traktor) + 3 araba çamadanla, bant yükləyici
+// Baqaj: açıq kabinalı traktor + 3 araba (çamadanlı açıq platforma və ya LD3 konteyner)
 function makeBaggage(wide){const M=gxMats(),g=new THREE.Group();
-  g.add(rbox(1.5,0.9,2.6,0.25,M.paintY,0,0.85,0));cabin(g,1.4,1.3,1.2,M.paintY,0,1.3,0.3);beacon(g,0,2.7,0.3);
-  wheels(g,[[-0.65,-0.85],[0.65,-0.85],[-0.65,0.85],[0.65,0.85]],0.38,0.3);lights(g,1.5,1.0,-1.32,1.32);
-  const bagM=[0x1d1d1d,0x7a1f1f,0x1f3f7a,0x3c3c3c,0x6b4e2e,0x245c3a].map(c=>new THREE.MeshStandardMaterial({color:c,roughness:0.6}));
-  for(let i=0;i<3;i++){const z=3.3+i*3.4,c=new THREE.Group();c.position.z=z;g.add(c);
-    c.add(bx(1.6,0.12,2.6,M.steel,0,0.55,0));wheels(c,[[-0.65,-0.9],[0.65,-0.9],[-0.65,0.9],[0.65,0.9]],0.26,0.18);
-    c.add(bx(0.06,0.06,0.9,M.steel,0,0.5,-1.6));
-    if(wide){c.add(rbox(1.55,1.6,1.5,0.05,M.steel,0,1.42,0));c.add(bx(1.4,1.3,0.02,M.glassL,0,1.4,-0.76))}
-    else{[-1,1].forEach(s=>c.add(bx(0.05,1.1,2.5,M.paintY,s*0.78,1.15,0)));c.add(bx(1.6,0.06,2.6,M.paintY,0,1.75,0));
-      for(let k=0;k<7;k++){const s=bx(0.5+Math.random()*0.25,0.28,0.65+Math.random()*0.2,bagM[(i*7+k)%bagM.length],-0.35+(k%2)*0.7,0.78+Math.floor(k/2)*0.3,-0.9+(k%3)*0.75);c.add(s)}}}
+  g.add(rbox(1.45,0.5,2.9,0.12,M.paintY,0,0.6,0));                                   // şassi
+  g.add(rbox(1.3,0.42,0.95,0.16,M.paintY,0,1.05,-0.88));                             // kapot
+  g.add(bx(0.95,0.22,0.03,M.darkMetal,0,0.98,-1.37));                                // radiator barmaqlığı
+  for(let k=0;k<5;k++)g.add(bx(0.9,0.015,0.035,M.steel,0,0.9+k*0.04,-1.375));
+  [-1,1].forEach(s=>{g.add(bx(1.56,0.22,0.16,M.rubber,0,0.42,s*1.5));const hl=new THREE.Mesh(new THREE.CylinderGeometry(0.07,0.07,0.05,12),M.lightW);hl.rotation.x=Math.PI/2;hl.position.set(s*0.5,1.06,-1.36);g.add(hl);
+    g.add(bx(0.14,0.08,0.04,M.lightR,s*0.6,0.72,1.47))});
+  g.add(bx(0.62,0.12,0.55,M.plastic,0,1.0,0.3));g.add(bx(0.62,0.55,0.1,M.plastic,0,1.3,0.6));   // oturacaq
+  const col=cylX(0.03,0.5,M.darkMetal,0,1.2,-0.25);col.rotation.set(0.9,0,0);g.add(col);
+  const sw=new THREE.Mesh(new THREE.TorusGeometry(0.17,0.025,6,18),M.plastic);sw.rotation.x=-0.7;sw.position.set(0,1.42,-0.38);g.add(sw);
+  [[-0.66,-0.42],[0.66,-0.42],[-0.66,0.8],[0.66,0.8]].forEach(([px,pz])=>{const p=new THREE.Mesh(new THREE.CylinderGeometry(0.035,0.035,1.15,8),M.darkMetal);p.position.set(px,1.45,pz);p.castShadow=true;g.add(p)});
+  g.add(rbox(1.48,0.07,1.5,0.03,M.paintY,0,2.04,0.19));g.add(bx(1.25,0.72,0.02,M.glassL,0,1.55,-0.44));
+  beacon(g,0,2.15,0.4);g.add(bx(0.2,0.12,0.25,M.darkMetal,0,0.55,1.62));
+  wheels(g,[[-0.62,-0.85],[0.62,-0.85],[-0.62,0.85],[0.62,0.85]],0.32,0.26);
+  const bagC=[0x1d1d1d,0x6e1f22,0x1f3a6b,0x3a3c40,0x5e4630,0x24513a,0x8a8f96,0x2a2a2e,0xa3361f];
+  const bagM=bagC.map(c=>new THREE.MeshStandardMaterial({color:c,roughness:0.55,metalness:0.05}));
+  for(let i=0;i<3;i++){const z=3.2+i*3.2,c=new THREE.Group();c.position.z=z;g.add(c);
+    c.add(bx(1.55,0.1,2.5,M.darkMetal,0,0.48,0));c.add(bx(1.6,0.06,2.55,M.cartM,0,0.55,0));
+    wheels(c,[[-0.62,-0.85],[0.62,-0.85],[-0.62,0.85],[0.62,0.85]],0.2,0.15);
+    const tb=cylX(0.03,1.1,M.darkMetal,0,0.42,-1.75);tb.rotation.set(Math.PI/2,0,0);c.add(tb);c.add(bx(0.5,0.04,0.04,M.darkMetal,0,0.42,-1.25));
+    if(wide){   // LD3 konteyner: bir tərəfi maili alüminium, ön tərəf brezent
+      const sh=new THREE.Shape();sh.moveTo(-0.78,0);sh.lineTo(0.45,0);sh.lineTo(0.78,0.5);sh.lineTo(0.78,1.6);sh.lineTo(-0.78,1.6);sh.closePath();
+      const cg=new THREE.ExtrudeGeometry(sh,{depth:1.5,bevelEnabled:false});cg.translate(0,0,-0.75);const ct=new THREE.Mesh(cg,M.alu);ct.position.y=0.6;ct.castShadow=true;c.add(ct);
+      for(let k=-2;k<=2;k++)c.add(bx(1.58,0.04,0.04,M.steel,0,0.6+0.8+k*0.3,0.77));
+      c.add(bx(1.2,1.1,0.02,M.tarp,-0.15,1.25,-0.77))}
+    else{
+      [-1,1].forEach(sx=>[-1,1].forEach(sz=>c.add(bx(0.05,1.25,0.05,M.darkMetal,sx*0.76,1.2,sz*1.22))));
+      c.add(bx(1.62,0.05,2.55,M.cartM,0,1.84,0));c.add(bx(0.03,1.0,2.4,M.tarp,-0.78,1.25,0));         // dam + bir tərəf brezent
+      const roll=cylZ(0.07,2.4,M.tarp,0.78,1.72,0,8);c.add(roll);                                       // bükülmüş pərdə
+      for(let k=0;k<9;k++){const bw=0.4+Math.random()*0.3,bh=0.22+Math.random()*0.14,bd=0.55+Math.random()*0.25,b=bx(bw,bh,bd,bagM[(i*9+k)%bagM.length],-0.42+(k%3)*0.42,0.58+bh/2+Math.floor(k/3)*0.3,-0.85+((k*7)%3)*0.8);
+        b.rotation.y=(Math.random()-0.5)*0.4;c.add(b);if(k%2===0)c.add(bx(0.12,0.03,0.03,M.plastic,b.position.x,b.position.y+bh/2+0.015,b.position.z))}}}
   gxBake(g);gxLod(g,650);return g}
 function makeBeltLoader(h){const M=gxMats(),g=new THREE.Group();
-  g.add(bx(1.9,0.6,7.0,M.paintY,0,0.75,0));wheels(g,[[-0.85,-2.4],[0.85,-2.4],[-0.85,2.4],[0.85,2.4]],0.38,0.3);
-  cabin(g,1.0,1.1,1.0,M.paintY,0.5,1.05,2.6);beacon(g,0.5,2.25,2.6);
-  const belt=new THREE.Group();belt.position.set(0,1.1,3.3);g.add(belt);
-  const L=9.2,a=Math.asin(Math.min(0.6,(h-1.1)/L));belt.rotation.x=a;
-  belt.add(bx(1.0,0.18,L,M.darkMetal,0,0,-L/2));belt.add(bx(0.86,0.04,L,M.rubber,0,0.11,-L/2));
-  [-1,1].forEach(s=>belt.add(bx(0.05,0.35,L,M.steel,s*0.52,0.25,-L/2)));
+  g.add(rbox(1.9,0.5,6.8,0.14,M.paintY,0,0.7,0));g.add(bx(1.96,0.2,0.18,M.rubber,0,0.5,-3.45));g.add(bx(1.96,0.2,0.18,M.rubber,0,0.5,3.45));
+  wheels(g,[[-0.85,-2.4],[0.85,-2.4],[-0.85,2.4],[0.85,2.4]],0.36,0.28);
+  cabin(g,0.95,1.15,1.1,M.paintY,0.45,0.95,2.55);beacon(g,0.45,2.2,2.55);lights(g,1.9,0.8,-3.42,3.42);
+  const belt=new THREE.Group();belt.position.set(-0.25,1.15,3.0);g.add(belt);
+  const L=9.4,a=Math.asin(Math.min(0.6,(h-1.15)/L));belt.rotation.x=a;
+  [-1,1].forEach(s=>{belt.add(bx(0.08,0.32,L,M.paintY,s*0.55,0.05,-L/2));belt.add(bx(0.04,0.04,L,M.steel,s*0.55,0.55,-L/2));
+    for(let t=0.1;t<1;t+=0.2)belt.add(bx(0.03,0.4,0.03,M.steel,s*0.55,0.35,-L*t))});
+  belt.add(bx(1.02,0.1,L,M.darkMetal,0,0.02,-L/2));belt.add(bx(0.9,0.03,L-0.3,M.tread,0,0.09,-L/2));
+  belt.add(cylX(0.1,1.0,M.steel,0,0.02,-L+0.05));belt.add(cylX(0.1,1.0,M.steel,0,0.02,-0.05));
+  belt.add(bx(1.0,0.12,0.25,M.rubber,0,0.1,-L-0.1));                                                  // bamper (təyyarə tərəf)
+  [0.35,0.65].forEach((t,k)=>{const len=L*t*Math.sin(a)+0.6,c=cylX(0.06,len,M.chrome,0,0,0);c.rotation.set(0,0,0);c.position.set(k?0.3:-0.3,-(len/2)*Math.cos(a)+0.1,-L*t);belt.add(c)});
   gxBake(g);gxLod(g,650);return g}
 // Hava limanı avtobusu (alçaq döşəmə, panoramik şüşə)
 function makeBus(p,yaw){const M=gxMats(),g=new THREE.Group();g.position.set(p.x,0,p.z);g.rotation.y=yaw;
