@@ -25,9 +25,17 @@ function gxMats(){if(GX.M)return GX.M;
   const tread=gxTex(64,64,(x,w,h)=>{x.fillStyle='#8d9296';x.fillRect(0,0,w,h);x.fillStyle='#6f7478';for(let i=0;i<w;i+=8)for(let j=0;j<h;j+=8)x.fillRect(i+(j%16?4:0),j,4,2)});
   const logo=(txt,bg,fg,stripe)=>gxTex(512,128,(x,w,h)=>{x.fillStyle=bg;x.fillRect(0,0,w,h);if(stripe){x.fillStyle=stripe;x.fillRect(0,h-26,w,12);x.fillStyle='#e30613';x.fillRect(0,h-12,w,6)}
     x.fillStyle=fg;x.font='bold 44px Arial';x.textAlign='center';x.fillText(txt,w/2,62);gxNoise(x,w,h,0.04,2000)});
+  // Köhnəlmiş boya: altda toz/çirk, panel tikişləri, cızıqlar (rəng material.color ilə vurulur)
+  const wear=gxTex(256,256,(x,w,h)=>{x.fillStyle='#fff';x.fillRect(0,0,w,h);
+    const g=x.createLinearGradient(0,h,0,0);g.addColorStop(0,'rgba(70,58,44,.55)');g.addColorStop(0.28,'rgba(90,78,60,.18)');g.addColorStop(0.5,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,w,h);
+    x.fillStyle='rgba(0,0,0,.22)';[0.33,0.68].forEach(v=>x.fillRect(v*w,0,1.5,h));x.fillRect(0,h*0.5,w,1.2);
+    for(let i=0;i<260;i++){x.fillStyle=`rgba(60,50,40,${Math.random()*0.16})`;const r=1+Math.random()*5;x.beginPath();x.arc(Math.random()*w,h*0.45+Math.random()*h*0.55,r,0,7);x.fill()}
+    for(let i=0;i<40;i++){x.strokeStyle=`rgba(255,255,255,${0.08+Math.random()*0.15})`;x.lineWidth=0.7;x.beginPath();const a=Math.random()*w,b=Math.random()*h;x.moveTo(a,b);x.lineTo(a+(Math.random()-0.5)*30,b+(Math.random()-0.5)*6);x.stroke()}
+    gxNoise(x,w,h,0.06,3000)});
+  const P=(c,o)=>S(c,Object.assign({map:wear,roughness:0.62,metalness:0.05},o||{}));
   GX.M={
-    paintY:S(0xf2b705,{roughness:0.35,metalness:0.15}),paintW:S(0xf3f4f5,{roughness:0.3,metalness:0.12}),paintB:S(0x1f5fa8,{roughness:0.32,metalness:0.2}),
-    paintR:S(0xc8102e,{roughness:0.35}),paintO:S(0xff6a00,{roughness:0.5}),
+    paintY:P(0xd9a514),paintW:P(0xe9ebec,{roughness:0.5}),paintB:P(0x24548f),
+    paintR:P(0xb3182c),cartM:P(0x4d5a68,{roughness:0.7}),tarp:S(0x2c3238,{roughness:0.95,metalness:0}),alu:S(0xc3c8cc,{roughness:0.38,metalness:0.75}),paintO:S(0xff6a00,{roughness:0.5}),
     chrome:S(0xdfe3e6,{roughness:0.15,metalness:0.95}),steel:S(0x8a9096,{roughness:0.4,metalness:0.8}),darkMetal:S(0x2b2f33,{roughness:0.5,metalness:0.6}),
     rubber:S(0x121212,{roughness:0.95,metalness:0}),plastic:S(0x24272b,{roughness:0.7}),concrete:S(0xb4b2ab,{roughness:0.9,metalness:0}),
     glass:new THREE.MeshPhysicalMaterial({color:0x22313d,roughness:0.05,metalness:0.6,transparent:true,opacity:0.75,clearcoat:1}),
@@ -48,7 +56,7 @@ function rbox(w,h,d,r,mat,x,y,z){r=Math.min(r,h/2-0.01,d/2-0.01);const b=Math.mi
   const g=new THREE.ExtrudeGeometry(s,{depth:Math.max(0.01,w-2*b),bevelEnabled:true,bevelThickness:b,bevelSize:b,bevelSegments:2,curveSegments:5});
   g.translate(0,0,-(w-2*b)/2);g.rotateY(Math.PI/2);
   // UV: yan üzlər üçün metrlə
-  const p=g.attributes.position,uv=g.attributes.uv;for(let i=0;i<p.count;i++)uv.setXY(i,(p.getZ(i)+d/2)/d,(p.getY(i)+h/2)/h);
+  const p=g.attributes.position,uv=g.attributes.uv,nn=g.attributes.normal;for(let i=0;i<p.count;i++){let u=(p.getZ(i)+d/2)/d;if(nn&&nn.getX(i)>0.5)u=1-u;uv.setXY(i,u,(p.getY(i)+h/2)/h)}  // sol/sağ üzdə yazı tərs olmasın
   const m=new THREE.Mesh(g,mat);m.position.set(x||0,y||0,z||0);m.castShadow=m.receiveShadow=true;return m}
 function cylX(r,len,mat,x,y,z,seg){const m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,len,seg||20),mat);m.rotation.z=Math.PI/2;m.position.set(x||0,y||0,z||0);m.castShadow=true;return m}
 function cylZ(r,len,mat,x,y,z,seg){const m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,len,seg||20),mat);m.rotation.x=Math.PI/2;m.position.set(x||0,y||0,z||0);m.castShadow=true;return m}
@@ -68,9 +76,15 @@ function wheels(g,pts,r,w){const M=gxMats();for(const [x,z] of pts){const wh=gxW
 function lights(g,w,y,zf,zr){const M=gxMats();[-1,1].forEach(s=>{const hl=bx(0.22,0.14,0.05,M.lightW,s*(w/2-0.25),y,zf);g.add(hl);const tl=bx(0.2,0.12,0.05,M.lightR,s*(w/2-0.22),y,zr);g.add(tl)})}
 function beacon(g,x,y,z){const M=gxMats();const b=new THREE.Mesh(new THREE.CylinderGeometry(0.09,0.11,0.16,12),M.beacon);b.position.set(x,y,z);g.add(b);(GX.beacons||(GX.beacons=[])).push(b);return b}
 // Sürücü kabinəsi (yuvarlaq, şüşəli)
-function cabin(g,w,h,d,mat,x,y,z){const M=gxMats();g.add(rbox(w,h,d,0.25,mat,x,y+h/2,z));
-  g.add(rbox(w+0.02,h*0.5,d*0.86,0.15,M.glass,x,y+h*0.68,z-0.02));
-  g.add(bx(w*0.9,0.04,0.25,M.plastic,x,y+h*0.42,z-d/2-0.05));   // qabaq bamper/haşiyə
+function cabin(g,w,h,d,mat,x,y,z){const M=gxMats();
+  g.add(rbox(w,h*0.5,d,0.12,mat,x,y+h*0.25,z));                                 // aşağı gövdə
+  g.add(bx(w*0.95,h*0.42,d*0.9,M.glass,x,y+h*0.71,z));                          // şüşə
+  [-1,1].forEach(sx=>[-1,1].forEach(sz=>g.add(bx(0.07,h*0.44,0.07,mat,x+sx*(w/2-0.05),y+h*0.71,z+sz*(d/2-0.05)))));  // dirəklər
+  g.add(bx(w*0.95,0.05,0.05,mat,x,y+h*0.71,z+d/2-0.05));
+  g.add(rbox(w*1.03,0.1,d*1.03,0.04,mat,x,y+h*0.95,z));                          // dam
+  [-1,1].forEach(s=>{g.add(bx(0.16,0.025,0.025,M.plastic,x+s*(w/2+0.08),y+h*0.62,z-d/2+0.15));g.add(bx(0.04,0.22,0.13,M.plastic,x+s*(w/2+0.17),y+h*0.66,z-d/2+0.15));   // güzgülər
+    const wp=bx(0.025,h*0.3,0.02,M.plastic,x+s*w*0.2,y+h*0.66,z-d*0.45-0.01);wp.rotation.z=s*0.5;g.add(wp)});                     // silənlər
+  g.add(bx(w*0.9,0.06,0.2,M.rubber,x,y+0.05,z-d/2-0.06));
   return g}
 
 // ===== Realistik yer texnikası: ümumi kabina/şassi qurucusu =====
