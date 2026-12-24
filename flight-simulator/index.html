@@ -1153,7 +1153,17 @@ function fitModel(src,A,known){
       const gn=gearNodes.map(o=>{const bb=new THREE.Box3().setFromObject(o),h=bb.getSize(new THREE.Vector3()).y,pi=new THREE.Matrix4().copy(o.parent.matrixWorld).invert();
         const d=new THREE.Vector3(0,h*1.05,0).applyMatrix4(pi).sub(new THREE.Vector3().applyMatrix4(pi));return {o,base:o.position.clone(),d}});
       ud.setGear=f=>{const e=f*f*(3-2*f);gn.forEach(q=>{q.o.position.copy(q.base).addScaledVector(q.d,1-e);q.o.visible=e>0.02})}}
-    src.traverse(o=>{if(o.isMesh){[].concat(o.material).forEach(m=>{if(m&&m.metalness>0.6&&!m.metalnessMap)m.metalness=0.3;if(m&&m.isMeshStandardMaterial){m.envMap=acEnv();m.envMapIntensity=0.9;if(m.roughness>0.6&&!m.roughnessMap)m.roughness=0.45;m.needsUpdate=true}if(m&&m.map)m.map.anisotropy=renderer.capabilities.getMaxAnisotropy()})}});
+    // Boya: lak qatı (clearcoat) + səma əksi → real təyyarə gövdəsi kimi parıltı; şüşə/metal hissələr ayrıca
+    const PM=new Map(),toPhys=m=>{if(!m||!m.isMeshStandardMaterial||m.isMeshPhysicalMaterial)return m;if(PM.has(m))return PM.get(m);
+      const p=new THREE.MeshPhysicalMaterial();THREE.MeshStandardMaterial.prototype.copy.call(p,m);p.envMap=acEnv();
+      const metal=m.metalness>0.6&&!m.metalnessMap,glass=m.transparent||/glass|window|wind/i.test(m.name||'');
+      if(metal){p.metalness=0.55;p.roughness=Math.min(p.roughness,0.35);p.envMapIntensity=1.1}
+      else if(glass){p.roughness=0.05;p.metalness=0.5;p.envMapIntensity=1.3;p.clearcoat=1}
+      else{if(!m.roughnessMap)p.roughness=Math.min(0.32,Math.max(0.2,m.roughness*0.5));if(!m.metalnessMap)p.metalness=Math.min(m.metalness,0.15);p.clearcoat=1;p.clearcoatRoughness=0.05;p.envMapIntensity=1.25;
+        // gövdənin alt tərəfi səmanı az görür → yüngül kölgələnmə (ambient occlusion), formanı oturdur
+        p.onBeforeCompile=sh=>{sh.fragmentShader=sh.fragmentShader.replace('#include <aomap_fragment>','#include <aomap_fragment>\n{float up=dot(normal,(viewMatrix*vec4(0.,1.,0.,0.)).xyz);float ao=mix(0.72,1.0,smoothstep(-0.9,0.35,up));reflectedLight.indirectDiffuse*=ao;reflectedLight.indirectSpecular*=mix(0.6,1.0,ao);}')}}
+      if(p.map)p.map.anisotropy=renderer.capabilities.getMaxAnisotropy();PM.set(m,p);return p};
+    src.traverse(o=>{if(o.isMesh)o.material=Array.isArray(o.material)?o.material.map(toPhys):toPhys(o.material)});
   }
   if(!ud.setGear){const gg=ud.gear;ud.setGear=f=>{if(gg)gg.visible=f>0.5}}
   ud.yOff=yOff;ud.eye=new THREE.Vector3(0,A.eyeH-yOff,-A.L/2+A.eyeBack);
@@ -1248,10 +1258,22 @@ function buildAirport(A){
   al.frustumCulled=false;g.add(al);A.appLights={m:al,n:N,k:-1};
   return g}
 // Təyyarələr üçün səma əksi: gövdə daha aydın və "metal" görünür
-let ACENV=null;function acEnv(){if(ACENV)return ACENV;const c=document.createElement('canvas');c.width=4;c.height=256;const x=c.getContext('2d'),g=x.createLinearGradient(0,0,0,256);
-  [[0,'#5d86c4'],[0.45,'#c9dcf2'],[0.5,'#f2f4f6'],[0.53,'#8a8c8e'],[1,'#4a4c4e']].forEach(([o,k])=>g.addColorStop(o,k));x.fillStyle=g;x.fillRect(0,0,4,256);
+// Əks mühiti: səma, buludlar, günəş ləkəsi, üfüqdə bina/təpə siluetləri, asfalt → gövdədə real əks və parıltı
+// Günün vaxtına görə ayrıca (səhər/gündüz/gün batımı): gün batımında gövdəyə narıncı üfüq əks olunur
+const ACENVS={};let ACENV=null,ACENV_K=null;
+function acEnvRefresh(){const k=todKey;if(ACENV_K===k)return;const old=ACENV;ACENV=null;acEnv();if(!old||old===ACENV)return;
+  scene.traverse(o=>{if(o.material)[].concat(o.material).forEach(m=>{if(m.envMap===old){m.envMap=ACENV;m.needsUpdate=true}})})}
+function acEnv(){if(ACENV&&ACENV_K===todKey)return ACENV;ACENV_K=todKey;if(ACENVS[todKey])return ACENV=ACENVS[todKey];
+  const T=TOD[todKey],cs=(v,m)=>`rgb(${v.map(q=>Math.min(255,q*255*(m||1))|0).join(',')})`,mix=(a,b,t)=>a.map((q,i)=>q+(b[i]-q)*t);
+  const c=document.createElement('canvas');c.width=512;c.height=256;const x=c.getContext('2d'),g=x.createLinearGradient(0,0,0,256);
+  [[0,cs(T.zen)],[0.36,cs(mix(T.zen,T.hor,0.55))],[0.49,cs(T.hor,1.05)],[0.5,cs(mix(T.hor,[0.85,0.86,0.87],0.4))],[0.52,cs(mix(T.hor,[0.49,0.5,0.51],0.75))],[0.7,'#5e6164'],[1,'#3e4042']].forEach(([o,k])=>g.addColorStop(o,k));x.fillStyle=g;x.fillRect(0,0,512,256);
+  const R=mulberry(11);for(let i=0;i<26;i++){const cx=R()*512,cy=40+R()*80,r=10+R()*26,cg=x.createRadialGradient(cx,cy,1,cx,cy,r);cg.addColorStop(0,'rgba(255,255,255,.75)');cg.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=cg;x.fillRect(cx-r,cy-r,2*r,2*r)}
+  const sv=new THREE.Vector3(...T.sun).normalize(),sy=(0.5-Math.asin(sv.y)/Math.PI)*256,sc=new THREE.Color(T.sunCol),sr=`${sc.r*255|0},${sc.g*255|0},${sc.b*255|0}`;
+  const sg=x.createRadialGradient(150,sy,1,150,sy,44);sg.addColorStop(0,'rgba(255,253,240,1)');sg.addColorStop(0.15,`rgba(${sr},.85)`);sg.addColorStop(1,`rgba(${sr},0)`);x.fillStyle=sg;x.fillRect(100,sy-50,100,100);
+  x.fillStyle='#6b7178';for(let px=0;px<512;){const w=4+R()*22,h=2+R()*(R()<0.25?14:5);x.fillRect(px,128-h,w,h);px+=w+R()*8}
+  x.fillStyle='rgba(255,255,255,.12)';for(let i=0;i<40;i++)x.fillRect(R()*512,135+R()*100,30+R()*60,1.5);
   const es=new THREE.Scene();es.add(new THREE.Mesh(new THREE.SphereGeometry(100,32,16),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),side:THREE.BackSide})));
-  const pm=new THREE.PMREMGenerator(renderer);ACENV=pm.fromScene(es,0.02).texture;pm.dispose();return ACENV}
+  const pm=new THREE.PMREMGenerator(renderer);ACENV=ACENVS[todKey]=pm.fromScene(es,0.02).texture;pm.dispose();return ACENV}
 // Köhnə uçuşun səhnəsini GPU-dan təmizlə (paylaşılan keşlər istisna: relyef, GLB mənbələri, PMREM)
 function disposeWorld(old){const keep=new Set();
   terrainGroup.traverse(o=>{if(o.geometry)keep.add(o.geometry);[].concat(o.material||[]).forEach(m=>keep.add(m))});
@@ -1406,29 +1428,54 @@ function makeJetBridge(A,door,f,l){
   if(w&&w.d<130&&w.d>0.5){n={x:(cand.x-w.x)/w.d,z:(cand.z-w.z)/w.d};W={x:w.x,z:w.z};R=w.d<14?{x:w.x+n.x*6,z:w.z+n.z*6}:cand}
   else R=cand;
   const g=new THREE.Group();g.position.set(R.x,y0,R.z);scene.add(g);gxLod(g,2200);
-  const GXM=gxMats();if(!GX.jbMet)GX.jbMet=new THREE.MeshStandardMaterial({color:0xffffff,roughness:0.45,metalness:0.45,map:gxTex(256,64,(x,w,h)=>{x.fillStyle='#c9ced3';x.fillRect(0,0,w,h);for(let i=0;i<w;i+=6){const g=x.createLinearGradient(i,0,i+6,0);g.addColorStop(0,'#aeb4ba');g.addColorStop(0.5,'#e4e8eb');g.addColorStop(1,'#9fa6ad');x.fillStyle=g;x.fillRect(i,0,6,h)}gxNoise(x,w,h,0.06)})});
-  const MET=GX.jbMet,DK=GXM.darkMetal;
-  // Rotonda (dayaq sütunu üzərində) + binaya gedən sabit keçid
-  const rot=new THREE.Mesh(new THREE.CylinderGeometry(2.6,2.6,3.3,20),MET);rot.position.y=HR+1.45;g.add(rot);
-  g.add(box(5.4,0.25,5.4,DK,0,HR-0.15,0));
-  const col=new THREE.Mesh(new THREE.CylinderGeometry(0.55,0.7,HR-0.2,10),DK);col.position.y=(HR-0.2)/2;g.add(col);
+  const GXM=gxMats();
+  if(!GX.jbMet){ // boyalı metal (açıq boz-ağ, yüngül köhnəlmə) + tunelin şüşə divarı (aşağı metal panel, şüşə, dikmələr, mavi zolaq)
+    GX.jbMet=new THREE.MeshStandardMaterial({color:0xffffff,roughness:0.5,metalness:0.25,map:gxTex(256,256,(x,w,h)=>{x.fillStyle='#e4e7ea';x.fillRect(0,0,w,h);
+      for(let i=0;i<w;i+=32){x.fillStyle='rgba(0,0,0,.07)';x.fillRect(i,0,1.5,h)}const g=x.createLinearGradient(0,h,0,h*0.6);g.addColorStop(0,'rgba(80,70,60,.25)');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,w,h);gxNoise(x,w,h,0.05,2500)})});
+    GX.jbSide=new THREE.MeshStandardMaterial({color:0xffffff,roughness:0.25,metalness:0.4,envMap:acEnv(),envMapIntensity:0.8,map:gxTex(512,256,(x,w,h)=>{
+      x.fillStyle='#dfe3e6';x.fillRect(0,0,w,h);                                             // metal
+      const gy0=h*0.16,gy1=h*0.66;const gg=x.createLinearGradient(0,gy0,0,gy1);gg.addColorStop(0,'#6f8aa3');gg.addColorStop(0.35,'#3c5168');gg.addColorStop(1,'#1d2a38');x.fillStyle=gg;x.fillRect(0,gy0,w,gy1-gy0);
+      x.fillStyle='rgba(255,255,255,.13)';x.beginPath();x.moveTo(w*0.1,gy0);x.lineTo(w*0.28,gy0);x.lineTo(w*0.18,gy1);x.lineTo(0,gy1);x.fill();x.beginPath();x.moveTo(w*0.6,gy0);x.lineTo(w*0.66,gy0);x.lineTo(w*0.56,gy1);x.lineTo(w*0.5,gy1);x.fill();
+      x.fillStyle='#c9ced3';for(let i=0;i<=w;i+=w/5)x.fillRect(i-3,gy0,6,gy1-gy0);x.fillRect(0,gy0-3,w,5);x.fillRect(0,gy1-2,w,5);   // dikmələr
+      x.fillStyle='#1d5fa0';x.fillRect(0,h*0.74,w,h*0.05);x.fillStyle='rgba(0,0,0,.18)';x.fillRect(0,h*0.86,w,2);                     // mavi zolaq, panel tikişi
+      const d=x.createLinearGradient(0,h,0,h*0.75);d.addColorStop(0,'rgba(60,55,45,.3)');d.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=d;x.fillRect(0,h*0.75,w,h*0.25);gxNoise(x,w,h,0.04,3000)})});
+    GX.jbRoof=new THREE.MeshStandardMaterial({color:0xb9bec3,roughness:0.6,metalness:0.4});
+    GX.jbGlass=new THREE.MeshStandardMaterial({color:0x2a3d52,roughness:0.08,metalness:0.7,envMap:acEnv(),envMapIntensity:1.1})}
+  const MET=GX.jbMet,DK=GXM.darkMetal,SIDE=GX.jbSide,ROOF=GX.jbRoof,GLS=GX.jbGlass;
+  // Rotonda: pəncərə zolaqlı silindr, qapaq, iki dayaq sütunu
+  const rot=new THREE.Mesh(new THREE.CylinderGeometry(2.6,2.6,3.3,28),MET);rot.position.y=HR+1.45;g.add(rot);
+  const rw=new THREE.Mesh(new THREE.CylinderGeometry(2.63,2.63,0.9,28,1,true),GLS);rw.position.y=HR+2.0;g.add(rw);
+  const rc=new THREE.Mesh(new THREE.CylinderGeometry(2.4,2.75,0.35,28),ROOF);rc.position.y=HR+3.25;g.add(rc);
+  g.add(box(5.6,0.3,5.6,DK,0,HR-0.15,0));
+  [-1,1].forEach(s=>{const col=new THREE.Mesh(new THREE.CylinderGeometry(0.4,0.5,HR-0.2,14),MET);col.position.set(s*1.2,(HR-0.2)/2,0);g.add(col)});
+  g.add(box(3.4,0.35,0.6,DK,0,HR-0.5,0));
   if(W){const Lk=Math.hypot(R.x-W.x,R.z-W.z)+2,lk=new THREE.Group();lk.rotation.y=Math.atan2(W.x-R.x,W.z-R.z);g.add(lk);
-    lk.add(box(3.2,3.1,Lk,MET,0,HR+1.45,Lk/2));lk.add(box(3.25,0.7,Lk-1,GM.glass,0,HR+1.9,Lk/2));lk.add(box(3.4,0.3,Lk,DK,0,HR-0.15,Lk/2));
-    for(let t=14;t<Lk-6;t+=16){const c=new THREE.Mesh(new THREE.CylinderGeometry(0.35,0.45,HR-0.3,8),DK);c.position.set(0,(HR-0.3)/2,t);lk.add(c)}}
-  // Tunel seksiyaları (hər biri bir az böyük: içə-içə sürüşür)
+    const sm=new THREE.Mesh(new THREE.BoxGeometry(3.2,3.1,Lk),[SIDE,SIDE,ROOF,DK,MET,MET]);sm.position.set(0,HR+1.45,Lk/2);lk.add(sm);
+    lk.add(box(3.4,0.3,Lk,DK,0,HR-0.15,Lk/2));lk.add(box(3.36,0.12,Lk,MET,0,HR+3.05,Lk/2));
+    for(let t=14;t<Lk-6;t+=16){const c=new THREE.Mesh(new THREE.CylinderGeometry(0.35,0.45,HR-0.3,12),MET);c.position.set(0,(HR-0.3)/2,t);lk.add(c)}}
+  // Tunel seksiyaları (içə-içə sürüşür): şüşə yan divarlar, dam, alt şassi, uclarda halqa
   const arm=new THREE.Group();arm.rotation.order='YXZ';arm.position.y=HR;g.add(arm);
   const secs=[0,1,2].map(i=>{const s=new THREE.Group(),wd=2.9+i*0.22,ht=2.85+i*0.18;
-    const sh=new THREE.Mesh(new THREE.BoxGeometry(wd,ht,1),MET);sh.position.y=ht/2-0.05;s.add(sh);
-    const gl=new THREE.Mesh(new THREE.BoxGeometry(wd+0.04,0.75,0.92),GM.glass);gl.position.y=ht*0.58;s.add(gl);
-    const rib=new THREE.Mesh(new THREE.BoxGeometry(wd+0.08,ht+0.08,0.25),DK);rib.position.set(0,ht/2-0.05,-0.5);s.add(rib);
+    const sh=new THREE.Mesh(new THREE.BoxGeometry(wd,ht,1),[SIDE,SIDE,ROOF,DK,MET,MET]);sh.position.y=ht/2-0.05;s.add(sh);
+    const gl=new THREE.Mesh(new THREE.BoxGeometry(wd+0.08,0.14,1),MET);gl.position.y=ht-0.02;s.add(gl);           // dam haşiyəsi
+    const rib=new THREE.Group();s.add(rib);rib.position.set(0,0,-0.5);
+    rib.add(box(wd+0.14,0.22,0.3,DK,0,ht+0.04,0));rib.add(box(wd+0.14,0.22,0.3,DK,0,-0.1,0));[-1,1].forEach(q=>rib.add(box(0.16,ht+0.1,0.3,DK,q*(wd/2+0.03),ht/2-0.05,0)));
     arm.add(s);return {s,sh,gl}});
-  // Kabin + körük (bellows) + hərəkət dayağı (təkərli)
+  // Kabin: şüşə ön tərəf, kozırek, körük (bellows), alt platforma
   const cab=new THREE.Group();g.add(cab);
-  cab.add(box(4.0,3.3,3.2,MET,0,1.6,0));for(let i=0;i<5;i++)cab.add(box(3.1-i*0.02,2.75,0.16,GXM.bellows,0,1.45,-1.66-i*0.16));cab.add(box(2.8,0.25,0.5,DK,0,0.05,-2.05));cab.add(box(4.05,0.7,3.0,GM.glass,0,2.3,0.1));
+  {const cb=new THREE.Mesh(new THREE.BoxGeometry(4.0,3.3,3.2),[SIDE,SIDE,ROOF,DK,MET,MET]);cb.position.set(0,1.6,0);cab.add(cb)}
+  cab.add(box(4.3,0.18,3.6,ROOF,0,3.3,-0.1));
+  for(let i=0;i<7;i++)cab.add(box(3.2-i*0.03,2.8-i*0.02,0.12,GXM.bellows,0,1.45,-1.66-i*0.12));
+  cab.add(box(3.4,0.12,0.5,GXM.rubber,0,0.02,-2.5));cab.add(box(2.9,0.3,0.6,DK,0,0.0,-2.05));
+  beacon(cab,1.6,3.5,0.9);
+  // Hərəkət dayağı: iki teleskopik sütun + traversa + iki böyük təkərli araba
   const leg=new THREE.Group();g.add(leg);
-  const legM=new THREE.Mesh(new THREE.BoxGeometry(0.55,1,0.55),DK);leg.add(legM);
-  const bog=box(3.4,0.6,1.3,DK,0,0.75,0);leg.add(bog);
-  [-1.3,1.3].forEach(x=>{const t=new THREE.Mesh(new THREE.CylinderGeometry(0.5,0.5,0.45,14),GXM.rubber);t.rotation.z=Math.PI/2;t.position.set(x,0.5,0);leg.add(t)});
+  const legM=new THREE.Group();leg.add(legM);
+  [-0.95,0.95].forEach(x=>{const o=new THREE.Mesh(new THREE.BoxGeometry(0.38,1,0.38),MET);o.position.x=x;legM.add(o);const inn=new THREE.Mesh(new THREE.CylinderGeometry(0.12,0.12,1,10),GXM.chrome);inn.position.set(x,-0.2,0.28);inn.scale.y=0.9;legM.add(inn)});
+  legM.add(new THREE.Mesh(new THREE.BoxGeometry(2.4,0.12,0.3),DK));
+  const bog=box(3.0,0.55,1.6,DK,0,0.78,0);leg.add(bog);leg.add(box(3.1,0.12,1.7,GXM.hazard,0,1.06,0));
+  [-1.25,1.25].forEach(x=>{const t=new THREE.Mesh(new THREE.CylinderGeometry(0.55,0.55,0.5,18),GXM.rubber);t.rotation.z=Math.PI/2;t.position.set(x,0.55,0);leg.add(t);
+    const hb=new THREE.Mesh(new THREE.CylinderGeometry(0.3,0.3,0.52,12),GXM.steel);hb.rotation.z=Math.PI/2;hb.position.set(x,0.55,0);leg.add(hb)});
   g.traverse(m=>{if(m.isMesh)m.castShadow=true});
   gxBake(cab);gxBake(g,[arm,cab,leg]);
   const jb={g,R,W,n,HR,k:-1,pose:null};
@@ -1767,7 +1814,7 @@ function checkLoaded(){
     // Kokpit və bütün materialların şeyderləri indi qurulur → sonra kamera dəyişəndə donma olmur
     try{if(!cockpit&&typeof buildCockpit==='function'){cockpit=buildCockpit();scene.add(cockpit);drawCkScreens();ckND()}
       cockpit.visible=true;cockpit.position.copy(camera.position);cockpit.quaternion.copy(camera.quaternion);cockpit.translateZ(-1.5);cockpit.updateMatrixWorld(true);
-      renderer.compile(scene,camera);renderer.render(scene,camera);cockpit.visible=false}catch(e){}tkoBtn.textContent=st.taxi?'PUSHBACK ▶':'TAKEOFF ▲';tkoBtn.style.display=st.taxi&&st.taxi.stage!=='ready'?'none':'block';
+      acEnvRefresh();renderer.compile(scene,camera);renderer.render(scene,camera);cockpit.visible=false}catch(e){}tkoBtn.textContent=st.taxi?'PUSHBACK ▶':'TAKEOFF ▲';tkoBtn.style.display=st.taxi&&st.taxi.stage!=='ready'?'none':'block';
   }
 }
 function showMenu(){if(starting)return;running=false;vxStop();if(SND.ctx&&SND.ctx.suspend)SND.ctx.suspend();if(taxiLine&&scene){scene.remove(taxiLine);taxiLine=null}loading=false;tkoBtn.style.display='none';document.getElementById('load').style.display='none';document.getElementById('menu').style.display='flex';mGo('home');document.getElementById('msg').style.display='none'}
