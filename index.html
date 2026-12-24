@@ -95,6 +95,10 @@
   .shot u{text-decoration:none;font-size:10px;padding:5px 6px 5px 12px;border-radius:999px;background:#fff;color:#111;display:flex;gap:8px;align-items:center}
   .shot u i{width:18px;height:18px;border-radius:50%;background:#6f8dff;display:block}
   .shot::after{content:"";position:absolute;left:-10%;right:-10%;bottom:28%;height:60px;background:repeating-linear-gradient(90deg,rgba(120,150,255,.18) 0 1px,transparent 1px 6px);transform:perspective(200px) rotateX(60deg);filter:blur(.3px)}
+  .shot.img{padding:0;background:#0b1020}
+  .shot.img::after{display:none}
+  .shot.img img{width:100%;height:100%;object-fit:cover;object-position:left top;transition:transform .6s cubic-bezier(.16,.84,.24,1)}
+  .shot.img:hover img{transform:scale(1.03)}
   .proj .row{display:flex;gap:16px;padding:18px 12px 0}
   .proj .row img{width:52px;height:52px;border-radius:14px;flex:none}
   .proj h3{margin:0;font-size:22px;font-weight:700;letter-spacing:-.02em;display:flex;align-items:center;gap:10px}
@@ -190,6 +194,30 @@
         <a class="btn" href="https://netspeedapp.com" target="_blank" rel="noopener noreferrer"><span data-i="openNs">Visit NetSpeed</span> ↗</a>
       </div>
     </article>
+    <article class="proj">
+      <a class="shot img" href="/carmetric/" target="_blank" rel="noopener" aria-label="CarMetric"><img src="/proj-carmetric.webp" alt="" width="1200" height="640" loading="lazy" decoding="async"></a>
+      <div class="row">
+        <img src="/proj-carmetric-icon.svg" alt="" />
+        <div><h3>CarMetric <span class="live">Live</span></h3>
+        <p class="d" data-i="cmText">Know what your car really costs — fuel cost by car model, plus free loan, maintenance, EV charging and Azerbaijan customs calculators.</p></div>
+      </div>
+      <div class="foot">
+        <div class="tags"><span data-i="cm1">Car costs</span><span data-i="cm2">Calculators</span><span>AZ · EN · RU</span></div>
+        <a class="btn" href="/carmetric/" target="_blank" rel="noopener"><span data-i="openCm">Visit CarMetric</span> ↗</a>
+      </div>
+    </article>
+    <article class="proj">
+      <a class="shot img" href="/ucus/" target="_blank" rel="noopener" aria-label="FlightSim"><img src="/proj-flightsim.webp" alt="" width="1200" height="640" loading="lazy" decoding="async"></a>
+      <div class="row">
+        <img src="/proj-flightsim-icon.svg" alt="" />
+        <div><h3>FlightSim <span class="live">Live</span></h3>
+        <p class="d" data-i="fsText">A 3D flight simulator that runs in the browser — fly between Baku and Ganja on desktop or phone.</p></div>
+      </div>
+      <div class="foot">
+        <div class="tags"><span>3D</span><span data-i="fs1">Browser game</span></div>
+        <a class="btn" href="/ucus/" target="_blank" rel="noopener"><span data-i="openFs">Play FlightSim</span> ↗</a>
+      </div>
+    </article>
     <div class="next"><div class="plus"><span>+</span></div><b data-i="next">Next project</b><span data-i="prog">Coming soon</span></div>
   </div>
 </section>
@@ -206,9 +234,9 @@
 <script>
 /* ---------- text, language, header, copy ---------- */
 const T={
- en:{role:'Product Owner · Business Analyst',nAbout:'About',nWork:'Work',nContact:'Contact',status:'Building with AI',h1a:'From business need',h1b:'to working product.',hint:'Drag to rotate · hover the icons',eAbout:'About',about:'Turning business needs into reliable digital products — from strategy and analysis to delivery.',c1:'Product strategy',c2:'Business analysis',c3:'Fintech integrations',c4:'Payments',c5:'Transfers',c6:'AI tools',eWork:'Projects',s1:'One tap.',s2:'Ten seconds.',sp:'Is your internet good enough for gaming, video and calls? Measure download, upload and ping for free and get the answer right away.',su:'Start test',nsText:'A free speed test for gaming, video and calls — with game-server ping, a download-time calculator and IP lookup.',t1:'Speed test',t2:'Gaming latency',openNs:'Visit NetSpeed',next:'Next project',prog:'Coming soon',eContact:'Contact',talk1:'Get in',talk2:'touch.',copy:'Copy email',copied:'Email copied ✓'},
- az:{role:'Product Owner · Biznes Analitik',nAbout:'Haqqımda',nWork:'Layihələr',nContact:'Əlaqə',status:'AI ilə qurulur',h1a:'Biznes ehtiyacından',h1b:'işlək məhsula.',hint:'Fırlatmaq üçün sürüşdürün · ikonlara toxunun',eAbout:'Haqqımda',about:'Biznes ehtiyaclarının etibarlı rəqəmsal məhsullara çevrilməsi — strategiya və analizdən tətbiqə qədər.',c1:'Məhsul strategiyası',c2:'Biznes analizi',c3:'Fintex inteqrasiyaları',c4:'Ödənişlər',c5:'Köçürmələr',c6:'AI alətləri',eWork:'Layihələr',s1:'Bir toxunuş.',s2:'On saniyə.',sp:'İnternetiniz oyun, video və zənglər üçün kifayət edirmi? Yükləmə, göndərmə sürətini və ping-i pulsuz ölçün, cavabı dərhal alın.',su:'Testə başla',nsText:'Oyun, video və zənglər üçün pulsuz sürət testi — oyun serverlərinə ping, yükləmə vaxtı hesablayıcısı və IP yoxlaması ilə.',t1:'Sürət testi',t2:'Oyun gecikməsi',openNs:'NetSpeed-ə keç',next:'Növbəti layihə',prog:'Tezliklə',eContact:'Əlaqə',talk1:'Əlaqə',talk2:'saxlayın.',copy:'Email-i kopyala',copied:'Email kopyalandı ✓'},
- ru:{role:'Product Owner · Бизнес-аналитик',nAbout:'Обо мне',nWork:'Проекты',nContact:'Контакты',status:'Создаю с AI',h1a:'От бизнес-задачи',h1b:'к рабочему продукту.',hint:'Тяните, чтобы вращать · наведите на иконки',eAbout:'Обо мне',about:'Превращение бизнес-задач в надёжные цифровые продукты — от стратегии и анализа до внедрения.',c1:'Продуктовая стратегия',c2:'Бизнес-анализ',c3:'Финтех-интеграции',c4:'Платежи',c5:'Переводы',c6:'AI-инструменты',eWork:'Проекты',s1:'Одно касание.',s2:'Десять секунд.',sp:'Хватает ли вашего интернета для игр, видео и звонков? Бесплатно измерьте загрузку, отдачу и пинг — и сразу получите ответ.',su:'Начать тест',nsText:'Бесплатный тест скорости для игр, видео и звонков — с пингом до игровых серверов, калькулятором загрузки и проверкой IP.',t1:'Тест скорости',t2:'Игровая задержка',openNs:'Перейти в NetSpeed',next:'Следующий проект',prog:'Скоро',eContact:'Контакты',talk1:'Напишите',talk2:'мне.',copy:'Скопировать email',copied:'Email скопирован ✓'}
+ en:{cmText:'Know what your car really costs — fuel cost by car model, plus free loan, maintenance, EV charging and Azerbaijan customs calculators.',cm1:'Car costs',cm2:'Calculators',openCm:'Visit CarMetric',fsText:'A 3D flight simulator that runs in the browser — fly between Baku and Ganja on desktop or phone.',fs1:'Browser game',openFs:'Play FlightSim',role:'Product Owner · Business Analyst',nAbout:'About',nWork:'Work',nContact:'Contact',status:'Building with AI',h1a:'From business need',h1b:'to working product.',hint:'Drag to rotate · hover the icons',eAbout:'About',about:'Turning business needs into reliable digital products — from strategy and analysis to delivery.',c1:'Product strategy',c2:'Business analysis',c3:'Fintech integrations',c4:'Payments',c5:'Transfers',c6:'AI tools',eWork:'Projects',s1:'One tap.',s2:'Ten seconds.',sp:'Is your internet good enough for gaming, video and calls? Measure download, upload and ping for free and get the answer right away.',su:'Start test',nsText:'A free speed test for gaming, video and calls — with game-server ping, a download-time calculator and IP lookup.',t1:'Speed test',t2:'Gaming latency',openNs:'Visit NetSpeed',next:'Next project',prog:'Coming soon',eContact:'Contact',talk1:'Get in',talk2:'touch.',copy:'Copy email',copied:'Email copied ✓'},
+ az:{cmText:'Avtomobilin real xərcini öyrən — modelə görə yanacaq xərci, həmçinin pulsuz kredit, texniki xidmət, elektromobil şarjı və Azərbaycan gömrük kalkulyatorları.',cm1:'Avtomobil xərcləri',cm2:'Kalkulyatorlar',openCm:'CarMetric-ə keç',fsText:'Brauzerdə işləyən 3D uçuş simulyatoru — kompüterdə və ya telefonda Bakı ilə Gəncə arasında uç.',fs1:'Brauzer oyunu',openFs:'FlightSim-i oyna',role:'Product Owner · Biznes Analitik',nAbout:'Haqqımda',nWork:'Layihələr',nContact:'Əlaqə',status:'AI ilə qurulur',h1a:'Biznes ehtiyacından',h1b:'işlək məhsula.',hint:'Fırlatmaq üçün sürüşdürün · ikonlara toxunun',eAbout:'Haqqımda',about:'Biznes ehtiyaclarının etibarlı rəqəmsal məhsullara çevrilməsi — strategiya və analizdən tətbiqə qədər.',c1:'Məhsul strategiyası',c2:'Biznes analizi',c3:'Fintex inteqrasiyaları',c4:'Ödənişlər',c5:'Köçürmələr',c6:'AI alətləri',eWork:'Layihələr',s1:'Bir toxunuş.',s2:'On saniyə.',sp:'İnternetiniz oyun, video və zənglər üçün kifayət edirmi? Yükləmə, göndərmə sürətini və ping-i pulsuz ölçün, cavabı dərhal alın.',su:'Testə başla',nsText:'Oyun, video və zənglər üçün pulsuz sürət testi — oyun serverlərinə ping, yükləmə vaxtı hesablayıcısı və IP yoxlaması ilə.',t1:'Sürət testi',t2:'Oyun gecikməsi',openNs:'NetSpeed-ə keç',next:'Növbəti layihə',prog:'Tezliklə',eContact:'Əlaqə',talk1:'Əlaqə',talk2:'saxlayın.',copy:'Email-i kopyala',copied:'Email kopyalandı ✓'},
+ ru:{cmText:'Узнайте, сколько на самом деле стоит ваш автомобиль — расход топлива по модели, а также бесплатные калькуляторы кредита, обслуживания, зарядки электромобиля и растаможки в Азербайджане.',cm1:'Расходы на авто',cm2:'Калькуляторы',openCm:'Перейти в CarMetric',fsText:'3D-симулятор полётов прямо в браузере — летайте между Баку и Гянджой на компьютере или телефоне.',fs1:'Браузерная игра',openFs:'Играть в FlightSim',role:'Product Owner · Бизнес-аналитик',nAbout:'Обо мне',nWork:'Проекты',nContact:'Контакты',status:'Создаю с AI',h1a:'От бизнес-задачи',h1b:'к рабочему продукту.',hint:'Тяните, чтобы вращать · наведите на иконки',eAbout:'Обо мне',about:'Превращение бизнес-задач в надёжные цифровые продукты — от стратегии и анализа до внедрения.',c1:'Продуктовая стратегия',c2:'Бизнес-анализ',c3:'Финтех-интеграции',c4:'Платежи',c5:'Переводы',c6:'AI-инструменты',eWork:'Проекты',s1:'Одно касание.',s2:'Десять секунд.',sp:'Хватает ли вашего интернета для игр, видео и звонков? Бесплатно измерьте загрузку, отдачу и пинг — и сразу получите ответ.',su:'Начать тест',nsText:'Бесплатный тест скорости для игр, видео и звонков — с пингом до игровых серверов, калькулятором загрузки и проверкой IP.',t1:'Тест скорости',t2:'Игровая задержка',openNs:'Перейти в NetSpeed',next:'Следующий проект',prog:'Скоро',eContact:'Контакты',talk1:'Напишите',talk2:'мне.',copy:'Скопировать email',copied:'Email скопирован ✓'}
 };
 let lang='en';
 const PAGE=document.documentElement.dataset.page||'en',URLS={en:'/',az:'/az/',ru:'/ru/'};
