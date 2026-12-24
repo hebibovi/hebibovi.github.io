@@ -273,14 +273,15 @@ function treeGeos(){if(TREE_G3)return TREE_G3;
     return {pos,N,C,U}};
   const merge=parts=>{let n=0;parts.forEach(p=>n+=p.pos.length);const g=new THREE.BufferGeometry(),A=(k,d)=>{const a=new Float32Array(n/3*d);let o=0;parts.forEach(p=>{a.set(p[k],o);o+=p[k].length});return a};
     g.setAttribute('position',new THREE.BufferAttribute(A('pos',3),3));g.setAttribute('normal',new THREE.BufferAttribute(A('N',3),3));g.setAttribute('color',new THREE.BufferAttribute(A('C',3),3));g.setAttribute('uv',new THREE.BufferAttribute(A('U',2),2));return g};
-  const trunk=(h,r,col)=>{const t=new THREE.CylinderGeometry(r*0.7,r,h,6,1,true);t.translate(0,h/2,0);return part(t,0,0,0,1,1,1,col,0,false)};
+  const trunk=(h,r,col)=>{const t=new THREE.CylinderGeometry(r*0.7,r,h,5,1,true);t.translate(0,h/2,0);return part(t,0,0,0,1,1,1,col,0,false)};
   const LF=[0.36,0.5,0.24],LF2=[0.30,0.45,0.2],BR=[0.42,0.32,0.24];
   // enli yarpaqlı: əsas tac + 3 kiçik topa (vahid ölçü: hündürlük ~2)
   const ico=d=>new THREE.IcosahedronGeometry(1,d);
-  const broad=merge([trunk(0.95,0.045,BR),part(ico(1),0,1.2,0,0.66,0.56,0.66,LF,0.16,true),part(ico(1),0.36,1.02,0.14,0.4,0.34,0.4,LF2,0.14,true),
-    part(ico(1),-0.3,1.48,-0.18,0.42,0.36,0.42,[0.4,0.55,0.27],0.14,true)]);
+  // az üçbucaqlı (~70): ikosaedr topalar, hamar ellipsoid normallar formanı yumru göstərir
+  const broad=merge([trunk(0.95,0.045,BR),part(ico(0),0,1.2,0,0.66,0.56,0.66,LF,0.12,true),part(ico(0),0.36,1.02,0.14,0.4,0.34,0.4,LF2,0.1,true),
+    part(ico(0),-0.3,1.48,-0.18,0.42,0.36,0.42,[0.4,0.55,0.27],0.1,true)]);
   // sərv: dar, hündür, sivri
-  const cyp=merge([trunk(0.35,0.035,BR),part(ico(1),0,1.05,0,0.24,0.95,0.24,[0.2,0.36,0.16],0.14,true),part(ico(0),0,1.7,0,0.14,0.35,0.14,[0.22,0.38,0.17],0.15,true)]);
+  const cyp=merge([trunk(0.35,0.035,BR),part(ico(0),0,1.05,0,0.24,0.95,0.24,[0.2,0.36,0.16],0.1,true),part(ico(0),0,1.7,0,0.14,0.35,0.14,[0.22,0.38,0.17],0.15,true)]);
   return TREE_G3=[broad,cyp]}
 function treeMat(){if(TREE_M3)return TREE_M3;
   const t=gxTex(128,128,(x,w,h)=>{x.fillStyle='#d8d8d8';x.fillRect(0,0,w,h);const R=mulberry(9);   // yarpaq dənəsi (boz → rəngi vertex verir)
@@ -309,7 +310,11 @@ function buildTrees(c){const n=c.trees.length/3;if(!n)return null;
     const r2=hash2(z*1.7,x*0.3),ty=r2<0.22?1:0,m=ms[ty],k=cnt[ty]++,wk=ty?1:(0.8+hash2(x*2.1,z)*0.6),hk=ty?1.3:(0.7+r2*0.5);
     p.set(x-c.x,fixH(x,z,c.trees[i*3+2])-0.2,z-c.z);q.setFromAxisAngle(ax,r*6.28);sc.set(s*wk,s*hk,s*wk);mt.compose(p,q,sc);m.setMatrixAt(k,mt);
     tcol.setHSL(0.07+r*0.12,0.35,0.42+r2*0.18);tcol.r=0.8+tcol.r*0.4;tcol.g=0.8+tcol.g*0.4;tcol.b=0.8+tcol.b*0.4;m.setColorAt(k,tcol)}   // hər ağac bir az fərqli çalar (sarımtıl/göyümtül)
-  const g=new THREE.Group();ms.forEach((m,i)=>{m.count=cnt[i];m.position.set(c.x,0,c.z);if(cnt[i])g.add(m)});scene.add(g);return g}
+  let ys=0;for(let i=0;i<n;i++)ys+=c.trees[i*3+2];ys/=n;
+  const g=new THREE.Group();ms.forEach((m,i)=>{m.count=cnt[i];m.position.set(c.x,0,c.z);if(!cnt[i])return;
+    // ekrandan kənar çanklar çəkilmir: GPU buferləri ortaq, yalnız sərhəd sferası çanka aiddir
+    const gg=new THREE.BufferGeometry();for(const k in m.geometry.attributes)gg.setAttribute(k,m.geometry.attributes[k]);
+    gg.boundingSphere=new THREE.Sphere(new THREE.Vector3(0,ys,0),CH*0.75+40);m.geometry=gg;m.frustumCulled=true;g.add(m)});scene.add(g);return g}
 // Hər kadr: kameraya yaxın çankları qur/göstər, uzaqları gizlət və ya sil. Bir kadrda ən çox bir ağır iş.
 function cityUpdate(cam){
   if(!CITY.ready||!scene)return;const now=performance.now();if(now-CITY.t<120)return;CITY.t=now;

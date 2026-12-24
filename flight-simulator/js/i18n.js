@@ -154,6 +154,7 @@ Sürətlənir...|Accelerating...|Hızlanıyor...|Разгон...
 Burun qalxır!|Rotate!|Burun kalkıyor!|Подъём носа!
 Yerdə şassi yığıla bilməz|Gear can't be retracted on the ground|Yerde iniş takımı toplanamaz|На земле шасси не убрать
 Spoylerlər enişdə özü açılır|Spoilers deploy by themselves on landing|Spoyler inişte kendiliğinden açılır|Спойлеры выпускаются сами при посадке
+Qrafika avtomatik azaldıldı (*) · Ayarlardan dəyişmək olar|Graphics lowered automatically ({1}) · change it in Settings|Grafik otomatik düşürüldü ({1}) · Ayarlardan değiştirilebilir|Графика снижена автоматически ({1}) · можно изменить в настройках
 Şassini yığ: GEAR düyməsi (G)|Retract the gear: GEAR button (G)|İniş takımını topla: GEAR düğmesi (G)|Уберите шасси: кнопка GEAR (G)
 ⚠ Şassini burax: GEAR düyməsi (G)|⚠ Lower the gear: GEAR button (G)|⚠ İniş takımını indir: GEAR düğmesi (G)|⚠ Выпустите шасси: кнопка GEAR (G)
 Şassi buraxılmamışdı! Enişdən əvvəl GEAR düyməsini (G) bas.|The gear was up! Press GEAR (G) before landing.|İniş takımı açık değildi! İnişten önce GEAR (G) düğmesine bas.|Шасси не выпущены! Нажмите GEAR (G) перед посадкой.
@@ -238,18 +239,19 @@ const I18_OBS=new MutationObserver(ms=>{for(const m of ms){if(m.type==='characte
 function setLang(l){if(!LANGS[l])return;LANG=l;try{localStorage.setItem('fsLang',l)}catch(e){}trAll();setRender()}
 
 // ---- Qrafika keyfiyyəti ----
-const GFX_P={low:{dpr:1,shadow:1024,tree:2500,treeDens:0.5,tiles:220},med:{dpr:1.5,shadow:2048,tree:4500,treeDens:0.8,tiles:320},high:{dpr:2,shadow:4096,tree:6000,treeDens:1,tiles:560}};
+const GFX_P={low:{dpr:1,dmin:0.6,shadow:1024,tree:1300,treeDens:0.3,tiles:130},med:{dpr:1.35,dmin:0.75,shadow:2048,tree:2300,treeDens:0.5,tiles:220},high:{dpr:2,dmin:1,shadow:4096,tree:3600,treeDens:0.75,tiles:480}};
 let GFXQ=null;
 function gfxSet(q,first){if(!GFX_P[q])q='med';try{localStorage.setItem('fsGfx',q)}catch(e){}GFXQ=Object.assign({q},GFX_P[q]);
   if(typeof FAR_TREE!=='undefined')FAR_TREE=GFXQ.tree;
-  if(typeof DPR!=='undefined'){DPR.max=Math.min(devicePixelRatio||1,GFXQ.dpr);DPR.v=Math.min(DPR.v||DPR.max,DPR.max);if(!first&&typeof renderer!=='undefined'){renderer.setPixelRatio(DPR.v)}}
+  if(typeof DPR!=='undefined'){DPR.max=Math.min(devicePixelRatio||1,GFXQ.dpr);DPR.min=Math.min(DPR.max,GFXQ.dmin);DPR.v=Math.min(DPR.v||DPR.max,DPR.max);if(!first&&typeof renderer!=='undefined'){renderer.setPixelRatio(DPR.v)}}
   // ağac sıxlığı dəyişəndə hazır ağac çankları yenidən qurulsun
   if(!first&&typeof CITY!=='undefined'&&CITY.cities)for(const C of CITY.cities)for(const c of C.chunks.values())if(c.mTree){c.mTree.parent&&c.mTree.parent.remove(c.mTree);c.mTree=null}
   setRender()}
-(()=>{let q=null;try{q=localStorage.getItem('fsGfx')}catch(e){}const mob=/Mobi|Android|iPhone|iPad/i.test(navigator.userAgent);gfxSet(q||(mob?'med':'high'),true)})();
+(()=>{let q=null;try{q=localStorage.getItem('fsGfx')}catch(e){}const mob=/Mobi|Android|iPhone|iPad/i.test(navigator.userAgent),weak=(navigator.deviceMemory&&navigator.deviceMemory<=4)||(navigator.hardwareConcurrency&&navigator.hardwareConcurrency<=4);
+  gfxSet(q||(mob?(weak?'low':'med'):'high'),true)})();
 
 // ---- Ayarlar paneli (başlanğıc ekranı + menyu) ----
-function setRender(){document.querySelectorAll('.setGfx .fc').forEach(c=>{c.classList.toggle('on',c.dataset.v===GFXQ.q);c.onclick=()=>gfxSet(c.dataset.v)});
+function setRender(){document.querySelectorAll('.setGfx .fc').forEach(c=>{c.classList.toggle('on',c.dataset.v===GFXQ.q);c.onclick=()=>{try{localStorage.setItem('fsGfxU','1')}catch(e){}gfxSet(c.dataset.v)}});
   document.querySelectorAll('.setLang .fc').forEach(c=>{c.classList.toggle('on',c.dataset.v===LANG);c.onclick=()=>setLang(c.dataset.v)})}
 function spSettings(on){const el=document.getElementById('spSet');if(el){el.classList.toggle('on',on);setRender()}}
 document.addEventListener('DOMContentLoaded',()=>{trAll();I18_OBS.observe(document.body,{subtree:true,childList:true,characterData:true});setRender()});

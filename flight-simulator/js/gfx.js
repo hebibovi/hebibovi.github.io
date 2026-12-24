@@ -436,7 +436,7 @@ function gxMask(A,hl,hw,px){
   const d=x.getImageData(0,0,W,H).data;return {W,H,px,hl,hw,ok:(u,v)=>{const i=Math.floor(v/px)*W+Math.floor(u/px);return i>=0&&i<W*H&&d[i*4]>128},
     w2:(lu,lv)=>({x:A.cx+ax*(lu-hl)-az*(lv-hw),z:A.cz+az*(lu-hl)+ax*(lv-hw)})}}
 function gxGrassTex(){if(GX.gTex)return GX.gTex;
-  GX.gTex=gxTex(512,512,(x,w,h)=>{x.fillStyle='#6f8a3c';x.fillRect(0,0,w,h);
+  GX.gTex=gxTex(512,512,(x,w,h)=>{x.fillStyle='#7c8746';x.fillRect(0,0,w,h);
     for(let i=0;i<9000;i++){const l=28+Math.random()*26;x.strokeStyle=`hsl(${70+Math.random()*30},${35+Math.random()*25}%,${l}%)`;x.lineWidth=1+Math.random();const X=Math.random()*w,Y=Math.random()*h;x.beginPath();x.moveTo(X,Y);x.lineTo(X+(Math.random()-0.5)*4,Y-3-Math.random()*6);x.stroke()}
     for(let i=0;i<40;i++){x.fillStyle=`rgba(${120+Math.random()*40},${110+Math.random()*30},60,.18)`;x.beginPath();x.arc(Math.random()*w,Math.random()*h,10+Math.random()*30,0,7);x.fill()}});
   GX.tTex=gxTex(128,128,(x,w,h)=>{x.clearRect(0,0,w,h);for(let i=0;i<55;i++){const X=10+Math.random()*108,l=30+Math.random()*30;x.strokeStyle=`hsl(${68+Math.random()*35},${40+Math.random()*25}%,${l}%)`;x.lineWidth=2+Math.random()*2;
@@ -451,7 +451,7 @@ function gxGrass(A){
   mat.onBeforeCompile=sh=>{sh.uniforms.gRep={value:new THREE.Vector2(2*hl/9,2*hw/9)};sh.uniforms.gSize={value:new THREE.Vector2(2*hl,2*hw)};
     sh.fragmentShader='uniform vec2 gRep;uniform vec2 gSize;\n'+sh.fragmentShader.replace('#include <map_fragment>',
       `vec4 texelColor=texture2D(map,vUv*gRep);texelColor=mapTexelToLinear(texelColor);vec4 t2=texture2D(map,vUv*gRep*0.13+0.37);diffuseColor*=mix(texelColor,t2,0.35);
-       vec2 e=min(vUv,1.0-vUv)*gSize;diffuseColor.a*=clamp(min(e.x,e.y)/350.0,0.0,1.0);`)};
+       vec2 e=min(vUv,1.0-vUv)*gSize;diffuseColor.a*=0.78*clamp(min(e.x,e.y)/650.0,0.0,1.0);`)};
   const m=new THREE.Mesh(geo,mat);m.position.set(A.cx,A.elev+0.035,A.cz);m.rotation.y=Math.atan2(-A.ux,-A.uz)+Math.PI/2;m.renderOrder=-1;m.receiveShadow=true;scene.add(m);
   // Yerləşmə yoxlaması: PlaneGeometry rotation ilə maska oxlarının uyğunluğu
   // 2) Ot kolları (instanced, külək) — 300 m-lik çanklarda, yaxında görünür
@@ -515,6 +515,7 @@ function gxMarkings(A){
 function gxTreeOk(x,z){for(const A of Object.values(AIRPORTS)){const G=A.gmask;if(!G)continue;
     const rx=x-A.cx,rz=z-A.cz,u=rx*A.ux+rz*A.uz+G.hl,v=-rx*A.uz+rz*A.ux+G.hw;
     if(u<-60||v<-60||u>2*G.hl+60||v>2*G.hw+60)continue;
+    return false;   // aeroport ərazisində (perimetr içində) ağac olmur
     if(Math.abs(v-G.hw)<A.wid/2+150&&u>G.hl-A.len/2-400&&u<G.hl+A.len/2+400)return false;   // zolaq zolağı (strip)
     for(const [du,dv] of [[0,0],[45,0],[-45,0],[0,45],[0,-45],[32,32],[-32,32],[32,-32],[-32,-32]]){const uu=u+du,vv=v+dv;
       if(uu>=0&&vv>=0&&uu<2*G.hl&&vv<2*G.hw&&!G.M.ok(uu,vv))return false}}

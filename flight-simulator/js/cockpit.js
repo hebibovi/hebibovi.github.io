@@ -12,6 +12,24 @@ function ckBtn(x,px,py,w,h,top,bot,lt,lb){const g=x.createLinearGradient(px,py,p
 function ckPanelBg(x,w,h,c){x.fillStyle=c||'#56636f';x.fillRect(0,0,w,h);for(let i=0;i<w*h/30;i++){x.fillStyle=`rgba(${Math.random()<0.5?0:255},${Math.random()<0.5?0:255},255,${Math.random()*0.035})`;x.fillRect(Math.random()*w,Math.random()*h,2,2)}}
 function ckScrew(x,px,py,r){x.fillStyle='#2a3036';x.beginPath();x.arc(px,py,r,0,7);x.fill();x.strokeStyle='#8a949e';x.lineWidth=1;x.beginPath();x.moveTo(px-r*0.7,py);x.lineTo(px+r*0.7,py);x.stroke()}
 
+// Pəncərə çərçivəsi: 4 küncün müstəvisində xarici çoxbucaq (margin qədər böyük) və yumru künclü deşik (inset qədər içəri), qalınlıq + faska
+function ckOffset(P,d){const n=P.length,L=[];for(let i=0;i<n;i++){const a=P[i],b=P[(i+1)%n],ex=b.x-a.x,ey=b.y-a.y,l=Math.hypot(ex,ey)||1,nx=ey/l,ny=-ex/l;L.push([a.x+nx*d,a.y+ny*d,ex,ey])}
+  const out=[];for(let i=0;i<n;i++){const A=L[(i+n-1)%n],B=L[i],den=A[2]*B[3]-A[3]*B[2];if(Math.abs(den)<1e-9){out.push(new THREE.Vector2(B[0],B[1]));continue}
+    const t=((B[0]-A[0])*B[3]-(B[1]-A[1])*B[2])/den;out.push(new THREE.Vector2(A[0]+A[2]*t,A[1]+A[3]*t))}return out}
+function ckLiner(g,c4,margin,inset,rad,mat){
+  const o=c4[0],ex=c4[1].clone().sub(o).normalize(),n=new THREE.Vector3().crossVectors(ex,c4[3].clone().sub(o)).normalize(),ey=new THREE.Vector3().crossVectors(n,ex);
+  let P=c4.map(p=>{const d=p.clone().sub(o);return new THREE.Vector2(d.dot(ex),d.dot(ey))});
+  let ar=0;for(let i=0;i<4;i++){const a=P[i],b=P[(i+1)%4];ar+=a.x*b.y-b.x*a.y}if(ar<0)P=P.reverse();   // CCW: müsbət offset xaricə
+  const O=ckOffset(P,margin),I=ckOffset(P,-inset);   // CCW-də sağ normal xaricə baxır: + böyüdür, − kiçildir
+  const sh=new THREE.Shape(O),hole=new THREE.Path();
+  for(let i=0;i<4;i++){const p=I[i],a=I[(i+3)%4],b=I[(i+1)%4],da=a.clone().sub(p),db=b.clone().sub(p),r=Math.min(rad,da.length()*0.45,db.length()*0.45);
+    const p1=p.clone().add(da.normalize().multiplyScalar(r)),p2=p.clone().add(db.normalize().multiplyScalar(r));i?hole.lineTo(p1.x,p1.y):hole.moveTo(p1.x,p1.y);hole.quadraticCurveTo(p.x,p.y,p2.x,p2.y)}
+  sh.holes.push(hole);
+  const geo=new THREE.ExtrudeGeometry(sh,{depth:0.02,bevelEnabled:true,bevelThickness:0.012,bevelSize:0.014,bevelSegments:2,curveSegments:5});
+  // kokpitin içinə doğru: normal mərkəzə baxmırsa çevir
+  const cen=new THREE.Vector3(0,0.1,0);let nn=n.clone();if(nn.dot(cen.clone().sub(o))<0)nn.negate();
+  geo.applyMatrix4(new THREE.Matrix4().makeBasis(ex,ey,n));
+  const m=new THREE.Mesh(geo,mat);m.position.copy(o).addScaledVector(nn,0.012);g.add(m);return m}
 function buildCockpit(){
   const g=new THREE.Group();
   const M=(c,o,e)=>{const m=new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:0.82,metalness:0.05},o||{}));m.emissive=new THREE.Color(c).multiplyScalar(e==null?0.32:e);return m};
@@ -93,6 +111,7 @@ function buildCockpit(){
   beam(V(-1.06,-0.11,-0.94),V(1.06,-0.11,-0.94),0.05,0.09,dark);
   beam(V(-0.96,0.43,-0.53),V(0.96,0.43,-0.53),0.1,0.08,frame);
   const glass=new THREE.MeshBasicMaterial({color:0xb8d4e6,transparent:true,opacity:0.06,depthWrite:false,side:THREE.DoubleSide});
+  const liner=M(0x5d6670,{roughness:0.7,side:THREE.DoubleSide},0.22);
   [-1,1].forEach(s=>{
     beam(V(s*1.06,-0.12,-0.92),V(s*0.96,0.43,-0.52),0.09,0.06,frame);
     beam(V(s*1.25,-0.1,-0.35),V(s*1.16,0.43,-0.2),0.08,0.06,frame);
@@ -102,6 +121,10 @@ function buildCockpit(){
     quad([V(s*0.03,-0.11,-0.975),V(s*1.04,-0.105,-0.93),V(s*0.96,0.425,-0.525),V(s*0.03,0.42,-0.56)],glass);
     quad([V(s*1.07,-0.1,-0.9),V(s*1.25,-0.1,-0.35),V(s*1.16,0.43,-0.2),V(s*0.97,0.43,-0.52)],glass);
     quad([V(s*1.25,-0.1,-0.33),V(s*1.25,-0.1,0.48),V(s*1.16,0.43,0.48),V(s*1.16,0.43,-0.2)],glass);
+    // qəlibli pəncərə çərçivəsi (liner): qalın, yumru künclü, kənarı fasonlu — real kokpitdəki kimi
+    ckLiner(g,[V(s*0.03,-0.11,-0.975),V(s*1.04,-0.105,-0.93),V(s*0.96,0.425,-0.525),V(s*0.03,0.42,-0.56)],0.13,0.045,0.08,liner);
+    ckLiner(g,[V(s*1.07,-0.1,-0.9),V(s*1.25,-0.1,-0.35),V(s*1.16,0.43,-0.2),V(s*0.97,0.43,-0.52)],0.12,0.06,0.08,liner);
+    ckLiner(g,[V(s*1.25,-0.1,-0.33),V(s*1.25,-0.1,0.48),V(s*1.16,0.43,0.48),V(s*1.16,0.43,-0.2)],0.12,0.16,0.09,liner);
     // silgəc (çölündə, park vəziyyəti)
     const wp=new THREE.Group();wp.position.set(s*0.5,-0.1,-1.01);wp.rotation.z=s*0.08;g.add(wp);box(0.62,0.012,0.012,knob,-s*0.31,0.01,0,wp);box(0.5,0.02,0.006,dark,-s*0.33,0.024,-0.004,wp);
     const pv=new THREE.Mesh(new THREE.CylinderGeometry(0.018,0.022,0.03,12),knob);pv.rotation.x=Math.PI/2;wp.add(pv);

@@ -26,8 +26,9 @@ canvas{display:block}
 #joy{position:fixed;left:24px;bottom:24px;width:140px;height:140px;border-radius:50%;background:rgba(12,16,22,.4);border:1px solid rgba(255,255,255,.25);z-index:4}
 #knob{position:absolute;left:45px;top:45px;width:50px;height:50px;border-radius:50%;background:rgba(255,255,255,.85);box-shadow:0 2px 10px #0008}
 #thr{position:fixed;right:24px;bottom:24px;width:56px;height:180px;border-radius:8px;background:rgba(12,16,22,.45);border:1px solid rgba(255,255,255,.25);z-index:4}
+#thr .det{position:absolute;left:-6px;width:8px;height:2px;background:rgba(255,255,255,.8);pointer-events:none}#thr .det b{position:absolute;right:11px;top:-6px;font-size:8.5px;font-weight:700;opacity:.8;font-style:normal;white-space:nowrap;text-shadow:0 1px 2px #000}
 #thrFill{position:absolute;left:4px;right:4px;bottom:4px;background:linear-gradient(#00d4ff,#0077ff);border-radius:5px}
-#thrLbl{position:absolute;top:-20px;width:100%;text-align:center;font-size:11px;font-weight:600}
+#thrLbl{position:absolute;top:-22px;left:50%;transform:translateX(-50%);white-space:nowrap;text-align:center;font-size:11px;font-weight:700;text-shadow:0 1px 3px #000}
 #gearBtn{position:fixed;right:94px;bottom:76px;width:64px;height:44px;border-radius:8px;background:rgba(12,16,22,.55);border:1px solid rgba(255,255,255,.25);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;z-index:4;user-select:none;touch-action:manipulation}
 #gearBtn.dn{background:rgba(20,140,60,.6)}#gearBtn.tr{background:rgba(220,120,0,.7)}#gearBtn.warn{background:rgba(220,30,30,.85)}
 canvas{touch-action:none}
@@ -278,7 +279,7 @@ body.spl #menu .scr,body.spl .ver,body.spl #heroCap{visibility:hidden}
 <canvas id="pfd" width="340" height="180" class="glass"></canvas>
 <canvas id="nd" width="200" height="200" class="glass"></canvas>
 <div id="joy"><div id="knob"></div></div>
-<div id="thr"><div id="thrLbl">THR 0%</div><div id="thrFill"></div></div>
+<div id="thr"><div id="thrLbl">THR 0%</div><div id="thrFill"></div><i class="det" style="bottom:calc(100% - 4px)"><b>TO</b></i><i class="det" style="bottom:65%"><b>CL</b></i><i class="det" style="bottom:4px"><b>IDLE</b></i></div>
 <div id="brake">BRAKE</div>
 <div id="gearBtn" class="dn">GEAR ▼</div>
 <div id="flapBtn" class="cbtn"><small>FLAPS</small><b>A·0</b></div>
@@ -555,9 +556,11 @@ const sel={ap:'GYD',start:null,ac:'A320',tab:'rw'};
 const renderer=new THREE.WebGLRenderer({antialias:true,logarithmicDepthBuffer:true});
 const MOBILE=/Mobi|Android|iPhone|iPad/i.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Mac/.test(navigator.platform));
 // Adaptiv keyfiyyət: kadr vaxtına görə piksel sıxlığı avtomatik dəyişir (zəif telefonda axıcı, güclüdə kəskin)
-const DPR={max:Math.min(devicePixelRatio||1,2),min:1,v:0,acc:0,n:0,good:0,t:0};DPR.v=MOBILE?Math.min(DPR.max,1.5):DPR.max;
+const DPR={max:Math.min(devicePixelRatio||1,2),min:1,v:0,acc:0,n:0,good:0,bad:0,t:0};DPR.v=MOBILE?Math.min(DPR.max,1.5):DPR.max;
 renderer.setPixelRatio(DPR.v);
 function dprTick(dt){if(document.hidden||dt<=0||dt>0.5)return;DPR.acc+=dt;DPR.n++;if(DPR.acc<2)return;const avg=DPR.acc/DPR.n;DPR.acc=DPR.n=0;
+  // ən aşağı təsvirdə də FPS < 30 qalırsa (və oyunçu özü seçməyibsə) qrafika bir pillə aşağı düşür
+  if(avg>1/30&&DPR.v<=DPR.min+0.01&&running&&!loading){if(++DPR.bad>=3&&typeof GFXQ!=='undefined'&&GFXQ.q!=='low'&&lsGet('fsGfxU')!=='1'){DPR.bad=0;gfxSet(GFXQ.q==='high'?'med':'low');flashTip('Qrafika avtomatik azaldıldı ('+GFXQ.q+') · Ayarlardan dəyişmək olar')}}else DPR.bad=0;
   let v=DPR.v;if(avg>1/42){v=Math.max(DPR.min,v-0.25);DPR.good=0}else if(avg<1/57){if(++DPR.good>=3){v=Math.min(DPR.max,v+0.25);DPR.good=0}}else DPR.good=0;
   if(v!==DPR.v){DPR.v=v;renderer.setPixelRatio(v);renderer.setSize(innerWidth,innerHeight)}}
 renderer.setSize(innerWidth,innerHeight);
@@ -1292,11 +1295,14 @@ function fitModel(src,A,known){
   if(!known){
     // GLB üçün naviqasiya işıqları qanad uclarında, mayak gövdə üstündə
     const nl=(c,v,r)=>{const m=new THREE.Mesh(new THREE.SphereGeometry(r||0.25,8,6),new THREE.MeshBasicMaterial({color:c}));m.position.copy(v);g.add(m);return m};
-    const tip=s=>{const q=fin.filter(p=>p.x*s>A.S*0.47);const v=new THREE.Vector3(s*A.S/2,0,0);if(q.length){v.y=q.reduce((a,p)=>a+p.y,0)/q.length;v.z=q.reduce((a,p)=>a+p.z,0)/q.length}return v};
-    const tl=tip(-1),tr=tip(1);nl(0xff2222,tl);nl(0x22ff44,tr);
+    // qanad ucu: winglet/sharklet-in yuxarısı yox, qanad səviyyəsindəki ən uc nöqtə; işıq səthə oturur (bir az içəri)
+    const tip=s=>{const q=fin.filter(p=>p.x*s>A.S*0.44);const v=new THREE.Vector3(s*A.S*0.49,0,0);if(!q.length)return v;
+      const ys=q.map(p=>p.y).sort((a,b)=>a-b),yc=ys[Math.floor(ys.length*0.3)],low=q.filter(p=>p.y<=yc+0.25);
+      const b=low.reduce((m,p)=>p.x*s>m.x*s?p:m,low[0]);v.set(b.x-s*0.12,b.y+0.05,b.z);return v};
+    const tl=tip(-1),tr=tip(1);nl(0xff2222,tl,0.13);nl(0x22ff44,tr,0.13);
     let topY=-yOff+A.H*0.4;fin.forEach(p=>{if(Math.abs(p.x)<1.5&&Math.abs(p.z)<A.L*0.08)topY=Math.max(topY,p.y)});
-    ud.beacon=nl(0xff3333,new THREE.Vector3(0,topY+0.15,0),0.3);
-    ud.strobe=[nl(0xffffff,tl.clone().add(new THREE.Vector3(-0.2,0,0.3))),nl(0xffffff,tr.clone().add(new THREE.Vector3(0.2,0,0.3)))];
+    ud.beacon=nl(0xff3333,new THREE.Vector3(0,topY+0.05,0),0.16);
+    ud.strobe=[nl(0xffffff,tl.clone().add(new THREE.Vector3(0.05,0,0.35)),0.12),nl(0xffffff,tr.clone().add(new THREE.Vector3(-0.05,0,0.35)),0.12)];
     const ll=new THREE.SpotLight(0xfff4d6,3,900,0.35,0.5);ll.position.set(0,-yOff+A.H*0.2,-A.L/2+4);const llt=new THREE.Object3D();llt.position.set(0,-40,-A.L/2-200);g.add(ll,llt);ll.target=llt;ud.land=ll;
     // Şassi adları ilə tapıla bilirsə gizlədilir, yoxdursa həmişə görünür
     if(gs){const G=buildGear(A,gs,fin,yOff);g.add(G.g);ud.setGear=G.set;ud.gearTick=G.tick;ud.gearG=G.g;ud.flapFn=buildFlaps(A,gs,fin,g,src)}
@@ -1732,13 +1738,18 @@ joy.addEventListener('pointermove',e=>{if(e.pointerId===jid)moveJoy(e)});
 const joyUp=()=>{jid=null;input.x=0;input.y=0;centerKnob()};
 joy.addEventListener('pointerup',joyUp);joy.addEventListener('pointercancel',joyUp);
 function moveJoy(e){const r=joy.getBoundingClientRect(),c=r.width/2,rad=c-20,k=knob.offsetWidth;let dx=(e.clientX-r.left-c)/rad,dy=(e.clientY-r.top-c)/rad;const l=Math.hypot(dx,dy);if(l>1){dx/=l;dy/=l}
-  const dz=v=>Math.abs(v)<0.12?0:Math.sign(v)*(Math.abs(v)-0.12)/0.88;input.x=dz(dx);input.y=dz(dy);knob.style.left=(c-k/2-1+dx*rad)+'px';knob.style.top=(c-k/2-1+dy*rad)+'px'}
+  const dz=v=>Math.abs(v)<0.1?0:Math.sign(v)*Math.pow((Math.abs(v)-0.1)/0.9,1.6);   // ölü zona + expo: kiçik hərəkət dəqiq, kənar tam
+  input.x=dz(dx);input.y=dz(dy);knob.style.left=(c-k/2-1+dx*rad)+'px';knob.style.top=(c-k/2-1+dy*rad)+'px'}
 const thr=document.getElementById('thr');
 let tid=null;
 thr.addEventListener('pointerdown',e=>{tid=e.pointerId;thr.setPointerCapture(tid);setThr(e)});
 thr.addEventListener('pointermove',e=>{if(e.pointerId===tid)setThr(e)});
 thr.addEventListener('pointerup',()=>tid=null);thr.addEventListener('pointercancel',()=>tid=null);
-function setThr(e){const r=thr.getBoundingClientRect();input.thr=Math.min(1,Math.max(0,1-(e.clientY-r.top)/r.height));st&&(st.manThr=performance.now())}
+// qaz pillələri (IDLE · CL · TO/GA): yaxınlaşanda yapışır, telefon yüngül titrəyir
+const THR_DET=[0,0.65,1];let thrDet=-1;
+function setThr(e){const r=thr.getBoundingClientRect();let v=Math.min(1,Math.max(0,1-(e.clientY-r.top)/r.height));
+  const d=THR_DET.findIndex(q=>Math.abs(v-q)<0.045);if(d>=0){v=THR_DET[d];if(d!==thrDet&&navigator.vibrate)try{navigator.vibrate(8)}catch(_){}}thrDet=d;
+  input.thr=v;st&&(st.manThr=performance.now())}
 const brk=document.getElementById('brake');
 brk.addEventListener('pointerdown',()=>input.brake=true);
 brk.addEventListener('pointerup',()=>input.brake=false);
