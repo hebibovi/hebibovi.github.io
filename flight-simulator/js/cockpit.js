@@ -120,6 +120,12 @@ function buildCockpit(){
 
   // ---- Tavan + overhead panel ----
   box(2.5,0.05,1.6,wall,0,0.53,0.15);
+  // Tam bağlı tavan qabığı: ön şüşənin üstü, yan pəncərələrin üstü və tavan arasında heç bir boşluq qalmır (yuxarı baxanda göy görünmürdü)
+  const wallD=wall.clone();wallD.side=THREE.DoubleSide;
+  box(2.75,0.06,2.4,wall,0,0.64,0.15);                       // əsas tavan qabığı
+  box(2.7,0.2,0.42,wall,0,0.54,-0.74);                        // ön qaş (şüşənin üst kənarından tavana)
+  [-1,1].forEach(s=>{box(0.22,0.22,2.3,wall,s*1.25,0.54,0.2);  // yan qaşlar
+    quad([V(s*0.96,0.44,-0.53),V(s*1.16,0.44,-0.2),V(s*1.16,0.66,-0.2),V(s*0.96,0.66,-0.53)],wallD)});
   {const oh=new THREE.Group();oh.position.set(0,0.47,0.02);oh.rotation.x=Math.PI/2-0.25;g.add(oh);
    rb(1.02,1.08,0.06,0.02,panel,0,0,0.03,oh);
    const ot=ckStatic(1024,1024,(x,w,h)=>{ckPanelBg(x,w,h);x.textAlign='center';

@@ -1831,7 +1831,7 @@ function checkLoaded(){
     // Kokpit və bütün materialların şeyderləri indi qurulur → sonra kamera dəyişəndə donma olmur
     try{if(!cockpit&&typeof buildCockpit==='function'){cockpit=buildCockpit();scene.add(cockpit);drawCkScreens();ckND()}
       cockpit.visible=true;cockpit.position.copy(camera.position);cockpit.quaternion.copy(camera.quaternion);cockpit.translateZ(-1.5);cockpit.updateMatrixWorld(true);
-      acEnvRefresh();renderer.compile(scene,camera);renderer.render(scene,camera);cockpit.visible=false}catch(e){}tkoBtn.textContent=st.taxi?'PUSHBACK ▶':'TAKEOFF ▲';tkoBtn.style.display=st.taxi&&st.taxi.stage!=='ready'?'none':'block';
+      acEnvRefresh();renderer.compile(scene,camera);renderer.render(scene,camera);gpuWarm(null);cockpit.visible=false}catch(e){}tkoBtn.textContent=st.taxi?'PUSHBACK ▶':'TAKEOFF ▲';tkoBtn.style.display=st.taxi&&st.taxi.stage!=='ready'?'none':'block';
   }
 }
 function showMenu(){if(starting)return;running=false;vxStop();if(SND.ctx&&SND.ctx.suspend)SND.ctx.suspend();if(taxiLine&&scene){scene.remove(taxiLine);taxiLine=null}loading=false;tkoBtn.style.display='none';document.getElementById('load').style.display='none';document.getElementById('menu').style.display='flex';mGo('home');document.getElementById('msg').style.display='none'}
@@ -2048,8 +2048,8 @@ function updPlane(dt){
    const S=sun.shadow.camera,tx=(S.right-S.left)/sun.shadow.mapSize.x,d=sunVec,u=_v1.set(0,1,0).cross(d).normalize(),v=_v2.copy(d).cross(u).normalize();
    const c=_v3.set(st.x,st.y,st.z),cu=c.dot(u),cv=c.dot(v);c.addScaledVector(u,Math.round(cu/tx)*tx-cu).addScaledVector(v,Math.round(cv/tx)*tx-cv);
    sun.target.position.copy(c);sun.position.copy(c).addScaledVector(d,1000);
-   // Yüksəklikdə kölgə xəritəsi hər kadr yenilənmir (yerdə kölgəni görən yoxdur) → GPU yükü azalır
-   renderer.shadowMap.autoUpdate=agl<1500||frameNo%20===0}
+   // Kölgə hər kadr yenilənir: hündürlükdə kölgə kamerasına yalnız təyyarə düşür (ucuz). Hər 20 kadrda bir yeniləmə dövri sıçrayış yaradırdı.
+   renderer.shadowMap.autoUpdate=true}
 }
 let smoke=[];
 const smokeMat=new THREE.MeshLambertMaterial({color:0xdddddd,transparent:true,opacity:0.6,depthWrite:false});
@@ -2059,15 +2059,31 @@ function updSmoke(dt){smoke=smoke.filter(m=>{m.userData.life+=dt;const L=m.userD
 
 const camPos=new THREE.Vector3(),C_ON=new THREE.Color(0xffffff),C_DIM=new THREE.Color(0x99916b),APL=[];
 let last=performance.now(),last0=0,hudT=0,pfdT=0;
+// GPU-ya əvvəlcədən yükləmə: obyektlər ilk dəfə kadra girəndə həndəsə/tekstur yüklənməsi donma yaradır (kamera fırlananda).
+// Yeni obyektlər gizli 16x16 hədəfə bir dəfə çəkilir → sonra kadra girəndə heç nə yüklənmir. Proqram açarı eyni qalır (eyni encoding).
+let WARM_RT=null,warmN=0;
+function gpuWarm(roots){if(!scene||!camera)return;
+  if(!WARM_RT){WARM_RT=new THREE.WebGLRenderTarget(16,16);WARM_RT.texture.encoding=renderer.outputEncoding}
+  const hid=[],fc=[],vis=[];
+  if(roots){const R=new Set(roots);for(const c of scene.children){if(R.has(c)||c.isLight||c===plane||!c.visible)continue;let L=false;c.traverse(o=>{if(o.isLight)L=true});if(!L){c.visible=false;hid.push(c)}}}
+  (roots||[scene]).forEach(r=>r.traverse(o=>{if(o.isLight)return;if(o.frustumCulled){o.frustumCulled=false;fc.push(o)}if(!o.visible&&(o.isMesh||o.isLine||o.isPoints)){o.visible=true;vis.push(o)}}));
+  const L=camera.layers.mask,rt=renderer.getRenderTarget(),au=renderer.shadowMap.autoUpdate;camera.layers.enableAll();renderer.shadowMap.autoUpdate=false;
+  try{renderer.setRenderTarget(WARM_RT);renderer.render(scene,camera)}catch(e){}
+  renderer.setRenderTarget(rt);renderer.shadowMap.autoUpdate=au;camera.layers.mask=L;
+  hid.forEach(c=>c.visible=true);fc.forEach(o=>o.frustumCulled=true);vis.forEach(o=>o.visible=false);
+  scene.children.forEach(c=>c.userData.warm=1);warmN=scene.children.length}
+function warmTick(){if(!scene||frameNo%30!==7||scene.children.length===warmN)return;const n=scene.children.filter(c=>!c.userData.warm&&!c.isLight);if(n.length)gpuWarm(n);else warmN=scene.children.length}
+// Mətn yalnız dəyişəndə yazılır (hər kadr DOM yazmaq brauzeri yükləyir)
+function setT(el,v){v=String(v);if(el._t!==v){el._t=v;el.textContent=v}}
 function loop(t){
   requestAnimationFrame(loop);
   const dt=Math.min(0.05,(t-last)/1000);last=t;if(!running)last0=t;
   if(!running||!scene){if(!running&&!starting&&$('menu').style.display!=='none'&&!document.hidden)heroRender(t);return}
   if(loading)checkLoaded();else dprTick((t-last0)/1000);last0=t;
   if(!loading&&!st.done){
-    if(warpWant&&canWarp()){timeScale=warpWant;warpWant=0;tsBtn.textContent='⏩ x'+timeScale}
+    if(warpWant&&canWarp()){timeScale=warpWant;warpWant=0;setT(tsBtn,'⏩ x'+timeScale)}
     if(!st.air&&!st.taxi)warpWant=0;
-    if(timeScale>1&&!canWarp()){timeScale=1;tsBtn.textContent='⏩ x1';if(st.air&&st.tookOff)flashTip('Zolaq görünür: sürətli uçuş söndürüldü')}
+    if(timeScale>1&&!canWarp()){timeScale=1;setT(tsBtn,'⏩ x1');if(st.air&&st.tookOff)flashTip('Zolaq görünür: sürətli uçuş söndürüldü')}
     for(let i=0;i<timeScale&&!st.done;i++)step(dt);
   }
   updPlane(dt);updSmoke(dt);
@@ -2097,21 +2113,23 @@ function loop(t){
   if(!ckp&&t-pfdT>33){pfdT=t;drawPFD()}
   sndUpdate(dt);
   if(t-hudT>200){hudT=t;drawND();updGearBtn();if(ckMode()&&cockpit){ckND();drawCkScreens()}
-    if(performance.now()-flashT<2800){tipEl.textContent=flashTxt;tipEl.style.display='block'}
-    else if(!loading&&st.tip!==undefined){tipEl.textContent=st.tip;tipEl.style.display=st.tip?'block':'none'}else tipEl.style.display='none';
-    document.getElementById('tbPhase').textContent=loading?'Yüklənir':st.phase||'Zolaqda';
+    if(performance.now()-flashT<2800){setT(tipEl,flashTxt);tipEl.style.display='block'}
+    else if(!loading&&st.tip!==undefined){setT(tipEl,st.tip);tipEl.style.display=st.tip?'block':'none'}else tipEl.style.display='none';
+    setT(document.getElementById('tbPhase'),loading?'Yüklənir':st.phase||'Zolaqda');
     const togo=st.togo!==undefined?st.togo:navInfo().togo;
-    document.getElementById('tbDist').textContent=Math.round(togo/1000);
-    document.getElementById('tbEta').textContent=st.air&&st.spd>30?'ETA '+Math.max(1,Math.round(togo/st.spd/60))+' dəq':TOD[todKey].name;
+    setT(document.getElementById('tbDist'),Math.round(togo/1000));
+    setT(document.getElementById('tbEta'),st.air&&st.spd>30?'ETA '+Math.max(1,Math.round(togo/st.spd/60))+' dəq':TOD[todKey].name);
     tsBtn.style.opacity=canWarp()?1:0.4;
     document.getElementById('thrFill').style.height=(input.thr*100)+'%';
-    document.getElementById('thrLbl').textContent='THR '+Math.round(input.thr*100)+'%';
+    setT(document.getElementById('thrLbl'),'THR '+Math.round(input.thr*100)+'%');
   }
+  if(!loading)warmTick();
   renderer.render(scene,camera);
 }
 requestAnimationFrame(loop);
 </script>
 <script src="js/account.js"></script>
 <script src="js/i18n.js"></script>
+<script src="js/picker.js"></script>
 </body>
 </html>
