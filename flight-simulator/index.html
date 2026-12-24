@@ -459,7 +459,7 @@ body.spl #menu .scr,body.spl .ver,body.spl #heroCap{visibility:hidden}
 </div>
 <div id="credits"><div class="box glass">
   <h2>CREDITS</h2>
-  <p>A320-200 və A350-900 by <a href="https://github.com/amvlab/aircraft-models" target="_blank" rel="noopener">amvlab</a> — <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a><br>Airbus A380 by davidbroutian — Sketchfab, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></p>
+  <p>A320-200, A350-900, Boeing 737-800 və 787-9 by <a href="https://github.com/amvlab/aircraft-models" target="_blank" rel="noopener">amvlab</a> — <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a><br>Airbus A380 by davidbroutian — Sketchfab, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></p>
   <p>Airport data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a></p>
   <p>City buildings &amp; green areas: <a href="https://overturemaps.org" target="_blank" rel="noopener">Overture Maps Foundation</a> (incl. © OpenStreetMap contributors, ODbL); heights estimated where missing</p>
   <p class="help">Modellər oyun üçün miqyaslanıb, istiqamətləndirilib və teksturaları sıxılıb.<br>
@@ -507,8 +507,12 @@ for(const A of Object.values(AIRPORTS)){
 const AIRCRAFT={
   A320:{key:'A320',name:'Airbus A320-200',file:'assets/aircraft/A320.glb',credit:'A320 by amvlab',L:37.6,S:35.8,H:11.8,code:'C',eyeH:5.1,eyeBack:1.4,door:{back:5.6,h:3.4,r:1.98},pax:180,gs:{clear:0.6,nose:5.1,base:12.64,track:7.59,rN:0.37,rM:0.58,wN:0.24,wM:0.36,bogie:0},
     vr:75,stall:62,maxThrust:3.2,dragFlap:0.00035,dragClean:0.00016,livery:{body:0xffffff,stripe:0x00b5e2,tail:0x0b2a4a,flag:true}},
+  B737:{key:'B737',name:'Boeing 737-800',file:'assets/aircraft/B737.glb',credit:'B737 by amvlab',L:39.5,S:35.8,H:12.5,code:'C',eyeH:4.7,eyeBack:1.3,door:{back:4.8,h:2.8,r:1.88},pax:189,gs:{clear:0.5,nose:4.3,base:15.6,track:5.72,rN:0.35,rM:0.57,wN:0.2,wM:0.42,bogie:0},
+    vr:76,stall:63,maxThrust:3.2,dragFlap:0.00036,dragClean:0.00016,livery:{body:0xffffff,stripe:0x00b5e2,tail:0x0b2a4a,flag:true}},
   A350:{key:'A350',name:'Airbus A350-900',file:'assets/aircraft/A350.glb',credit:'A350 by amvlab',L:66.8,S:64.75,H:17.05,code:'E',eyeH:6.3,eyeBack:2.4,door:{back:7.2,h:5.3,r:2.98},pax:300,gs:{clear:0.95,nose:6.6,base:28.7,track:10.6,rN:0.52,rM:0.68,wN:0.32,wM:0.42,bogie:1},
     vr:80,stall:66,maxThrust:3.1,dragFlap:0.00030,dragClean:0.00014,livery:{body:0xffffff,stripe:0x00b5e2,tail:0x0b2a4a,flag:true}},
+  B787:{key:'B787',name:'Boeing 787-9',file:'assets/aircraft/B787.glb',credit:'B787 by amvlab',L:62.8,S:60.1,H:17.0,code:'E',eyeH:6.0,eyeBack:2.3,door:{back:6.9,h:4.8,r:2.88},pax:290,gs:{clear:0.9,nose:6.0,base:25.9,track:9.8,rN:0.5,rM:0.66,wN:0.3,wM:0.42,bogie:1},
+    vr:79,stall:65,maxThrust:3.1,dragFlap:0.00030,dragClean:0.00014,livery:{body:0xffffff,stripe:0x00b5e2,tail:0x0b2a4a,flag:true}},
   A380:{key:'A380',name:'Airbus A380-800',file:'assets/aircraft/A380.glb',credit:'Airbus A380 by davidbroutian',L:72.7,S:79.75,H:24.1,code:'F',eyeH:7.4,eyeBack:2.6,door:{back:9.6,h:5.2,r:3.57},pax:500,
     vr:82,stall:68,maxThrust:3.3,dragFlap:0.00027,dragClean:0.00013,livery:{body:0xffffff,stripe:0x00b5e2,tail:0x0b2a4a,flag:true}}
 };
@@ -561,7 +565,7 @@ addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updat
 // ---- Menyu: Home → Flight type → Setup (1 Location & Aircraft, 2 Flight Conditions, 3 Review) ----
 const $=id=>document.getElementById(id);
 const lsGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}},lsSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
-const AC_INFO={A320:{fam:'nb',range:6100,spd:830},A350:{fam:'wb',range:15000,spd:903},A380:{fam:'wb',range:14800,spd:903}};
+const AC_INFO={A320:{fam:'nb',range:6100,spd:830},B737:{fam:'nb',range:5400,spd:842},B787:{fam:'wb',range:14000,spd:903},A350:{fam:'wb',range:15000,spd:903},A380:{fam:'wb',range:14800,spd:903}};
 const AP_EN={GYD:'Baku Heydar Aliyev',GNJ:'Ganja International'};
 const TYPE_EN={free:'Free Flight',sched:'Scheduled Flight',train:'Training',chal:'Challenges'};
 Object.assign(sel,{wx:'few',traffic:'med',cam:0,gate:'rw',rwy:null,type:'free'});
@@ -571,7 +575,9 @@ function startOptions(k){const A=AIRPORTS[k],r=ROUTES.find(r=>r.from===k),out=[]
   (A.stands||[]).forEach(s=>out.push({id:'st:'+s.id,kind:'st',stand:s,title:s.name}));
   return out}
 function curStart(){return startOptions(sel.ap).find(o=>o.id===sel.start)}
-function standOk(s,key){if(key==='A380'&&sel.ap!=='GYD')return false;return s.aircraft.includes(key)}
+// Stand uyğunluğu ICAO ölçü sinfi ilə: B737 = A320 (C), B787 = A350 (E)
+const STAND_AS={B737:'A320',B787:'A350'};
+function standOk(s,key){if(key==='A380'&&sel.ap!=='GYD')return false;return s.aircraft.includes(STAND_AS[key]||key)}
 function acAllowed(key){const o=curStart();if(!o||o.kind==='rw')return {ok:true};
   if(!standOk(o.stand,key))return {ok:false,why:'Bu stand bu təyyarə üçün kiçikdir'};return {ok:true}}
 const SCR={home:'scrHome',type:'scrType',s1:'scrS1',s2:'scrS2',s3:'scrS3',hangar:'scrHangar',set:'scrSet'};
@@ -1089,42 +1095,114 @@ function loadGLB(url,onProg){return new Promise((res,rej)=>gltfLoader.load(url,g
 // Oxlar avtomatik tapılır: hündürlük = ən kiçik ölçü; qanad oxu güzgü simmetrikdir, gövdə oxu deyil;
 // burun quyruq üzgəcinin (ən hündür nöqtələr) əks tərəfindədir.
 // Prosedur şassi (modeldə yoxdursa): ön + əsas dayaqlar, f=1 açıq, f=0 yığılıb
+// ---- Şassi: amortizator (oleo) + xrom piston, qayçı bağlantılar, qatlanan yan/qabaq dayaq (2 hissəli IK),
+// yuvarlaq təkərlər, boqi əyilməsi, qapılar və təkər yuvası. Ardıcıllıq: qapılar açılır → dayaqlar fırlanır → kilid → qapılar bağlanır
+const GEARM={},GEARG={};
+function gearMats(){if(!GEARM.tire){
+  GEARM.tire=new THREE.MeshStandardMaterial({color:0x1b1c1e,roughness:0.86});
+  GEARM.hub=new THREE.MeshStandardMaterial({color:0x8f969d,metalness:0.85,roughness:0.36});
+  GEARM.paint=new THREE.MeshStandardMaterial({color:0xd5d9dd,metalness:0.3,roughness:0.42});
+  GEARM.chrome=new THREE.MeshStandardMaterial({color:0xf4f6f8,metalness:1,roughness:0.1});
+  GEARM.dark=new THREE.MeshStandardMaterial({color:0x3c4248,metalness:0.55,roughness:0.5});
+  GEARM.door=new THREE.MeshStandardMaterial({color:0xeef0f2,roughness:0.38,metalness:0.1,side:THREE.DoubleSide});
+  GEARM.bay=new THREE.MeshStandardMaterial({color:0x5d6368,roughness:0.85,side:THREE.BackSide});
+  GEARM.lamp=new THREE.MeshBasicMaterial({color:0xfff6dc})}
+  try{const e=acEnv();if(e)[GEARM.chrome,GEARM.hub,GEARM.paint].forEach(m=>{if(m.envMap!==e){m.envMap=e;m.needsUpdate=true}})}catch(e){}
+  return GEARM}
+function gearGeo(k,mk){return GEARG[k]||(GEARG[k]=mk())}
+// Təkər: dairəvi kənarlı şin (lathe profili) + disk + mərkəzi qapaq; ox X boyunca
+function gearWheel(r,w){const M=gearMats(),k=r.toFixed(2)+'_'+w.toFixed(2);
+  const tg=gearGeo('t'+k,()=>{const c=w*0.36,ri=r*0.6,P=[new THREE.Vector2(ri,-w*0.46)];
+      for(let i=0;i<=6;i++){const a=-Math.PI/2+i/6*Math.PI/2;P.push(new THREE.Vector2(r-c+Math.cos(a)*c,-(w/2-c)+Math.sin(a)*c))}
+      for(let i=0;i<=6;i++){const a=i/6*Math.PI/2;P.push(new THREE.Vector2(r-c+Math.cos(a)*c,(w/2-c)+Math.sin(a)*c))}
+      P.push(new THREE.Vector2(ri,w*0.46));const g=new THREE.LatheGeometry(P,26);g.rotateZ(Math.PI/2);return g}),
+    hg=gearGeo('h'+k,()=>{const g=new THREE.CylinderGeometry(r*0.6,r*0.6,w*0.62,20);g.rotateZ(Math.PI/2);return g}),
+    cg=gearGeo('c'+k,()=>{const g=new THREE.CylinderGeometry(r*0.2,r*0.24,w*0.7,12);g.rotateZ(Math.PI/2);return g});
+  const o=new THREE.Group();o.add(new THREE.Mesh(tg,M.tire),new THREE.Mesh(hg,M.hub),new THREE.Mesh(cg,M.dark));return o}
+const _gu=new THREE.Vector3(0,1,0),_ga=new THREE.Vector3(),_gb=new THREE.Vector3(),_gk=new THREE.Vector3(),_gd=new THREE.Vector3(),_gn=new THREE.Vector3();
+// Çubuğu a→b nöqtələri arasında qoyur (vahid hündürlüklü silindr)
+function gearRod(m,a,b){_gd.subVectors(b,a);const l=_gd.length()||1e-3;m.position.addVectors(a,b).multiplyScalar(0.5);m.quaternion.setFromUnitVectors(_gu,_gd.multiplyScalar(1/l));m.scale.set(1,l,1)}
+// 2 hissəli dayaq: a,b uclarıdır, l hər hissənin uzunluğu; diz "up" tərəfə əyilir
+function gearKnee(a,b,l,up,out){_gd.subVectors(b,a);const d=Math.min(_gd.length(),2*l-1e-4),h=Math.sqrt(Math.max(0,l*l-d*d/4));_gd.normalize();
+  _gn.copy(up).addScaledVector(_gd,-up.dot(_gd)).normalize();return out.copy(a).addScaledVector(_gd,d/2).addScaledVector(_gn,h)}
 function buildGear(A,gs,fin,yOff){
-  const g=new THREE.Group(),y0=-yOff,legs=[];
-  const tire=new THREE.MeshStandardMaterial({color:0x151515,roughness:0.9}),hub=new THREE.MeshStandardMaterial({color:0xc4c9ce,metalness:0.7,roughness:0.35}),
-        strut=new THREE.MeshStandardMaterial({color:0xd8dcdf,metalness:0.6,roughness:0.3}),door=new THREE.MeshStandardMaterial({color:0xeef0f2,roughness:0.5});
+  const M=gearMats(),g=new THREE.Group(),y0=-yOff,legs=[],rods=[],doors=[];
   const lowAt=(x,z,dx,dz,def)=>{let m=Infinity;for(const p of fin)if(Math.abs(p.x-x)<dx&&Math.abs(p.z-z)<dz&&p.y>y0+0.4)m=Math.min(m,p.y);return m<Infinity?m:def};
-  const wheel=(par,x,y,z,r,w)=>{const t=new THREE.Mesh(new THREE.CylinderGeometry(r,r,w,22),tire);t.rotation.z=Math.PI/2;t.position.set(x,y,z);par.add(t);
-    const h=new THREE.Mesh(new THREE.CylinderGeometry(r*0.55,r*0.55,w+0.02,14),hub);h.rotation.z=Math.PI/2;h.position.set(x,y,z);par.add(h)};
-  const cyl=(par,r,len,x,y,z)=>{const m=new THREE.Mesh(new THREE.CylinderGeometry(r,r*1.1,len,10),strut);m.position.set(x,y,z);par.add(m);return m};
+  const cylG=gearGeo('cyl',()=>{const c=new THREE.CylinderGeometry(1,1,1,14);c.translate(0,-0.5,0);return c}),   // yuxarıdan aşağı uzanır
+        rodG=gearGeo('rod',()=>new THREE.CylinderGeometry(1,1,1,8)),boxG=gearGeo('box',()=>new THREE.BoxGeometry(1,1,1));
+  const cyl=(par,mat,r,x,y,z,len)=>{const m=new THREE.Mesh(cylG,mat);m.position.set(x,y,z);m.scale.set(r,len,r);par.add(m);return m};
+  const box=(par,mat,sx,sy,sz,x,y,z)=>{const m=new THREE.Mesh(boxG,mat);m.scale.set(sx,sy,sz);m.position.set(x,y,z);par.add(m);return m};
+  const rod=(r,mat)=>{const m=new THREE.Mesh(rodG,mat||M.paint);m.userData.r=r;g.add(m);return m};
+  // Bir şassi ayağı. kind: 'n' (burun, irəli yığılır) və ya 'm' (əsas, içəri yığılır). s: tərəf (-1 sol, +1 sağ)
+  const mkLeg=(kind,s,x,z,top,r,w,bogie)=>{
+    const leg=new THREE.Group();leg.position.set(x,top,z);g.add(leg);
+    const L=top-(y0+r),rc=Math.max(0.09,r*(kind==='n'?0.22:0.26)),E=r*0.42;
+    // gövdə silindri və yuxarı menteşə (trunnion)
+    cyl(leg,M.paint,rc,0,0.05,0,L*0.6);
+    const tr=new THREE.Mesh(rodG,M.paint);tr.scale.set(rc*0.75,rc*6,rc*0.75);tr.rotation.set(kind==='n'?0:Math.PI/2,0,kind==='n'?Math.PI/2:0);leg.add(tr);
+    box(leg,M.dark,rc*0.5,L*0.4,rc*0.5,s*rc*0.95,-L*0.28,rc*0.6);        // hidravlik boru
+    // oleo: piston aşağı sürüşür (yerdə sıxılıb, havada açılıb)
+    const oleo=new THREE.Group();leg.add(oleo);
+    cyl(oleo,M.chrome,rc*0.62,0,-L*0.5,0,L*0.5-r*0.08);
+    const axY=-L,wheels=[];let bog=null;
+    if(bogie){bog=new THREE.Group();bog.position.y=axY;oleo.add(bog);
+      const bl=r*4.3;const bm=new THREE.Mesh(rodG,M.paint);bm.scale.set(rc*0.7,bl,rc*0.7);bm.rotation.x=Math.PI/2;bog.add(bm);
+      [-1,1].forEach(zz=>{const ax=new THREE.Mesh(rodG,M.dark);ax.scale.set(rc*0.35,w*2+0.3,rc*0.35);ax.rotation.z=Math.PI/2;ax.position.z=zz*r*1.15;bog.add(ax);
+        [-1,1].forEach(xx=>{const wh=gearWheel(r,w);wh.position.set(xx*(w/2+rc*0.55),0,zz*r*1.15);bog.add(wh);wheels.push(wh)})})}
+    else{const ax=new THREE.Mesh(rodG,M.dark);ax.scale.set(rc*0.4,w*2+rc,rc*0.4);ax.rotation.z=Math.PI/2;ax.position.y=axY;oleo.add(ax);
+      box(oleo,M.paint,rc*1.6,rc*1.5,rc*1.6,0,axY+rc*0.5,0);
+      [-1,1].forEach(xx=>{const wh=gearWheel(r,w);wh.position.set(xx*(w/2+rc*0.75),axY,0);oleo.add(wh);wheels.push(wh)})}
+    // qayçı (torque link): silindrin altından pistonun altına, oleo sıxılanda bükülür
+    const tU=new THREE.Vector3(0,-L*0.6+rc*0.4,-rc*1.05),tD=new THREE.Vector3(0,axY+rc*1.2,-rc*1.05),tl=(tU.distanceTo(tD)+E)*0.56;
+    const tl1=new THREE.Mesh(boxG,M.paint),tl2=new THREE.Mesh(boxG,M.paint);leg.add(tl1,tl2);
+    // burun ayağında taksi/qalxma işığı
+    if(kind==='n'){box(leg,M.dark,rc*2.2,rc*1.1,rc*0.9,0,-L*0.42,-rc*1.2);box(leg,M.lamp,rc*0.8,rc*0.7,0.03,-rc*0.55,-L*0.42,-rc*1.66);box(leg,M.lamp,rc*0.8,rc*0.7,0.03,rc*0.55,-L*0.42,-rc*1.66)}
+    // ayağa bağlı örtük qapısı (yığılanda gövdə/qanad altı ilə bərabər olur)
+    if(kind==='m')box(leg,M.door,0.04,L*0.55,r*1.4,s*(rc+0.06),-L*0.3,0);
+    else box(leg,M.door,rc*3.2,L*0.5,0.04,0,-L*0.3,rc+0.05);
+    // qatlanan dayaq: bir ucu gövdədə sabit, o biri ayaqda
+    const bLeg=kind==='m'?new THREE.Vector3(-s*rc,-L*0.42,0):new THREE.Vector3(0,-L*0.42,-rc),
+          anc=kind==='m'?new THREE.Vector3(x-s*L*0.62,top+0.12,z):new THREE.Vector3(x,top+0.1,z-L*0.55);
+    const b0=bLeg.clone().add(leg.position),bl=anc.distanceTo(b0)/2;
+    const br1=rod(rc*0.42),br2=rod(rc*0.42),act=rod(rc*0.3,M.dark);
+    const l={kind,s,leg,oleo,bog,wheels,L,E,rc,r,tU,tD,tl,tl1,tl2,bLeg,anc,bl,br1,br2,act,spin:0,parts:[br1,br2,act]};
+    legs.push(l);return l};
   const zN=-A.L/2+gs.nose,zM=zN+gs.base,xM=gs.track/2;
-  {const top=lowAt(0,zN,0.9,3,y0+A.H*0.17)+0.15,leg=new THREE.Group();leg.position.set(0,top,zN);g.add(leg);
-   const ay=y0+gs.rN-top;cyl(leg,gs.rN*0.24,-ay,0,ay/2,0);
-   const ax=new THREE.Mesh(new THREE.BoxGeometry(gs.wN*2+0.1,0.08,0.08),strut);ax.position.set(0,ay,0);leg.add(ax);
-   [-1,1].forEach(s=>wheel(leg,s*(gs.wN/2+0.06),ay,0,gs.rN,gs.wN));
-   const d=new THREE.Mesh(new THREE.BoxGeometry(0.04,-ay*0.7,0.9),door);d.position.set(0.45,ay*0.45,0);leg.add(d);
-   legs.push({g:leg,n:true})}
-  [-1,1].forEach(s=>{const top=lowAt(s*xM,zM,1.3,3.5,y0+A.H*0.2)+0.1,leg=new THREE.Group();leg.position.set(s*xM,top,zM);g.add(leg);
-    const ay=y0+gs.rM-top;cyl(leg,gs.rM*0.22,-ay,0,ay/2,0);
-    const br=cyl(leg,gs.rM*0.09,-ay*0.75,-s*0.55,ay*0.42,0);br.rotation.z=-s*0.35;    // yan dayaq
-    if(gs.bogie){const b=new THREE.Mesh(new THREE.BoxGeometry(0.22,0.22,gs.rM*3.2),strut);b.position.set(0,ay,0);leg.add(b);
-      [-1,1].forEach(zz=>[-1,1].forEach(xx=>wheel(leg,xx*(gs.wM/2+0.12),ay,zz*gs.rM*1.2,gs.rM,gs.wM)))}
-    else{const ax=new THREE.Mesh(new THREE.BoxGeometry(gs.wM*2+0.2,0.1,0.1),strut);ax.position.set(0,ay,0);leg.add(ax);[-1,1].forEach(xx=>wheel(leg,xx*(gs.wM/2+0.1),ay,0,gs.rM,gs.wM))}
-    const d=new THREE.Mesh(new THREE.BoxGeometry(0.05,-ay*0.75,gs.rM*2.4),door);d.position.set(s*(gs.wM+0.25),ay*0.45,0);leg.add(d);
-    legs.push({g:leg,s})});
+  const nTop=lowAt(0,zN,0.9,3,y0+A.H*0.17)+0.15,nose=mkLeg('n',0,0,zN,nTop,gs.rN,gs.wN,0);
+  [-1,1].forEach(s=>{const top=lowAt(s*xM,zM,1.3,3.5,y0+A.H*0.2)+0.1;mkLeg('m',s,s*xM,zM,top,gs.rM,gs.wM,gs.bogie)});
   g.traverse(m=>{if(m.isMesh)m.castShadow=true});
-  // Şassi qapıları (gövdənin altında, menteşəli): yığılanda/buraxılanda açılır, sonra bağlanır
-  const doors=[];const dmat=new THREE.MeshStandardMaterial({color:0xe6e9ec,roughness:0.45,metalness:0.1,side:THREE.DoubleSide});
+  // gövdə qapıları: yalnız açıq olanda görünür
   const mkDoor=(hx,hy,hz,w,len,dir,sgn)=>{const p=new THREE.Group();p.position.set(hx,hy,hz);g.add(p);
-    const m=new THREE.Mesh(new THREE.BoxGeometry(w,0.04,len),dmat);m.position.x=dir*w/2;p.add(m);doors.push({p,sgn});return p};
-  {const L0=legs[0],y=L0.g.position.y-0.17;mkDoor(-0.45,y,zN,0.42,gs.rN*4.4,1,-1);mkDoor(0.45,y,zN,0.42,gs.rN*4.4,-1,1)}
-  [-1,1].forEach(s=>{const L=legs.find(l=>l.s===s),y=L.g.position.y-0.12,w=Math.max(0.8,xM-0.9);mkDoor(s*0.45,y,zM,w,gs.rM*(gs.bogie?4.2:2.8),s,-s)});
+    const m=new THREE.Mesh(boxG,M.door);m.scale.set(w,0.035,len);m.position.x=dir*w/2;p.add(m);doors.push({p,sgn});return p};
+  {const y=nTop-0.17,len=nose.L+gs.rN*1.6,zc=zN-nose.L/2+0.2,w=Math.max(0.36,gs.wN*1.15+0.1);
+   mkDoor(-w,y,zc,w,len,1,-1);mkDoor(w,y,zc,w,len,-1,1)}
+  legs.filter(l=>l.kind==='m').forEach(l=>{const s=l.s,y=l.leg.position.y-0.12,len=gs.rM*(gs.bogie?5.2:2.7),inner=Math.max(0.15,xM-l.L-gs.rM*1.1),w=Math.max(0.8,xM-0.5-inner);
+    mkDoor(s*inner,y,zM,w,len,s,-s)});
   const sm=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t)};
-  // f: 0 = yığılıb, 1 = buraxılıb. Ardıcıllıq: qapılar açılır → dayaqlar fırlanır → qapılar bağlanır
-  const set=f=>{const leg=sm(0.14,0.86,f),a=(1-leg)*Math.PI/2,open=sm(0,0.13,f)*(1-sm(0.87,1,f));
-    legs.forEach(l=>{if(l.n)l.g.rotation.x=a;else l.g.rotation.z=-l.s*a;l.g.visible=leg>0.004});
-    doors.forEach(d=>d.p.rotation.z=d.sgn*open*1.5)};
-  return {g,set}}
+  let F=1,air=0;
+  const apply=()=>{const f=F,leg=sm(0.16,0.84,f),u=clamp((f-0.84)/0.1,0,1),bounce=leg>=1&&u<1?Math.sin(u*Math.PI*2.5)*(1-u)*(1-u)*0.045:0,
+      a=(1-leg)*Math.PI/2+bounce,open=sm(0,0.14,f)*(1-sm(0.86,1,f)),vis=leg>0.004;
+    for(const l of legs){
+      if(l.kind==='n')l.leg.rotation.x=a;else l.leg.rotation.z=-l.s*a;l.leg.visible=vis;
+      const ext=l.E*air;l.oleo.position.y=-ext;if(l.bog)l.bog.rotation.x=0.2*air;
+      // qayçı
+      _ga.copy(l.tU);_gb.copy(l.tD);_gb.y-=ext;gearKnee(_ga,_gb,l.tl,_gn.set(0,0,-1),_gk);
+      gearRod(l.tl1,_ga,_gk);l.tl1.scale.set(l.rc*0.5,l.tl1.scale.y,l.rc*1.1);gearRod(l.tl2,_gk,_gb);l.tl2.scale.set(l.rc*0.5,l.tl2.scale.y,l.rc*1.1);
+      // qatlanan dayaq (gövdə koordinatlarında)
+      l.leg.updateMatrix();_gb.copy(l.bLeg).applyMatrix4(l.leg.matrix);
+      gearKnee(l.anc,_gb,l.bl,_gn.set(0,1,0),_gk);
+      const rr=l.br1.userData.r;gearRod(l.br1,l.anc,_gk);l.br1.scale.x=l.br1.scale.z=rr;gearRod(l.br2,_gk,_gb);l.br2.scale.x=l.br2.scale.z=rr;
+      // hidravlik silindr: gövdədən dizə yaxın
+      _ga.copy(l.anc);_ga.y+=0.25;if(l.kind==='m')_ga.x+=l.s*0.35;else _ga.z+=0.35;gearRod(l.act,_ga,_gk);l.act.scale.x=l.act.scale.z=l.act.userData.r;
+      l.parts.forEach(p=>p.visible=vis)}
+    doors.forEach(d=>{d.p.rotation.z=d.sgn*open*1.45;d.p.visible=open>0.03})};   // bağlı qapı gövdə ilə bərabərdir
+  const set=f=>{if(f!==F){F=f;apply()}};
+  // yer/hava: oleo açılır, boqi əyilir; təkərlər yerdə sürətlə fırlanır, havada əyləclə dayanır
+  const tick=(onAir,spd,dt)=>{const t=onAir?1:0,na=air+(t-air)*Math.min(1,dt*(onAir?3:9));
+    for(const l of legs){if(!onAir)l.spin=spd/l.r;else l.spin*=Math.exp(-dt*(F<0.98?4:0.6));const da=l.spin*dt;if(da)l.wheels.forEach(w=>w.rotation.x-=da)}
+    if(Math.abs(na-air)>1e-4){air=na;apply()}else if(air!==t&&Math.abs(na-t)<1e-3){air=t;apply()}};
+  apply();
+  return {g,set,tick}}
 function fitModel(src,A,known){
   src.updateMatrixWorld(true);
   const pts=[];
@@ -1163,7 +1241,7 @@ function fitModel(src,A,known){
     ud.strobe=[nl(0xffffff,tl.clone().add(new THREE.Vector3(-0.2,0,0.3))),nl(0xffffff,tr.clone().add(new THREE.Vector3(0.2,0,0.3)))];
     const ll=new THREE.SpotLight(0xfff4d6,3,900,0.35,0.5);ll.position.set(0,-yOff+A.H*0.2,-A.L/2+4);const llt=new THREE.Object3D();llt.position.set(0,-40,-A.L/2-200);g.add(ll,llt);ll.target=llt;ud.land=ll;
     // Şassi adları ilə tapıla bilirsə gizlədilir, yoxdursa həmişə görünür
-    if(gs){const G=buildGear(A,gs,fin,yOff);g.add(G.g);ud.setGear=G.set}
+    if(gs){const G=buildGear(A,gs,fin,yOff);g.add(G.g);ud.setGear=G.set;ud.gearTick=G.tick;ud.gearG=G.g}
     else{const gearNodes=[];src.traverse(o=>{if(/gear|wheel|tire|tyre/i.test(o.name||''))gearNodes.push(o)});
       // Modelin öz təkərləri: dayaq oxu bilinmir, ona görə gövdənin içinə yuxarı sürüşərək yığılır (birdən yox olmur)
       g.updateMatrixWorld(true);
@@ -1532,8 +1610,9 @@ async function parkAircraft(A,skip,fid){
   const list=A.stands.filter(s=>s!==skip);let n=0;
   const TR={low:[3,4],med:[3,9],high:[99,16]}[sel.traffic]||[3,9];
   for(let i=0;i<list.length;i++){const s=list[i];if((TR[0]<99&&i%TR[0]===1)||(sel.traffic==='low'&&i%3===2)||n>=TR[1])continue;
-    const key=s.icao_code==='C'?'A320':'A350';const AC=AIRCRAFT[key];
+    const key=s.icao_code==='C'?(hash2(i*3.1,7.7)<0.4?'B737':'A320'):(hash2(i*5.3,2.9)<0.4?'B787':'A350');const AC=AIRCRAFT[key];
     let g;try{g=await makePlane(key)}catch(e){continue}
+    if(g.userData.gearG){g.userData.setGear(1);gxBake(g.userData.gearG)}   // dayanan təyyarə: şassi bir mesh
     if(fid!==FLIGHT||(!running&&!starting))return;
     if(g.userData.land){g.userData.land.parent&&g.userData.land.parent.remove(g.userData.land)}
     const h=s.nose_heading*Math.PI/180;g.position.set(s.nx-Math.sin(h)*AC.L/2,A.elev+g.userData.yOff,s.nz+Math.cos(h)*AC.L/2);g.rotation.set(0,-h,0);
@@ -1757,7 +1836,7 @@ function drawTaxiLine(pts,elev){if(taxiLine){scene.remove(taxiLine);taxiLine=nul
   taxiLine=new THREE.Mesh(gg,new THREE.MeshBasicMaterial({color:0xffd21f,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-6,polygonOffsetUnits:-6}));
   taxiLine.position.set(ox,elev+0.3,oz);scene.add(taxiLine)}
 // Gəliş hava limanında boş stand (terminal körpülü stand üstündür)
-function pickArrStand(B){const c=(B.stands||[]).filter(s=>s.aircraft.includes(ac.key)&&s.taxi_out&&Object.keys(s.taxi_out).length);
+function pickArrStand(B){const c=(B.stands||[]).filter(s=>s.aircraft.includes(STAND_AS[ac.key]||ac.key)&&s.taxi_out&&Object.keys(s.taxi_out).length);
   const con=c.filter(s=>s.type==='contact'),L=con.length?con:c;return L.length?L[Math.floor(Math.random()*L.length)]:null}
 // Enişdən sonra: zolaqdan çıxış → taksi yolları (stand-ın taxi_out marşrutu tərsinə) → stand
 function startArrTaxi(){
@@ -2034,7 +2113,7 @@ function updPlane(dt){
   plane.position.set(st.x,st.y+plane.userData.yOff,st.z);
   plane.rotation.set(st.pitch,st.yaw,-st.roll);
   const agl=st.y-groundH(st.x,st.z),togo=st.togo||1e9;
-  plane.userData.setGear(st.gearA===undefined?1:st.gearA);
+  plane.userData.setGear(st.gearA===undefined?1:st.gearA);if(plane.userData.gearTick)plane.userData.gearTick(st.air,st.air?0:Math.abs(st.spd),dt);
   const now=performance.now();
   plane.userData.beacon.visible=(now%1000)<120;
   plane.userData.strobe.forEach(o=>o.visible=(now%1300)<60);

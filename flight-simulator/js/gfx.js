@@ -550,7 +550,7 @@ async function gxAIPlane(T,dt){
   else{const ids=Object.keys(A.rw),E=A.rw[ids[0]];R={x0:E.tx,z0:E.tz,ux:E.ux,uz:E.uz,len:A.len,main:true}}
   if(T.state==='idle'){T.t-=dt;if(T.t>0)return;
     if(R.main&&st&&Math.hypot(st.x-A.cx,st.z-A.cz)<A.len*0.8+1500){T.t=30;return}
-    T.state='loading';const key=hash2(T.t,performance.now())>0.5?'A350':'A320';
+    T.state='loading';const key=['A320','B737','A350','B787'][Math.floor(hash2(T.t,performance.now())*4)];
     const fid=FLIGHT;try{T.o=await makePlane(key)}catch(e){T.state='idle';T.t=60;return}
     if(fid!==FLIGHT){T.o=null;return}
     {const L=T.o.userData.land;if(L&&L.parent)L.parent.remove(L)}scene.add(T.o);T.ac=AIRCRAFT[key];T.land=Math.random()<0.5;T.s=T.land?-9000:0;T.v=T.land?72:0;T.state='fly';return}

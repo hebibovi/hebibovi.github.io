@@ -2,7 +2,7 @@
 // Google girişi üçün Client ID (gizli deyil): Google Cloud Console → APIs & Services → Credentials →
 // OAuth client ID (Web application), Authorized JavaScript origins: https://ismayilhabibov.com
 const GOOGLE_CLIENT_ID='';
-const ECON={start:50000,price:{A320:0,A350:200000,A380:500000}};
+const ECON={start:50000,price:{A320:0,B737:120000,A350:200000,B787:320000,A380:500000}};
 const ACCT={user:null,d:null};
 const fmt$=n=>'$'+Math.round(n).toLocaleString('en-US');
 const acKey=u=>'fsAcct:'+(u&&u.id||'guest');

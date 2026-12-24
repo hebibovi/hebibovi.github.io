@@ -47,7 +47,7 @@ Arxadan|Chase|Arkadan|Сзади
 Kokpit|Cockpit|Kokpit|Кабина
 # flights · saved on this device|# flights · saved on this device|# uçuş · bu cihazda kayıtlı|Полётов: # · сохранено на этом устройстве
 # flights · Google account|# flights · Google account|# uçuş · Google hesabı|Полётов: # · аккаунт Google
-A320-200 və A350-900 by|A320-200 and A350-900 by|A320-200 ve A350-900:|A320-200 и A350-900:
+A320-200, A350-900, Boeing 737-800 və 787-9 by|A320-200, A350-900, Boeing 737-800 and 787-9 by|A320-200, A350-900, Boeing 737-800 ve 787-9:|A320-200, A350-900, Boeing 737-800 и 787-9:
 Modellər oyun üçün miqyaslanıb, istiqamətləndirilib və teksturaları sıxılıb.|Models were scaled, oriented and texture-compressed for the game.|Modeller oyun için ölçeklendi, yönlendirildi ve dokuları sıkıştırıldı.|Модели масштабированы, ориентированы и сжаты для игры.
 Aeroport həndəsəsi Overture Maps vasitəsilə (ODbL). Peyk şəkilləri: Esri, Maxar, Earthstar Geographics. Relyef: AWS Terrain Tiles. 3D mühərrik: three.js (MIT).|Airport geometry via Overture Maps (ODbL). Imagery: Esri, Maxar, Earthstar Geographics. Terrain: AWS Terrain Tiles. 3D engine: three.js (MIT).|Havalimanı geometrisi: Overture Maps (ODbL). Uydu: Esri, Maxar, Earthstar Geographics. Arazi: AWS Terrain Tiles. 3D motor: three.js (MIT).|Геометрия аэропорта: Overture Maps (ODbL). Снимки: Esri, Maxar, Earthstar Geographics. Рельеф: AWS Terrain Tiles. 3D-движок: three.js (MIT).
 Buy|Buy|Satın al|Купить
