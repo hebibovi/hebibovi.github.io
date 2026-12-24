@@ -91,9 +91,9 @@ canvas{touch-action:none}
 /* Uçuş növü kartları */
 .types{display:grid;grid-template-columns:repeat(4,1fr);gap:calc(18*var(--u));padding:calc(14*var(--u)) calc(30*var(--u));flex:1;min-height:0;align-content:start}
 .tcard{position:relative;border-radius:calc(14*var(--u));overflow:hidden;border:1px solid rgba(255,255,255,.12);background:#0d1a33;cursor:pointer;aspect-ratio:205/240;display:flex;flex-direction:column;align-items:center;text-align:center;padding-top:calc(22*var(--u));transition:.18s}
-.tcard canvas{position:absolute;inset:0;width:100%;height:100%;transition:transform .4s}.tcard:hover canvas{transform:scale(1.04)}
+.tcard .timg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .4s;background:#0d1a33}.tcard:hover .timg{transform:scale(1.04)}
 .tcard::before{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,20,42,.88) 0%,rgba(10,20,42,.62) 28%,rgba(10,20,42,0) 52%);z-index:1}
-.tcard>*:not(canvas){position:relative;z-index:2}
+.tcard>*:not(.timg){position:relative;z-index:2}
 .tcard .ico{width:calc(42*var(--u));height:calc(42*var(--u));color:#dce8f8}
 .tcard b{font-size:calc(19*var(--u));font-weight:700;margin-top:calc(10*var(--u))}
 .tcard span{font-size:calc(14.5*var(--u));color:#c3cfdf;margin-top:calc(8*var(--u));line-height:1.35;padding:0 calc(14*var(--u))}
@@ -259,10 +259,10 @@ body.inMenu #topbar,body.inMenu #pfd,body.inMenu #nd,body.inMenu #joy,body.inMen
   <section class="scr" id="scrType">
     <div class="shdr"><div class="back" onclick="mGo('home')"><svg class="ico"><use href="#i-back"/></svg></div><div><h2>Flight</h2><p>Choose your flight type</p></div></div>
     <div class="types" id="types">
-      <div class="tcard" data-t="free"><div class="ck"><svg class="ico"><use href="#i-check"/></svg></div><svg class="ico f"><use href="#i-plane"/></svg><b>Free Flight</b><span>Fly anywhere with custom settings.</span><canvas data-img="mtn"></canvas></div>
-      <div class="tcard" data-t="sched"><div class="ck"><svg class="ico"><use href="#i-check"/></svg></div><svg class="ico"><use href="#i-cal"/></svg><b>Scheduled Flight</b><span>Choose a route and flight plan.</span><canvas data-img="apt"></canvas></div>
-      <div class="tcard" data-t="train"><div class="ck"><svg class="ico"><use href="#i-check"/></svg></div><svg class="ico"><use href="#i-cap"/></svg><b>Training</b><span>Learn and practice essential flight skills.</span><canvas data-img="rwy"></canvas></div>
-      <div class="tcard" data-t="chal"><div class="ck"><svg class="ico"><use href="#i-check"/></svg></div><svg class="ico"><use href="#i-trophy"/></svg><b>Challenges</b><span>Complete specific aviation missions.</span><canvas data-img="mtn2"></canvas></div>
+      <div class="tcard" data-t="free"><div class="ck"><svg class="ico"><use href="#i-check"/></svg></div><svg class="ico f"><use href="#i-plane"/></svg><b>Free Flight</b><span>Fly anywhere with custom settings.</span><img class="timg" src="assets/menu/t_free.jpg" alt="" decoding="async"></div>
+      <div class="tcard" data-t="sched"><div class="ck"><svg class="ico"><use href="#i-check"/></svg></div><svg class="ico"><use href="#i-cal"/></svg><b>Scheduled Flight</b><span>Choose a route and flight plan.</span><img class="timg" src="assets/menu/t_sched.jpg" alt="" decoding="async"></div>
+      <div class="tcard" data-t="train"><div class="ck"><svg class="ico"><use href="#i-check"/></svg></div><svg class="ico"><use href="#i-cap"/></svg><b>Training</b><span>Learn and practice essential flight skills.</span><img class="timg" src="assets/menu/t_train.jpg" alt="" decoding="async"></div>
+      <div class="tcard" data-t="chal"><div class="ck"><svg class="ico"><use href="#i-check"/></svg></div><svg class="ico"><use href="#i-trophy"/></svg><b>Challenges</b><span>Complete specific aviation missions.</span><img class="timg" src="assets/menu/t_chal.jpg" alt="" decoding="async"></div>
     </div>
   </section>
   <!-- Setup 1: Location & Aircraft -->
@@ -466,80 +466,9 @@ const STEPS=['Location & Aircraft','Flight Conditions','Review'];
 document.querySelectorAll('.stepper').forEach(st=>{const n=+st.dataset.s;st.innerHTML=STEPS.map((t,i)=>`<div class="stp ${i+1<n?'done':i+1===n?'on':''}"><i>${i+1<n?'<svg class="ico" style="width:calc(17*var(--u));height:calc(17*var(--u));stroke-width:3"><use href="#i-check"/></svg>':i+1}</i>${t}</div>`).join('')});
 // Flight type kartları
 function renderType(){document.querySelectorAll('#types .tcard').forEach(c=>{c.classList.toggle('on',c.dataset.t===sel.type);
-  c.onclick=()=>{sel.type=c.dataset.t;applyType();renderType();setTimeout(()=>mGo('s1'),180)};
-  const cv=c.querySelector('canvas'),k=cv.clientWidth+'x'+cv.clientHeight;if(cv._drawn!==k&&cv.clientWidth){cv._drawn=k;drawCard(cv,cv.dataset.img)}})}
-addEventListener('resize',()=>{if($('scrType')&&$('scrType').offsetParent)renderType()});
+  c.onclick=()=>{sel.type=c.dataset.t;applyType();renderType();setTimeout(()=>mGo('s1'),180)};})}
 function applyType(){if(sel.type==='train'||sel.type==='chal'||sel.type==='free')sel.gate='rw';
   else if(sel.type==='sched'&&sel.gate==='rw'){const s=(AIRPORTS[sel.ap].stands||[]).find(s=>s.type==='contact'&&standOk(s,sel.ac));if(s)sel.gate='st:'+s.id}}
-// Kart şəkilləri: tam kart boyu səhnə (yuxarı səma mətnin altında qalır), hamar silsilələr, real siluetlər
-function drawCard(cv,kind){const d=Math.min(devicePixelRatio||1,2.5),W=cv.width=Math.round(cv.clientWidth*d),H=cv.height=Math.round(cv.clientHeight*d),x=cv.getContext('2d');
-  let seed=kind.length*977+13;const rnd=()=>((seed=(seed*9301+49297)%233280)/233280);
-  const grad=(st,y0=0,y1=H)=>{const g=x.createLinearGradient(0,y0,0,y1);st.forEach(([o,c])=>g.addColorStop(o,c));return g};
-  const glow=(px,py,r,c,a=1)=>{const g=x.createRadialGradient(px,py,0,px,py,r);g.addColorStop(0,`rgba(${c},${a})`);g.addColorStop(0.35,`rgba(${c},${a*0.35})`);g.addColorStop(1,`rgba(${c},0)`);x.fillStyle=g;x.fillRect(px-r,py-r,2*r,2*r)};
-  const stars=(n,y1)=>{for(let i=0;i<n;i++){const a=0.25+rnd()*0.6,r=(rnd()<0.1?1.3:0.7)*d;x.fillStyle=`rgba(255,255,255,${a})`;x.beginPath();x.arc(rnd()*W,rnd()*y1,r,0,7);x.fill()}};
-  // hamar silsilə: bir neçə sinusun cəmi + sivri zirvələr
-  const ridge=(base,amp,fr,ph,sharp)=>{const P=[];for(let i=0;i<=120;i++){const u=i/120;let v=Math.sin(u*fr*6.28+ph)*0.5+Math.sin(u*fr*2.3*6.28+ph*1.7)*0.3+Math.sin(u*fr*5.1*6.28+ph*0.6)*0.12;
-      v=Math.sign(v)*Math.pow(Math.abs(v),sharp||1);P.push([u*W,base-(v*0.5+0.5)*amp])}return P};
-  const fillR=(P,fill)=>{x.fillStyle=fill;x.beginPath();x.moveTo(0,H);P.forEach(p=>x.lineTo(p[0],p[1]));x.lineTo(W,H);x.closePath();x.fill()};
-  // yandan görünən sərnişin təyyarəsi (burun sağa), s = uzunluq
-  const jet=(px,py,s,rot,col)=>{x.save();x.translate(px,py);x.rotate(rot);x.scale(s/100,s/100);x.fillStyle=col;x.beginPath();
-    x.moveTo(50,0);x.bezierCurveTo(50,-4,44,-6.5,36,-6.5);x.lineTo(-34,-6);x.lineTo(-47,-24);x.lineTo(-40,-24);x.lineTo(-28,-6.2);x.lineTo(-30,-5);x.lineTo(-50,-3);x.lineTo(-48,1);x.lineTo(-30,3.5);
-    x.lineTo(36,4.5);x.bezierCurveTo(46,4.5,50,3,50,0);x.closePath();x.fill();
-    x.beginPath();x.moveTo(10,1);x.lineTo(-14,15);x.lineTo(-8,15);x.lineTo(22,2);x.closePath();x.fill();     // qanad
-    x.beginPath();x.ellipse(2,7,8,3,0,0,7);x.fill();x.restore()};                                              // mühərrik
-  if(kind==='mtn'){
-    x.fillStyle=grad([[0,'#14234a'],[0.38,'#3c4a7a'],[0.6,'#9c7a9a'],[0.75,'#f0a77a'],[0.85,'#ffd59a'],[1,'#ffe3b0']]);x.fillRect(0,0,W,H);
-    glow(W*0.68,H*0.7,W*0.75,'255,200,140',0.7);glow(W*0.68,H*0.72,W*0.09,'255,245,220',1);
-    for(let i=0;i<5;i++){const cy=H*(0.42+rnd()*0.2),cx=rnd()*W;x.fillStyle='rgba(255,190,160,.18)';x.beginPath();x.ellipse(cx,cy,W*(0.18+rnd()*0.2),H*0.008+rnd()*H*0.01,0,0,7);x.fill()}
-    // kontrail + təyyarə
-    const tx=W*0.3,ty=H*0.46;const cg=x.createLinearGradient(tx,ty,-W*0.1,ty+H*0.09);cg.addColorStop(0,'rgba(255,240,230,.55)');cg.addColorStop(1,'rgba(255,240,230,0)');
-    x.strokeStyle=cg;x.lineWidth=1.6*d;x.beginPath();x.moveTo(tx-W*0.06,ty+H*0.012);x.lineTo(-W*0.1,ty+H*0.1);x.stroke();
-    jet(tx,ty,W*0.15,-0.13,'#1b1d2e');
-    fillR(ridge(H*0.86,H*0.3,1.3,0.4,1.6),'rgba(150,110,150,.75)');
-    fillR(ridge(H*0.92,H*0.24,1.9,2.1,1.3),'#5a4466');
-    fillR(ridge(H*1.0,H*0.2,2.6,4.0,1.1),'#2c2140');
-    x.fillStyle=grad([[0,'rgba(255,190,140,.0)'],[1,'rgba(20,14,30,.55)']],H*0.8,H);x.fillRect(0,H*0.8,W,H*0.2)}
-  if(kind==='mtn2'){
-    x.fillStyle=grad([[0,'#0f1d3e'],[0.45,'#2c4677'],[0.75,'#7f97c2'],[1,'#c9d6ea']]);x.fillRect(0,0,W,H);stars(50,H*0.45);
-    glow(W*0.78,H*0.38,W*0.1,'235,240,255',0.9);x.fillStyle='#f2f5ff';x.beginPath();x.arc(W*0.78,H*0.38,W*0.028,0,7);x.fill();
-    const snowy=(base,amp,fr,ph,col,snowA)=>{const P=ridge(base,amp,fr,ph,1.7);fillR(P,col);
-      x.save();x.beginPath();x.moveTo(0,H);P.forEach(p=>x.lineTo(p[0],p[1]));x.lineTo(W,H);x.closePath();x.clip();
-      const top=Math.min(...P.map(p=>p[1])),sl=top+amp*0.42;x.fillStyle=grad([[0,`rgba(245,249,255,${snowA})`],[1,`rgba(200,215,240,${snowA*0.85})`]],top,sl);x.beginPath();x.moveTo(0,0);x.lineTo(W,0);
-      for(let i=60;i>=0;i--){const u=i/60;x.lineTo(u*W,sl+H*0.018*Math.sin(u*31+ph)+H*0.01*Math.sin(u*77+ph*2))}
-      x.closePath();x.fill();x.restore()};
-    snowy(H*0.82,H*0.38,1.1,0.9,'#5a73a0',0.9);
-    jet(W*0.36,H*0.47,W*0.13,0.18,'#121a2e');
-    snowy(H*0.93,H*0.26,1.7,3.3,'#34486f',0.75);
-    fillR(ridge(H*1.0,H*0.14,2.8,1.2,1.0),'#18233d')}
-  if(kind==='apt'){
-    x.fillStyle=grad([[0,'#081028'],[0.55,'#18275a'],[0.72,'#3d4a85'],[0.74,'#121a30'],[1,'#070b16']]);x.fillRect(0,0,W,H);stars(70,H*0.5);
-    glow(W*0.5,H*0.73,W*0.7,'120,140,220',0.35);
-    const hz=H*0.735;
-    // qüllə
-    const tx=W*0.22;x.fillStyle='#141c33';x.beginPath();x.moveTo(tx-W*0.022,hz);x.lineTo(tx-W*0.014,H*0.5);x.lineTo(tx+W*0.014,H*0.5);x.lineTo(tx+W*0.022,hz);x.fill();
-    x.fillStyle='#1b2440';x.fillRect(tx-W*0.06,H*0.475,W*0.12,H*0.03);
-    x.fillStyle=grad([[0,'#bfe6ff'],[1,'#5fa8e0']],H*0.42,H*0.475);x.beginPath();x.moveTo(tx-W*0.05,H*0.475);x.lineTo(tx-W*0.065,H*0.42);x.lineTo(tx+W*0.065,H*0.42);x.lineTo(tx+W*0.05,H*0.475);x.fill();
-    x.fillStyle='#1b2440';x.fillRect(tx-W*0.07,H*0.408,W*0.14,H*0.014);x.fillRect(tx-W*0.003,H*0.37,W*0.006,H*0.04);glow(tx,H*0.37,W*0.02,'255,60,60',1);
-    // terminal (şüşə fasad)
-    const t0=W*0.38,t1=W*1.02,ty=H*0.6;x.fillStyle='#1a2340';x.beginPath();x.moveTo(t0,hz);x.lineTo(t0,ty+H*0.02);x.quadraticCurveTo((t0+t1)/2,ty-H*0.03,t1,ty+H*0.02);x.lineTo(t1,hz);x.fill();
-    for(let k=t0+W*0.012;k<t1-W*0.008;k+=W*0.016){const lit=rnd()<0.82;x.fillStyle=lit?grad([[0,'#ffe2a8'],[1,'#d99a50']],ty+H*0.03,hz-H*0.02):'#26304c';x.fillRect(k,ty+H*0.035,W*0.011,hz-ty-H*0.05)}
-    x.fillStyle='#1a2340';x.fillRect(t0,ty+H*0.075,t1-t0,H*0.006);x.fillStyle='rgba(140,170,230,.5)';x.fillRect(t0,ty+H*0.02,t1-t0,H*0.004);
-    glow(W*0.7,hz,W*0.35,'255,200,120',0.25);
-    // apron: park edilmiş təyyarə quyruğu + perspektivdə taksi işıqları
-    x.strokeStyle='rgba(255,210,80,.35)';x.lineWidth=1.2*d;x.beginPath();x.moveTo(W*0.5,hz);x.quadraticCurveTo(W*0.45,H*0.85,W*0.15,H);x.stroke();
-    for(let k=1;k<16;k++){const t=k/16,yy=hz+(H-hz)*t*t,sp=W*(0.03+0.5*t*t),r=(0.8+t*3.5)*d;
-      glow(W*0.5-sp,yy,r*4,'90,160,255',0.9);glow(W*0.5+sp*1.6,yy,r*4,'90,160,255',0.9);if(k%2)glow(W*0.5-sp*0.2,yy,r*3,'120,255,150',0.8)}}
-  if(kind==='rwy'){
-    x.fillStyle=grad([[0,'#0b1434'],[0.4,'#273a74'],[0.52,'#8a76a2'],[0.555,'#e7a98a'],[0.56,'#121626'],[1,'#06080f']]);x.fillRect(0,0,W,H);stars(40,H*0.35);
-    const hy=H*0.56,cx=W*0.5;glow(cx,hy,W*0.5,'255,170,130',0.35);
-    x.fillStyle=grad([[0,'#1c2030'],[1,'#2a2d38']],hy,H);x.beginPath();x.moveTo(cx-W*0.012,hy);x.lineTo(cx+W*0.012,hy);x.lineTo(cx+W*0.62,H);x.lineTo(cx-W*0.62,H);x.fill();
-    const P=t=>hy+(H-hy)*t;   // t: 0 horizont → 1 ön
-    for(let k=0;k<30;k++){const t0=Math.pow(k/30,2.2),t1=Math.pow((k+0.45)/30,2.2);if(k%2)continue;x.fillStyle='rgba(235,235,240,.85)';const w0=W*0.004+W*0.01*t0,w1=W*0.004+W*0.01*t1;
-      x.beginPath();x.moveTo(cx-w0,P(t0));x.lineTo(cx+w0,P(t0));x.lineTo(cx+w1,P(t1));x.lineTo(cx-w1,P(t1));x.fill()}
-    for(let k=1;k<=34;k++){const t=Math.pow(k/34,2.2),y=P(t),hw=W*0.012+W*0.608*t,r=(0.6+t*2.6)*d;
-      [cx-hw*1.02,cx+hw*1.02].forEach(px=>{glow(px,y,r*5,'255,225,170',0.85);x.fillStyle='#fff6e0';x.beginPath();x.arc(px,y,r*0.7,0,7);x.fill()})}
-    x.fillStyle=grad([[0,'rgba(0,0,0,0)'],[1,'rgba(0,0,0,.35)']],H*0.85,H);x.fillRect(0,H*0.85,W,H*0.15)}
-}
 // Setup 1: aeroportlar, xəritə, təyyarə
 function apLabel(k){return k+' – '+AP_EN[k]}
 function renderS1(){
@@ -556,8 +485,8 @@ function acStats(A,I){return `<span><svg class="ico"><use href="#i-users"/></svg
 function apSwap(){const r=ROUTES.find(r=>r.from===sel.ap);sel.ap=r.to;sel.gate='rw';sel.rwy=null;applyType();renderS1()}
 $('selDep').onchange=e=>{if(sel.ap!==e.target.value){sel.ap=e.target.value;sel.gate='rw';sel.rwy=null;applyType()}renderS1()};
 function acStep(d){const l=Object.keys(AIRCRAFT);sel.ac=l[(l.indexOf(sel.ac)+d+l.length)%l.length];applyType();renderS1()}
-function showSnap(){const u=HERO.snaps&&HERO.snaps[sel.ac];[['acImg','acLd'],['ovImg',null]].forEach(([im,ld])=>{const e=$(im);if(u){if(e.src!==u)e.src=u;e.style.visibility='visible'}else e.style.visibility='hidden';if(ld)$(ld).style.display=u?'none':'grid'});
-  if(mScr==='hangar')document.querySelectorAll('#hgrid img').forEach(im=>{const s=HERO.snaps[im.dataset.k];if(s&&im.src!==s)im.src=s})}
+function showSnap(){const u=HERO.snaps&&HERO.snaps[sel.ac];[['acImg','acLd'],['ovImg',null]].forEach(([im,ld])=>{const e=$(im);if(u){if(e.getAttribute('src')!==u)e.src=u;e.style.visibility='visible'}else e.style.visibility='hidden';if(ld)$(ld).style.display=u?'none':'grid'});
+  if(mScr==='hangar')document.querySelectorAll('#hgrid img').forEach(im=>{const s=HERO.snaps[im.dataset.k];if(s&&im.getAttribute('src')!==s)im.src=s})}
 // Xəritə: Esri tünd fon (varsa) + sahil xətti, pinlər, qövs
 const COAST=[[43.6,47.5],[43.0,47.5],[42.05,48.3],[41.6,48.85],[41.1,49.2],[40.75,49.5],[40.6,49.65],[40.55,50.0],[40.45,50.38],[40.33,50.1],[40.35,49.85],[40.15,49.5],[39.95,49.42],[39.4,49.3],[38.75,48.86],[38.45,48.88],[37.6,49.0],[37.3,50.2],[36.8,51.5]];
 const MAPT={};
@@ -625,7 +554,8 @@ addEventListener('popstate',()=>{if(running||starting){if(!starting)showMenu();r
 function renderMenu(){const f={type:renderType,s1:renderS1,s2:renderS2,s3:renderS3,hangar:renderHangar}[mScr];if(f)f()}
 function showCredits(v){$('credits').style.display=v?'flex':'none'}
 // ---- Menyu arxa planı: gün batımında bulud dənizi üzərində qanad (canlı 3D) ----
-const HERO={snaps:{},queue:Object.keys(AIRCRAFT)};
+// Təyyarə şəkilləri əvvəlcədən render olunub (assets/menu) → dərhal görünür, telefonda canlı snapshot lazım deyil
+const HERO={snaps:Object.fromEntries(Object.keys(AIRCRAFT).map(k=>[k,'assets/menu/ac_'+k+'.jpg'])),queue:Object.keys(AIRCRAFT)};
 function heroQueue(k){if(!HERO.queue.includes(k))HERO.queue.push(k)}
 function heroInit(){
   const s=new THREE.Scene(),H=HERO;H.s=s;
