@@ -2,3 +2,4 @@ User-agent: *
 Allow: /
 
 Sitemap: https://ismayilhabibov.com/sitemap.xml
+Sitemap: https://ismayilhabibov.com/carmetric/sitemap.xml
