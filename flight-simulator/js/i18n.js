@@ -185,6 +185,7 @@ Kokpit: ekranı sürüşdürərək ətrafa bax · iki dəfə toxun = irəli|Cock
 Körpü terminaldan təyyarənin qapısına qoşulur|Jet bridge connecting to the aircraft door|Körük uçağın kapısına bağlanıyor|Телетрап подстыковывается к двери
 Qapılar bağlanır, körpü çəkilir|Doors closing, jet bridge retracting|Kapılar kapanıyor, körük çekiliyor|Двери закрываются, телетрап отходит
 Qapılar bağlanır, pilləkən və avtobus gedir|Doors closing, stairs and bus leaving|Kapılar kapanıyor, merdiven ve otobüs gidiyor|Двери закрываются, трап и автобус уезжают
+Yük qapısı bağlanır, yükləyici gedir|Cargo door closing, loader leaving|Kargo kapısı kapanıyor, yükleyici gidiyor|Грузовой люк закрывается, погрузчик уезжает
 Pilləkən və avtobus yaxınlaşır|Stairs and bus approaching|Merdiven ve otobüs yaklaşıyor|Подъезжают трап и автобус
 Pushback: yedək maşını təyyarəni geri itələyir|Pushback: the tug pushes the aircraft back|Pushback: çekici uçağı geri itiyor|Буксировка: тягач толкает самолёт назад
 Yedək maşını təyyarəni taksi yoluna döndərir|The tug turns the aircraft onto the taxiway|Çekici uçağı taksi yoluna çeviriyor|Тягач разворачивает самолёт на рулёжку
@@ -205,6 +206,8 @@ Yenidən cəhd et.|Try again.|Tekrar dene.|Попробуйте снова.
 Toxunma: # ft/dəq|Touchdown: # ft/min|Teker koyma: # ft/dk|Касание: # фут/мин
 Halqalar: #/# · Uçuş vaxtı: # dəq|Rings: #/# · Flight time: # min|Halkalar: #/# · Uçuş süresi: # dk|Кольца: #/# · Время полёта: # мин
 * · # sərnişin düşdü|{1} · # passengers deboarded|{1} · # yolcu indi|{1} · высажено пассажиров: #
+* · # t yük boşaldıldı|{1} · # t cargo unloaded|{1} · # t yük boşaltıldı|{1} · выгружено # т груза
+Yükləyici maşın yaxınlaşır|Cargo loader approaching|Yükleyici araç yaklaşıyor|Подъезжает погрузчик
 Bilet gəliri (# sərnişin)|Ticket revenue (# passengers)|Bilet geliri (# yolcu)|Доход от билетов (# пасс.)
 Yük gəliri (# t)|Cargo revenue (# t)|Kargo geliri (# t)|Доход от груза (# т)
 Yük yüklənir: #% · ⏩ ilə sürətləndir|Loading cargo: #% · ⏩ to speed up|Kargo yükleniyor: %# · ⏩ ile hızlandır|Погрузка: #% · ⏩ ускорить

@@ -608,7 +608,7 @@ function curStart(){return startOptions(sel.ap).find(o=>o.id===sel.start)}
 // Stand uyğunluğu ICAO ölçü sinfi ilə: B737 = A320 (C), B787 = A350 (E)
 const STAND_AS={B737:'A320',B787:'A350',B744:'A350',A3ST:'A350',A225:'A380'};
 const famLbl=I=>I.fam==='nb'?'Narrow-body':I.fam==='cg'?'Cargo':'Wide-body';
-function standOk(s,key){const A=AIRCRAFT[key];if(!A)return false;if(A.code==='F'&&sel.ap!=='GYD')return false;return s.aircraft.includes(STAND_AS[key]||key)}
+function standOk(s,key){const A=AIRCRAFT[key];if(!A)return false;return s.aircraft.includes(STAND_AS[key]||key)}
 function acAllowed(key){const o=curStart();if(!o||o.kind==='rw')return {ok:true};
   if(!standOk(o.stand,key))return {ok:false,why:'Bu stand bu təyyarə üçün kiçikdir'};return {ok:true}}
 const SCR={home:'scrHome',type:'scrType',s1:'scrS1',s2:'scrS2',s3:'scrS3',hangar:'scrHangar',set:'scrSet'};
@@ -635,7 +635,7 @@ function renderS1(){
   $('acDots').innerHTML=l.map((k,j)=>`<i class="${j===i?'on':''}"></i>`).join('');
   $('acName').textContent=A.name;$('acBadge').textContent=A.key;$('acFam').textContent=famLbl(I);
   $('acStats').innerHTML=acStats(A,I);
-  $('acNote').textContent=A.code==='F'&&sel.ap!=='GYD'?'No '+A.key+' gate at Ganja: the flight starts on the runway.':'';
+  $('acNote').textContent=(AIRPORTS[sel.ap].stands||[]).some(s=>standOk(s,A.key))?'':'No '+A.key+' stand here: the flight starts on the runway.';
   heroSetAc(sel.ac);showSnap();drawMap();acctS1()}
 function acStats(A,I){return `<span><svg class="ico"><use href="#i-users"/></svg>${A.cargo?A.cargo+' t':A.pax}</span><span><svg class="ico"><use href="#i-range"/></svg>${I.range.toLocaleString('en')} km</span><span><svg class="ico"><use href="#i-speed"/></svg>${I.spd} km/h</span>`}
 function apSwap(){const r=ROUTES.find(r=>r.from===sel.ap);sel.ap=r.to;sel.gate='rw';sel.rwy=null;applyType();renderS1()}
@@ -1784,7 +1784,7 @@ async function parkAircraft(A,skip,fid){
   const list=A.stands.filter(s=>s!==skip);let n=0;
   const TR={low:[3,4],med:[3,9],high:[99,16]}[sel.traffic]||[3,9];
   for(let i=0;i<list.length;i++){const s=list[i];if((TR[0]<99&&i%TR[0]===1)||(sel.traffic==='low'&&i%3===2)||n>=TR[1])continue;
-    const hk=hash2(i*3.1,7.7),key=s.icao_code==='C'?(hk<0.4?'B737':'A320'):(hk<0.3?'B787':hk<0.45?'B744':'A350');const AC=AIRCRAFT[key];
+    const hk=hash2(i*3.1,7.7),key=s.icao_code==='C'?(hk<0.4?'B737':'A320'):/^Cargo/.test(s.name)?'A3ST':(hk<0.3?'B787':hk<0.45?'B744':'A350');const AC=AIRCRAFT[key];
     let g;try{g=await makePlane(key)}catch(e){continue}
     if(g.userData.gearG){g.userData.setGear(1);gxBake(g.userData.gearG)}   // dayanan təyyarə: şassi bir mesh
     if(fid!==FLIGHT||(!running&&!starting))return;
@@ -2045,7 +2045,7 @@ function startArrTaxi(){
   apOn=true;apBtn.classList.add('on');tkoBtn.style.display='none';
   drawTaxiLine(pts,B.elev);flashTip(`${S.name}-ə taksi · sarı xətti izlə`)}
 function arrivalDone(){if(st.paid)return;st.paid=1;const T=st.taxi,s=st.touch>-250?3:st.touch>-500?2:1,hits=hoops.filter(h=>h.userData.hit).length;
-  end('✅ '+ARR.ap.dat+' xoş gəldiniz!',`${'⭐'.repeat(s)}<br>Toxunma: ${Math.round(st.touch)} ft/dəq<br>Halqalar: ${hits}/${hoops.length} · Uçuş vaxtı: ${Math.round(st.t/60)} dəq${T?`<br>${T.name} · ${ac.pax} sərnişin düşdü`:''}${acPay({stars:s,touch:st.touch,hits,stand:!!st.gateDep})}`)}
+  end('✅ '+ARR.ap.dat+' xoş gəldiniz!',`${'⭐'.repeat(s)}<br>Toxunma: ${Math.round(st.touch)} ft/dəq<br>Halqalar: ${hits}/${hoops.length} · Uçuş vaxtı: ${Math.round(st.t/60)} dəq${T?`<br>${T.name} · ${ac.cargo?ac.cargo+' t yük boşaldıldı':ac.pax+' sərnişin düşdü'}`:''}${acPay({stars:s,touch:st.touch,hits,stand:!!st.gateDep})}`)}
 let FLIGHT=0;
 async function startGame(){
   if(starting)return;if(!acUsable(sel.ac)){mGo('hangar');return}{const sp=$('splash');if(sp)sp.style.display='none';document.body.classList.remove('spl')}starting=true;running=false;const fid=++FLIGHT;
@@ -2128,7 +2128,7 @@ function taxiStep(dt){
   let tip='',phase='Taksi';
   updGround(T,dt);
   if(T.stage==='board'){st.spd=0;phase='Boarding';const n=Math.min(ac.pax,Math.round(ac.pax*T.G.boarded/T.G.vis));tip=ac.cargo?`Yük yüklənir: ${Math.round(100*n/ac.pax)}% · ⏩ ilə sürətləndir`:`Sərnişinlər minir: ${n}/${ac.pax} · ⏩ ilə sürətləndir`}
-  else if(T.stage==='close'){st.spd=0;phase='Boarding';tip=T.G.jb?'Qapılar bağlanır, körpü çəkilir':'Qapılar bağlanır, pilləkən və avtobus gedir'}
+  else if(T.stage==='close'){st.spd=0;phase='Boarding';tip=T.G.jb?'Qapılar bağlanır, körpü çəkilir':ac.cargo?'Yük qapısı bağlanır, yükləyici gedir':'Qapılar bağlanır, pilləkən və avtobus gedir'}
   else if(T.stage==='ready'){st.spd=0;phase='Stand';tip=`${T.name} · hazırdır · PUSHBACK düyməsini bas (Space)`}
   else if(T.stage==='push'){
     st.spd=-1.6;T.pushed+=1.6*dt;phase='Pushback';tip='Pushback: yedək maşını təyyarəni geri itələyir';
@@ -2162,6 +2162,8 @@ function taxiStep(dt){
   }else if(T.stage==='taxi'){
     let p=T.pts[T.i];
     while(T.i<T.pts.length-1&&Math.hypot(p.x-st.x,p.z-st.z)<Math.max(12,st.spd*2.5)){T.i++;p=T.pts[T.i]}
+    // yaxın nöqtə arxada qalıbsa (dönmə radiusuna sığmır) → növbətiyə keç, dövrə vurmasın
+    while(T.i<T.pts.length-1&&Math.hypot(p.x-st.x,p.z-st.z)<30*k&&Math.abs(angDiff(Math.atan2(-(p.x-st.x),-(p.z-st.z)),st.yaw))>1.6){T.i++;p=T.pts[T.i]}
     const last=T.i===T.pts.length-1,dist=Math.hypot(p.x-st.x,p.z-st.z);
     const yt=Math.atan2(-(p.x-st.x),-(p.z-st.z)),d=angDiff(yt,st.yaw);
     const maxRate=clamp(st.spd/(22*k),0.1,0.35);
@@ -2181,7 +2183,7 @@ function taxiStep(dt){
     const ex=T.C.x-st.x,ez=T.C.z-st.z,dd=Math.hypot(ex,ez);if(dd>0.01){const m=Math.min(dd,1.2*dt);st.x+=ex/dd*m;st.z+=ez/dd*m}
     if(Math.abs(d)<0.004&&dd<0.05){st.yaw=T.yawT;st.x=T.C.x;st.z=T.C.z;T.G=setupGround(ARR.ap,T.stand,'arr');T.stage='dock';
       if(taxiLine){scene.remove(taxiLine);taxiLine=null}timeScale=1;tsBtn.textContent='⏩ x1'}
-  }else if(T.stage==='dock'){st.spd=0;phase='Stand';tip=T.G.jb?'Körpü terminaldan təyyarənin qapısına qoşulur':'Pilləkən və avtobus yaxınlaşır'
+  }else if(T.stage==='dock'){st.spd=0;phase='Stand';tip=T.G.jb?'Körpü terminaldan təyyarənin qapısına qoşulur':ac.cargo?'Yükləyici maşın yaxınlaşır':'Pilləkən və avtobus yaxınlaşır'
   }else if(T.stage==='deboard'){st.spd=0;phase='Deboarding';const n=Math.min(ac.pax,Math.round(ac.pax*T.G.boarded/T.G.vis));tip=ac.cargo?`Yük boşaldılır: ${Math.round(100*n/ac.pax)}% · ⏩ ilə sürətləndir`:`Sərnişinlər düşür: ${n}/${ac.pax} · ⏩ ilə sürətləndir`
   }else if(T.stage==='arrived'){st.spd=0;phase='Stand';arrivalDone();return
   }else if(T.stage==='align'){

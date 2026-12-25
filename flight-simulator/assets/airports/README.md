@@ -32,3 +32,7 @@ Stand-lar həndəsi hesablanır, real gate nömrələri deyil. Təyyarənin foot
 uzunluq + təhlükəsizlik məsafəsi) apron poliqonuna sığmalı, binalara və taksi yollarına toxunmamalıdır.
 
 Məlumat: © OpenStreetMap contributors (ODbL).
+
+Əlavə: `UBBG.json`-dakı `S9` (Cargo stand 9, F kodu) əl ilə əlavə olunub: apronun cənub-şərq ucunda
+An-225 footprint-i (88.4 × 84 m + 7.5 m) eyni qaydalarla yoxlanıb; taksi marşrutu S8-in marşrutuna qoşulur.
+`build_layouts.py` yenidən işə salınsa, bu stand-ı yenidən əlavə etmək lazımdır.
