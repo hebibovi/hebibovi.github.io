@@ -108,6 +108,7 @@
   .contact{text-align:center;padding-top:150px;padding-bottom:120px}
   .contact .eyebrow{justify-content:center}
   .work .eyebrow{justify-content:center}
+  section.s.games{padding-top:10px}
   .contact h2{margin:0 0 34px;font-size:clamp(54px,9vw,104px);font-weight:800;letter-spacing:-.06em;line-height:1}
   .contact h2 em{font-style:normal;color:var(--accent)}
   .mail{display:inline-flex;align-items:center;gap:14px;padding:8px 8px 8px 24px;border-radius:999px;background:#fff;box-shadow:0 16px 40px rgba(23,32,61,.12);font-size:clamp(16px,2.2vw,22px);font-weight:600;max-width:100%}
@@ -196,6 +197,12 @@
         <a class="btn" href="/carmetric/" target="_blank" rel="noopener"><span data-i="openCm">Visit CarMetric</span> ↗</a>
       </div>
     </article>
+  </div>
+</section>
+
+<section class="s work games reveal" id="games">
+  <h2 class="eyebrow" data-i="eGames">Games</h2>
+  <div class="grid">
     <article class="proj">
       <a class="shot img" href="/flight-simulator/" target="_blank" rel="noopener" aria-label="FlightSim"><img src="/proj-flightsim.webp" alt="" width="1200" height="640" loading="lazy" decoding="async"></a>
       <div class="row">
@@ -235,9 +242,9 @@
 <script>
 /* ---------- text, language, header, copy ---------- */
 const T={
- en:{dsText:'A 3D driving game in the browser — drive the real streets of Baku and other Azerbaijani cities, with a minimap, route planning and traffic.',ds1:'Browser game',openDs:'Start driving',cmText:'Know what your car really costs — fuel cost by car model, plus free loan, maintenance, EV charging and Azerbaijan customs calculators.',cm1:'Car costs',cm2:'Calculators',openCm:'Visit CarMetric',fsText:'A 3D flight simulator that runs in the browser — real aircraft models, real airports and satellite terrain, on desktop or phone.',fs1:'Browser game',openFs:'Play FlightSim',role:'Product Owner · Business Analyst',h1a:'From business need',h1b:'to working product.',hint:'Drag to rotate · hover the icons',eWork:'Projects',s1:'One tap.',s2:'Ten seconds.',sp:'Is your internet good enough for gaming, video and calls? Measure download, upload and ping for free and get the answer right away.',su:'Start test',nsText:'A free speed test for gaming, video and calls — with game-server ping, a download-time calculator and IP lookup.',t1:'Speed test',t2:'Gaming latency',openNs:'Visit NetSpeed',eContact:'Contact',talk1:'Get in',talk2:'touch.',copy:'Copy email',copied:'Email copied ✓'},
- az:{dsText:'Brauzerdə 3D sürücülük oyunu — Bakının və digər Azərbaycan şəhərlərinin real küçələrində sür, mini-xəritə, marşrut və trafiklə.',ds1:'Brauzer oyunu',openDs:'Sürməyə başla',cmText:'Avtomobilin real xərcini öyrən — modelə görə yanacaq xərci, həmçinin pulsuz kredit, texniki xidmət, elektromobil şarjı və Azərbaycan gömrük kalkulyatorları.',cm1:'Avtomobil xərcləri',cm2:'Kalkulyatorlar',openCm:'CarMetric-ə keç',fsText:'Brauzerdə işləyən 3D uçuş simulyatoru — real təyyarə modelləri, real hava limanları və peyk relyefi, kompüterdə və telefonda.',fs1:'Brauzer oyunu',openFs:'FlightSim-i oyna',role:'Product Owner · Biznes Analitik',h1a:'Biznes ehtiyacından',h1b:'işlək məhsula.',hint:'Fırlatmaq üçün sürüşdürün · ikonlara toxunun',eWork:'Layihələr',s1:'Bir toxunuş.',s2:'On saniyə.',sp:'İnternetiniz oyun, video və zənglər üçün kifayət edirmi? Yükləmə, göndərmə sürətini və ping-i pulsuz ölçün, cavabı dərhal alın.',su:'Testə başla',nsText:'Oyun, video və zənglər üçün pulsuz sürət testi — oyun serverlərinə ping, yükləmə vaxtı hesablayıcısı və IP yoxlaması ilə.',t1:'Sürət testi',t2:'Oyun gecikməsi',openNs:'NetSpeed-ə keç',eContact:'Əlaqə',talk1:'Əlaqə',talk2:'saxlayın.',copy:'Email-i kopyala',copied:'Email kopyalandı ✓'},
- ru:{dsText:'3D-игра о вождении в браузере — ездите по реальным улицам Баку и других городов Азербайджана, с мини-картой, маршрутом и трафиком.',ds1:'Браузерная игра',openDs:'Начать поездку',cmText:'Узнайте, сколько на самом деле стоит ваш автомобиль — расход топлива по модели, а также бесплатные калькуляторы кредита, обслуживания, зарядки электромобиля и растаможки в Азербайджане.',cm1:'Расходы на авто',cm2:'Калькуляторы',openCm:'Перейти в CarMetric',fsText:'3D-симулятор полётов прямо в браузере — реальные модели самолётов, настоящие аэропорты и спутниковый рельеф, на компьютере и телефоне.',fs1:'Браузерная игра',openFs:'Играть в FlightSim',role:'Product Owner · Бизнес-аналитик',h1a:'От бизнес-задачи',h1b:'к рабочему продукту.',hint:'Тяните, чтобы вращать · наведите на иконки',eWork:'Проекты',s1:'Одно касание.',s2:'Десять секунд.',sp:'Хватает ли вашего интернета для игр, видео и звонков? Бесплатно измерьте загрузку, отдачу и пинг — и сразу получите ответ.',su:'Начать тест',nsText:'Бесплатный тест скорости для игр, видео и звонков — с пингом до игровых серверов, калькулятором загрузки и проверкой IP.',t1:'Тест скорости',t2:'Игровая задержка',openNs:'Перейти в NetSpeed',eContact:'Контакты',talk1:'Напишите',talk2:'мне.',copy:'Скопировать email',copied:'Email скопирован ✓'}
+ en:{eGames:'Games',dsText:'A 3D driving game in the browser — drive the real streets of Baku and other Azerbaijani cities, with a minimap, route planning and traffic.',ds1:'Browser game',openDs:'Start driving',cmText:'Know what your car really costs — fuel cost by car model, plus free loan, maintenance, EV charging and Azerbaijan customs calculators.',cm1:'Car costs',cm2:'Calculators',openCm:'Visit CarMetric',fsText:'A 3D flight simulator that runs in the browser — real aircraft models, real airports and satellite terrain, on desktop or phone.',fs1:'Browser game',openFs:'Play FlightSim',role:'Product Owner · Business Analyst',h1a:'From business need',h1b:'to working product.',hint:'Drag to rotate · hover the icons',eWork:'Projects',s1:'One tap.',s2:'Ten seconds.',sp:'Is your internet good enough for gaming, video and calls? Measure download, upload and ping for free and get the answer right away.',su:'Start test',nsText:'A free speed test for gaming, video and calls — with game-server ping, a download-time calculator and IP lookup.',t1:'Speed test',t2:'Gaming latency',openNs:'Visit NetSpeed',eContact:'Contact',talk1:'Get in',talk2:'touch.',copy:'Copy email',copied:'Email copied ✓'},
+ az:{eGames:'Oyunlar',dsText:'Brauzerdə 3D sürücülük oyunu — Bakının və digər Azərbaycan şəhərlərinin real küçələrində sür, mini-xəritə, marşrut və trafiklə.',ds1:'Brauzer oyunu',openDs:'Sürməyə başla',cmText:'Avtomobilin real xərcini öyrən — modelə görə yanacaq xərci, həmçinin pulsuz kredit, texniki xidmət, elektromobil şarjı və Azərbaycan gömrük kalkulyatorları.',cm1:'Avtomobil xərcləri',cm2:'Kalkulyatorlar',openCm:'CarMetric-ə keç',fsText:'Brauzerdə işləyən 3D uçuş simulyatoru — real təyyarə modelləri, real hava limanları və peyk relyefi, kompüterdə və telefonda.',fs1:'Brauzer oyunu',openFs:'FlightSim-i oyna',role:'Product Owner · Biznes Analitik',h1a:'Biznes ehtiyacından',h1b:'işlək məhsula.',hint:'Fırlatmaq üçün sürüşdürün · ikonlara toxunun',eWork:'Layihələr',s1:'Bir toxunuş.',s2:'On saniyə.',sp:'İnternetiniz oyun, video və zənglər üçün kifayət edirmi? Yükləmə, göndərmə sürətini və ping-i pulsuz ölçün, cavabı dərhal alın.',su:'Testə başla',nsText:'Oyun, video və zənglər üçün pulsuz sürət testi — oyun serverlərinə ping, yükləmə vaxtı hesablayıcısı və IP yoxlaması ilə.',t1:'Sürət testi',t2:'Oyun gecikməsi',openNs:'NetSpeed-ə keç',eContact:'Əlaqə',talk1:'Əlaqə',talk2:'saxlayın.',copy:'Email-i kopyala',copied:'Email kopyalandı ✓'},
+ ru:{eGames:'Игры',dsText:'3D-игра о вождении в браузере — ездите по реальным улицам Баку и других городов Азербайджана, с мини-картой, маршрутом и трафиком.',ds1:'Браузерная игра',openDs:'Начать поездку',cmText:'Узнайте, сколько на самом деле стоит ваш автомобиль — расход топлива по модели, а также бесплатные калькуляторы кредита, обслуживания, зарядки электромобиля и растаможки в Азербайджане.',cm1:'Расходы на авто',cm2:'Калькуляторы',openCm:'Перейти в CarMetric',fsText:'3D-симулятор полётов прямо в браузере — реальные модели самолётов, настоящие аэропорты и спутниковый рельеф, на компьютере и телефоне.',fs1:'Браузерная игра',openFs:'Играть в FlightSim',role:'Product Owner · Бизнес-аналитик',h1a:'От бизнес-задачи',h1b:'к рабочему продукту.',hint:'Тяните, чтобы вращать · наведите на иконки',eWork:'Проекты',s1:'Одно касание.',s2:'Десять секунд.',sp:'Хватает ли вашего интернета для игр, видео и звонков? Бесплатно измерьте загрузку, отдачу и пинг — и сразу получите ответ.',su:'Начать тест',nsText:'Бесплатный тест скорости для игр, видео и звонков — с пингом до игровых серверов, калькулятором загрузки и проверкой IP.',t1:'Тест скорости',t2:'Игровая задержка',openNs:'Перейти в NetSpeed',eContact:'Контакты',talk1:'Напишите',talk2:'мне.',copy:'Скопировать email',copied:'Email скопирован ✓'}
 };
 let lang='en';
 const PAGE=document.documentElement.dataset.page||'en',URLS={en:'/',az:'/az/',ru:'/ru/'};
@@ -313,21 +320,24 @@ const sh=new THREE.Mesh(new THREE.CircleGeometry(.95,48),new THREE.MeshBasicMate
 sh.rotation.x=-Math.PI/2;sh.position.y=-1.7;sh.scale.set(1,.35,1);scene.add(sh);
 
 /* ---- icon tiles ---- */
-const tex=(draw,bg)=>{const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');x.fillStyle=bg;x.fillRect(0,0,256,256);x.lineCap='round';x.lineJoin='round';draw(x);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;return t;};
+const tex=(draw,bg,img)=>{const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');x.fillStyle=bg;x.fillRect(0,0,256,256);x.lineCap='round';x.lineJoin='round';if(draw)draw(x);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;
+  if(img){const im=new Image();im.onload=()=>{x.drawImage(im,22,22,212,212);t.needsUpdate=true;};im.src=img;}return t;};
 const icons=[
   {bg:'#fff6f1',d:x=>{x.strokeStyle='#ee6a45';x.lineWidth=20;[70,42].forEach(r=>{x.beginPath();x.arc(128,132,r,0,7);x.stroke();});x.fillStyle='#ee6a45';x.beginPath();x.arc(128,132,14,0,7);x.fill();x.lineWidth=14;x.beginPath();x.moveTo(132,128);x.lineTo(196,64);x.stroke();}},
-  {bg:'#0a0c12',d:x=>{const g=x.createLinearGradient(60,200,200,60);g.addColorStop(0,'#7c8cff');g.addColorStop(1,'#5ed6ff');x.lineWidth=22;x.strokeStyle='#3a3d46';x.beginPath();x.arc(128,138,70,.6,1.1);x.stroke();x.strokeStyle=g;x.beginPath();x.arc(128,138,70,2.3,.6+6.283);x.stroke();x.strokeStyle='#eef0f5';x.lineWidth=14;x.beginPath();x.moveTo(128,138);x.lineTo(168,104);x.stroke();x.fillStyle=g;x.beginPath();x.arc(128,138,14,0,7);x.fill();}},
+  {bg:'#0a0c12',url:'https://netspeedapp.com',d:x=>{const g=x.createLinearGradient(60,200,200,60);g.addColorStop(0,'#7c8cff');g.addColorStop(1,'#5ed6ff');x.lineWidth=22;x.strokeStyle='#3a3d46';x.beginPath();x.arc(128,138,70,.6,1.1);x.stroke();x.strokeStyle=g;x.beginPath();x.arc(128,138,70,2.3,.6+6.283);x.stroke();x.strokeStyle='#eef0f5';x.lineWidth=14;x.beginPath();x.moveTo(128,138);x.lineTo(168,104);x.stroke();x.fillStyle=g;x.beginPath();x.arc(128,138,14,0,7);x.fill();}},
   {bg:'#dcebff',d:x=>{x.fillStyle='#4a7dff';[[64,150,34,52],[111,110,34,92],[158,70,34,132]].forEach(([a,b,w,h])=>{x.beginPath();x.roundRect(a,b,w,h,10);x.fill();});x.strokeStyle='#fff';x.lineWidth=10;x.beginPath();x.moveTo(60,120);x.lineTo(120,80);x.lineTo(196,52);x.stroke();}},
   {bg:'#ef7a58',d:x=>{x.fillStyle='#fff';x.beginPath();x.roundRect(46,74,164,108,20);x.fill();x.fillStyle='#ef7a58';x.fillRect(46,100,164,22);x.beginPath();x.roundRect(64,140,56,18,9);x.fill();x.strokeStyle='#ef7a58';x.lineWidth=8;x.beginPath();x.arc(178,150,12,0,7);x.stroke();}},
-  {bg:'#f1f5fc',d:x=>{x.strokeStyle='#9aa6bf';x.lineWidth=8;x.setLineDash([18,14]);x.beginPath();x.roundRect(48,48,160,160,34);x.stroke();x.setLineDash([]);x.strokeStyle='#5f6a85';x.lineWidth=14;x.beginPath();x.moveTo(128,90);x.lineTo(128,166);x.moveTo(90,128);x.lineTo(166,128);x.stroke();}},
-  {bg:'#ffffff',d:x=>{x.fillStyle='#2b3a92';[[60,60,38,136],[109,60,38,90],[158,60,38,112]].forEach(([a,b,w,h])=>{x.beginPath();x.roundRect(a,b,w,h,10);x.fill();});}},
+  {bg:'#2b506d',img:'/proj-carmetric-icon.svg',url:'/carmetric/'},
+  {bg:'#142038',img:'/proj-flightsim-icon.svg',url:'/flight-simulator/'},
+  {bg:'#0c3f86',img:'/proj-driving-icon.svg',url:'/azerbaijan-driving-simulator/'},
 ];
 const box=new RoundedBoxGeometry(.9,.9,.28,6,.2);
-const tiles=icons.map((ic,i)=>{const t=tex(ic.d,ic.bg);
+const tiles=icons.map((ic,i)=>{const t=tex(ic.d,ic.bg,ic.img);
   const side=new THREE.MeshPhysicalMaterial({color:new THREE.Color(ic.bg),roughness:.35,clearcoat:.8,clearcoatRoughness:.2});
   const face=new THREE.MeshPhysicalMaterial({map:t,roughness:.35,clearcoat:.8,clearcoatRoughness:.2});
   const m=new THREE.Mesh(box,[side,side,side,side,face,side]);m.castShadow=true;scene.add(m);
-  return {m,a:i*Math.PI*2/icons.length,r:3.1+(i%2)*.4,y:(i%3-1)*.9,spin:Math.random()*6,h:0};});
+  m.userData.url=ic.url;
+  return {m,a:i*Math.PI*2/icons.length,r:3.1+(i%2)*.4,y:((i*3)%icons.length/(icons.length-1)-.5)*1.8,spin:Math.random()*6,h:0};});
 
 /* little floating balls */
 const balls=[[-3.8,1.6,-1,.13,0x8fb8ff],[-.9,2.4,-2,.08,0x7aa8ff],[3.6,2.2,-1.5,.12,0xffffff],[4.6,-.9,0,.18,0xffffff],[-3.4,-1.9,.5,.11,0xef7a58],[2.3,-2.4,.5,.08,0xef7a58]]
@@ -335,7 +345,10 @@ const balls=[[-3.8,1.6,-1,.13,0x8fb8ff],[-.9,2.4,-2,.08,0x7aa8ff],[3.6,2.2,-1.5,
 
 /* interaction */
 let rotY=0,vel=.0025,drag=false,lx=0,mx=0,my=0;
-canvas.addEventListener('pointerdown',e=>{drag=true;lx=e.clientX;canvas.setPointerCapture(e.pointerId);});
+let downX=0,downY=0;
+canvas.addEventListener('pointerdown',e=>{drag=true;lx=e.clientX;downX=e.clientX;downY=e.clientY;canvas.setPointerCapture(e.pointerId);});
+canvas.addEventListener('click',e=>{if(Math.hypot(e.clientX-downX,e.clientY-downY)>6)return;const r=canvas.getBoundingClientRect();ptr.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);
+  ray.setFromCamera(ptr,camera);const h=ray.intersectObjects(tiles.map(x=>x.m))[0];const u=h&&h.object.userData.url;if(u)window.open(u,'_blank','noopener');});
 canvas.addEventListener('pointerup',()=>drag=false);
 addEventListener('pointermove',e=>{mx=e.clientX/innerWidth*2-1;my=-(e.clientY/innerHeight)*2+1;
   if(drag){const dx=e.clientX-lx;lx=e.clientX;rotY+=dx*.008;vel=dx*.0006;}});
@@ -364,7 +377,7 @@ renderer.setAnimationLoop(()=>{const t=clock.getElapsedTime();
     o.m.rotation.set(Math.sin(t*.7+o.spin)*.25,-a+Math.PI/2*0+Math.sin(t*.5+o.spin)*.3+o.h*Math.PI*2*0.0,Math.sin(t*.6+o.spin)*.1);
     o.m.lookAt(camera.position.x*.3,o.m.position.y,camera.position.z);o.m.rotateZ(Math.sin(t*.8+o.spin)*.12);o.m.rotateY(o.h*.6);
     o.m.scale.setScalar(1+o.h*.25);});
-  canvas.style.cursor=drag?'grabbing':hit?'pointer':'grab';
+  canvas.style.cursor=drag?'grabbing':hit&&hit.object.userData.url?'pointer':'grab';
   balls.forEach(b=>{b.position.y=b.userData.y+Math.sin(t*.9+b.userData.ph)*.18;});
   renderer.render(scene,camera);
 });
