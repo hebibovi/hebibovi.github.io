@@ -357,7 +357,7 @@ function setupGround(A,stand,mode){mode=mode||'dep';
   const door=L2W(-d.r-0.3,-ac.L/2+d.back);G.doorY=y+d.h;
   const f={x:-Math.sin(st.yaw),z:-Math.cos(st.yaw)},l={x:-Math.cos(st.yaw),z:Math.sin(st.yaw)};G.f=f;G.l=l;
   const put=(o,lx,lz,rot)=>{const p=L2W(lx,lz);o.position.set(p.x,y,p.z);o.rotation.y=st.yaw+(rot||0);return o};
-  if(stand.type==='contact'){
+  if(stand.type==='contact'&&!ac.cargo){ // yük təyyarəsi körpüyə qoşulmur
     // Gövdənin real səthini şüa ilə tap: kabinin körüyü gövdəyə tam söykənsin
     plane.position.set(st.x,st.y+plane.userData.yOff,st.z);plane.rotation.set(0,st.yaw,0);plane.updateMatrixWorld(true);
     const rc=new THREE.Raycaster(new THREE.Vector3(door.x+l.x*9,G.doorY+1.0,door.z+l.z*9),new THREE.Vector3(-l.x,0,-l.z),0,16);
@@ -575,7 +575,7 @@ function gxLod(g,r){g.userData.lodR=r;(GX.lod||(GX.lod=[])).push(g);if(!g.parent
 function gxLodTick(cam){if(!GX.lod)return;const now=performance.now();if(now-(GX.lodT||0)<250)return;GX.lodT=now;
   GX.lod=GX.lod.filter(o=>o.parent);for(const o of GX.lod){const p=o.position,far=Math.hypot(p.x-cam.x,p.y-cam.y,p.z-cam.z)>o.userData.lodR;
     if(far!==!!o.userData.far){o.userData.far=far;o.traverse(c=>c.layers.set(far?1:0))}}}
-function gxFrame(t,dt){GX.time.value=t/1000;gxTick(t);if(!st||!scene)return;gxLodTick(camera.position);
+function gxFrame(t,dt){GX.time.value=t/1000;if(typeof TER_U!=='undefined')TER_U.time.value=(t/1000)%3600;gxTick(t);if(!st||!scene)return;gxLodTick(camera.position);
   const cam=camera.position;for(const c of GX.grassChunks)c.m.visible=Math.hypot(c.x-cam.x,c.z-cam.z)<700&&cam.y-c.m.position.y<400;
   gxTraffic(Math.min(dt,0.1)*(typeof timeScale==='number'?Math.min(timeScale,4):1))}
 
