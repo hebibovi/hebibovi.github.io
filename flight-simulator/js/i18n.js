@@ -253,11 +253,18 @@ const I18_OBS=new MutationObserver(ms=>{for(const m of ms){if(m.type==='characte
 function setLang(l){if(!LANGS[l])return;LANG=l;try{localStorage.setItem('fsLang',l)}catch(e){}trAll();setRender()}
 
 // ---- Qrafika keyfiyyəti ----
-const GFX_P={low:{dpr:1.25,dmin:0.9,shadow:1024,tree:1300,treeDens:0.3,tiles:160},med:{dpr:1.75,dmin:1,shadow:2048,tree:2300,treeDens:0.5,tiles:280},high:{dpr:2,dmin:1.25,shadow:4096,tree:3600,treeDens:0.75,tiles:520}};
+// Qrafika presetləri. z16: bu hündürlükdən (m, yerdən) aşağıda z16 relyef plitələri (≈0.9 m/piksel peyk şəkli) yüklənir, 0 = yox.
+// ss: ekran 1x olsa belə bu qədər supersampling (kənarlar hamar, detallar kəskin); dmin 0 = ekranın öz sıxlığından aşağı düşmür
+// sbox: təyyarə ətrafında kölgə sahəsinin yarım eni (m); aniso: yer teksturlarının anizotrop filtri; ck: kokpit ekran miqyası
+const GFX_P={low:{dpr:1.25,dmin:0.9,shadow:1024,tree:1300,treeDens:0.3,tiles:160,z16:0,sbox:80,aniso:4,ck:1},
+  med:{dpr:1.75,dmin:1,shadow:2048,tree:2300,treeDens:0.5,tiles:280,z16:0,sbox:80,aniso:8,ck:1.5},
+  high:{dpr:2,dmin:1.25,shadow:4096,tree:3600,treeDens:0.75,tiles:520,z16:600,sbox:100,aniso:16,ck:2},
+  ultra:{dpr:2.5,dmin:0,ss:1.5,shadow:4096,tree:5200,treeDens:1,tiles:600,z16:1400,sbox:140,aniso:16,ck:2}};
+const GFX_ORDER=['low','med','high','ultra'];
 let GFXQ=null;
 function gfxSet(q,first){if(!GFX_P[q])q='med';try{localStorage.setItem('fsGfx',q)}catch(e){}GFXQ=Object.assign({q},GFX_P[q]);
   if(typeof FAR_TREE!=='undefined')FAR_TREE=GFXQ.tree;
-  if(typeof DPR!=='undefined'){DPR.max=Math.min(devicePixelRatio||1,GFXQ.dpr);DPR.min=Math.min(DPR.max,GFXQ.dmin);DPR.v=Math.min(DPR.v||DPR.max,DPR.max);if(!first&&typeof renderer!=='undefined'){renderer.setPixelRatio(DPR.v)}}
+  if(typeof DPR!=='undefined'){const nat=devicePixelRatio||1;DPR.max=Math.min(Math.max(nat,GFXQ.ss||0),GFXQ.dpr);DPR.min=Math.min(DPR.max,GFXQ.dmin||nat);DPR.v=first&&typeof MOBILE!=='undefined'&&MOBILE?Math.min(DPR.max,1.5):DPR.max;if(typeof renderer!=='undefined'){renderer.setPixelRatio(DPR.v)}}
   // ağac sıxlığı dəyişəndə hazır ağac çankları yenidən qurulsun
   if(!first&&typeof CITY!=='undefined'&&CITY.cities)for(const C of CITY.cities)for(const c of C.chunks.values())if(c.mTree){c.mTree.parent&&c.mTree.parent.remove(c.mTree);c.mTree=null}
   setRender()}

@@ -58,7 +58,7 @@ function buildCockpit(){
   const glareM=new THREE.MeshBasicMaterial({map:glare,transparent:true,depthWrite:false,toneMapped:false});
 
   // ---- Ekran canvasları (yüksək həll) ----
-  CKS=typeof GFXQ!=='undefined'&&GFXQ?(GFXQ.q==='low'?1:GFXQ.q==='med'?1.5:2):1.5;
+  CKS=typeof GFXQ!=='undefined'&&GFXQ?(GFXQ.ck||1.5):1.5;
   CKP.pfd=ckCanvas(512,512,CKS);CKP.nd=ckCanvas(512,512,CKS);CKP.ecam=ckCanvas(512,512,CKS);CKP.sd=ckCanvas(512,512,CKS);CKP.fcu=ckCanvas(1024,96,CKS);CKP.mcdu=ckCanvas(256,192,CKS*1.5);
   CKP.pfdT=CKP.pfd.t;CKP.ndT=CKP.nd.t;
   const bezelT=ckStatic(256,256,(x,w,h)=>{const gr=x.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#2f353b');gr.addColorStop(1,'#1b1f23');x.fillStyle=gr;x.fillRect(0,0,w,h);

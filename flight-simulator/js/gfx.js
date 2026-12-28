@@ -6,7 +6,7 @@
 const GX={beacons:[]};
 // ---- Kətan (canvas) teksturları ----
 function gxTex(w,h,draw,rx,ry){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);
-  t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rx||1,ry||1);t.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());t.encoding=THREE.sRGBEncoding;return t}
+  t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rx||1,ry||1);t.anisotropy=Math.min(typeof GFXQ!=='undefined'&&GFXQ?GFXQ.aniso:8,renderer.capabilities.getMaxAnisotropy());t.encoding=THREE.sRGBEncoding;return t}
 // Şəffaf piksellərə yarpaq rəngi yay: mipmap-lərdə qara haşiyə (uzaqdan qara ləkə ağaclar) olmasın
 function gxBleed(t,r,g,b){const c=t.image,w=c.width,h=c.height,d=c.getContext('2d').getImageData(0,0,w,h).data,o=new Uint8Array(w*h*4);
   for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=(y*w+x)*4,j=((h-1-y)*w+x)*4;if(d[i+3]<8){o[j]=r;o[j+1]=g;o[j+2]=b;o[j+3]=0}else{o[j]=d[i];o[j+1]=d[i+1];o[j+2]=d[i+2];o[j+3]=d[i+3]}}
