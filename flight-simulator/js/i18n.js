@@ -191,6 +191,7 @@ Yük qapısı bağlanır, yükləyici gedir|Cargo door closing, loader leaving|K
 Pilləkən və avtobus yaxınlaşır|Stairs and bus approaching|Merdiven ve otobüs yaklaşıyor|Подъезжают трап и автобус
 Pushback: yedək maşını təyyarəni geri itələyir|Pushback: the tug pushes the aircraft back|Pushback: çekici uçağı geri itiyor|Буксировка: тягач толкает самолёт назад
 Yedək maşını təyyarəni taksi yoluna döndərir|The tug turns the aircraft onto the taxiway|Çekici uçağı taksi yoluna çeviriyor|Тягач разворачивает самолёт на рулёжку
+Yedək maşını ayrılır və çəkilir|The tug disconnects and drives clear|Çekici ayrılıyor ve uzaklaşıyor|Тягач отцепляется и отъезжает
 Sərnişinlər minir: #/# · ⏩ ilə sürətləndir|Boarding: #/# · ⏩ to speed up|Yolcular biniyor: #/# · ⏩ ile hızlandır|Посадка: #/# · ⏩ ускорить
 Sərnişinlər düşür: #/# · ⏩ ilə sürətləndir|Deboarding: #/# · ⏩ to speed up|Yolcular iniyor: #/# · ⏩ ile hızlandır|Высадка: #/# · ⏩ ускорить
 Bu stand bu təyyarə üçün kiçikdir|This stand is too small for this aircraft|Bu park yeri bu uçak için küçük|Эта стоянка мала для этого самолёта

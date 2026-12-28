@@ -14,7 +14,7 @@ function acSave(){if(ACCT.d)lsSet(acKey(ACCT.user),JSON.stringify(ACCT.d))}
 function acSetUser(u){ACCT.user=u;ACCT.d=acLoad(u);acSave();lsSet('fsUser',JSON.stringify(u));if(!acOwned(sel.ac))sel.ac='A320';acctUI()}
 function acOwned(k){return !!(ACCT.d&&ACCT.d.owned.includes(k))}
 // Sərbəst uçuş: daxil olmuş pilot bütün təyyarələri sürə bilər (alış digər rejimlər üçündür)
-function acFreeAll(){return sel.type==='free'&&!!ACCT.user&&!ACCT.user.guest}
+function acFreeAll(){return sel.type==='free'}   // Free Flight: bütün təyyarələr pulsuz — qonaq da, login olan da
 function acUsable(k){return acOwned(k)||acFreeAll()}
 function acBuy(k){const p=ECON.price[k]||0,A=AIRCRAFT[k];if(acOwned(k)||ACCT.d.cash<p)return false;
   {const q=`Buy the ${A.name} for ${fmt$(p)}?`;if(!confirm(typeof tr==="function"?tr(q):q))return false}

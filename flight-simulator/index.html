@@ -1704,7 +1704,7 @@ function buildWorld(){
   terrainGroup.children.forEach(m=>m.material.color.copy(terrainMat.color));
   scene.add(terrainGroup);
   Object.values(AIRPORTS).forEach(buildAirport);APL.length=0;APL.push(...Object.values(AIRPORTS));
-  GX.grassChunks=[];GX.ai=[];GX.lod=[];
+  GX.grassChunks=[];GX.ai=[];GX.lod=[];GX.parked=[];
   // 3D aeroport (terminal, körpülər, ot, trafik) yalnız uçuşun iki aeroportunda: yaddaş və FPS üçün
   const USED=[DEP.ap,ARR.ap];USED.forEach(buildAirport3D);USED.forEach(gxAirportExtras);
   // PAPI (enmə zolağı, solda)
@@ -1921,7 +1921,7 @@ async function parkAircraft(A,skip,fid){
     if(fid!==FLIGHT||(!running&&!starting))return;
     if(g.userData.land){g.userData.land.parent&&g.userData.land.parent.remove(g.userData.land)}
     const h=s.nose_heading*Math.PI/180;g.position.set(s.nx-Math.sin(h)*AC.L/2,A.elev+g.userData.yOff,s.nz+Math.cos(h)*AC.L/2);g.rotation.set(0,-h,0);
-    scene.add(g);gxLod(g,3200);g.updateMatrixWorld(true);const bb=new THREE.Box3(),sz=new THREE.Vector3();g.traverse(o=>{if(o.isMesh){bb.setFromObject(o).getSize(sz);o.castShadow=Math.max(sz.x,sz.y,sz.z)>6}});n++}}
+    scene.add(g);gxLod(g,3200);(GX.parked||(GX.parked=[])).push({x:g.position.x,z:g.position.z,yaw:-h,L:AC.L,S:AC.S,r:Math.max(AC.L,AC.S)/2});g.updateMatrixWorld(true);const bb=new THREE.Box3(),sz=new THREE.Vector3();g.traverse(o=>{if(o.isMesh){bb.setFromObject(o).getSize(sz);o.castShadow=Math.max(sz.x,sz.y,sz.z)>6}});n++}}
 
 function hash2(x,z){const n=Math.sin(x*127.1+z*311.7)*43758.5453;return n-Math.floor(n)}
 function mulberry(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
@@ -2267,7 +2267,11 @@ function taxiStep(dt){
   }else if(T.stage==='turn'){
     st.spd=0;const p=T.pts[T.i],yt=Math.atan2(-(p.x-st.x),-(p.z-st.z)),d=angDiff(yt,st.yaw);
     st.yaw+=clamp(d,-0.2*dt,0.2*dt);phase='Pushback';tip='Yedək maşını təyyarəni taksi yoluna döndərir';
-    if(Math.abs(d)<0.03){T.stage='taxi';input.thr=0;timeScale=1;tsBtn.textContent='⏩ x1'}
+    if(Math.abs(d)<0.03){T.stage=T.G?'release':'taxi';input.thr=0;timeScale=1;tsBtn.textContent='⏩ x1'}
+  }else if(T.stage==='release'){
+    // yedək qolu açılır, maşın təyyarənin önündən çəkilir — yalnız sonra taksi
+    st.spd=0;phase='Pushback';tip='Yedək maşını ayrılır və çəkilir';T.rt=(T.rt||0)+dt;
+    if(T.G.tugGone||T.rt>40){T.stage='taxi';input.thr=0;timeScale=1;tsBtn.textContent='⏩ x1'}
   }else if(T.stage==='taxi'&&!apOn){
     // ---- Əl ilə taksi: qaz (THR / W-S), joystik və ya oxlarla sükan, BRAKE ilə əyləc ----
     let ix=input.x;if(keys['arrowleft'])ix=-1;if(keys['arrowright'])ix=1;
