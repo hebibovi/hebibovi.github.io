@@ -105,6 +105,7 @@ Cloudy|Cloudy|Bulutlu|Облачно
 #:# · Morning|#:# · Morning|#:# · Sabah|#:# · Утро
 #:# · Day|#:# · Day|#:# · Gündüz|#:# · День
 #:# · Sunset|#:# · Sunset|#:# · Gün batımı|#:# · Закат
+#:# · Night|#:# · Night|#:# · Gece|#:# · Ночь
 Sound|Sound|Ses|Звук
 Engines, cabin announcements, GPWS|Engines, cabin announcements, GPWS|Motorlar, kabin anonsları, GPWS|Двигатели, объявления, GPWS
 On|On|Açık|Вкл
@@ -117,7 +118,7 @@ Controls|Controls|Kontroller|Управление
 From a gate press|From a gate press|Kapıdan|У гейта нажмите
 ; the aircraft taxis to the runway. Press|; the aircraft taxis to the runway. Press|düğmesine bas; uçak piste taksi yapar. Ardından|; самолёт поедет к полосе. Нажмите
 : the autopilot (|: the autopilot (|: otopilot (|: автопилот (
-) climbs to # ft and follows the route,|) climbs to # ft and follows the route,|) # ft'e tırmanır ve rotayı izler,|) наберёт # футов и поведёт по маршруту,
+) climbs to cruise altitude (# ft or higher over mountains) and follows the route,|) climbs to cruise altitude (# ft or higher over mountains) and follows the route,|) seyir irtifasına (# ft, dağların üzerinde daha yüksek) tırmanır ve rotayı izler,|) наберёт крейсерскую высоту (# футов, над горами выше) и поведёт по маршруту,
 speeds up time. On approach fly through the green rings and touch down gently.|speeds up time. On approach fly through the green rings and touch down gently.|zamanı hızlandırır. Yaklaşmada yeşil halkalardan geç ve yumuşak in.|ускоряет время. На заходе пролетайте через зелёные кольца и мягко садитесь.
 Keyboard: arrows, W/S throttle, B brake, C camera, A autopilot, T time, Space = PUSHBACK/TAKEOFF.|Keyboard: arrows, W/S throttle, B brake, C camera, A autopilot, T time, Space = PUSHBACK/TAKEOFF.|Klavye: oklar, W/S gaz, B fren, C kamera, A otopilot, T zaman, Space = PUSHBACK/TAKEOFF.|Клавиатура: стрелки, W/S тяга, B тормоз, C камера, A автопилот, T время, Space = PUSHBACK/TAKEOFF.
 Loading model…|Loading model…|Model yükleniyor…|Загрузка модели…
@@ -133,6 +134,7 @@ Bakı · Heydər Əliyev|Baku · Heydar Aliyev|Bakü · Haydar Aliyev|Баку �
 Səhər|Morning|Sabah|Утро
 Gündüz|Day|Gündüz|День
 Gün batımı|Sunset|Gün batımı|Закат
+Gecə|Night|Gece|Ночь
 Yerdə|On ground|Yerde|На земле
 Zolaqda|On runway|Pistte|На полосе
 Dırmanma|Climb|Tırmanış|Набор высоты

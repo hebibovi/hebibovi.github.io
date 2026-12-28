@@ -1,4 +1,4 @@
-"""Bakı (UBBB) və Gəncə (UBBG) üçün aeroport həndəsəsini Overture Maps-dən endirir.
+"""Bakı (UBBB), Gəncə (UBBG), Naxçıvan (UBBN), Lənkəran (UBBL), Qəbələ (UBBQ), Zaqatala (UBBY) üçün aeroport həndəsəsini Overture Maps-dən endirir.
 Overture-in "base/infrastructure" və "buildings" temaları OpenStreetMap-dən gəlir
 (© OpenStreetMap contributors, ODbL).
 
@@ -10,7 +10,8 @@ import pyarrow.dataset as ds, pyarrow.fs as pfs, pyarrow.compute as pc
 from shapely import wkb
 
 RELEASE = '2026-11-18.0'
-BOXES = {'UBBB': (49.98, 40.44, 50.10, 40.51), 'UBBG': (46.28, 40.72, 46.36, 40.76)}
+BOXES = {'UBBB': (49.98, 40.44, 50.10, 40.51), 'UBBG': (46.28, 40.72, 46.36, 40.76),
+         'UBBN': (45.40, 39.13, 45.52, 39.23), 'UBBL': (48.77, 38.70, 48.86, 38.79), 'UBBQ': (47.66, 40.78, 47.77, 40.87), 'UBBY': (46.62, 41.52, 46.72, 41.60)}
 out_dir = sys.argv[1] if len(sys.argv) > 1 else '.'
 fs = pfs.S3FileSystem(anonymous=True, region='us-west-2')
 

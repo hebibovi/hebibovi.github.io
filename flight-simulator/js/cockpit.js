@@ -229,7 +229,10 @@ function buildCockpit(){
   // ---- Bişirmə: hərəkətli hissələrdən başqa hamısı birləşir ----
   gxBake(g,[...CKP.tl,CKP.flap,CKP.stick,CKP.lever,CKP.sbrake,...CKP.glights]);
   g.traverse(m=>{if(m.isMesh){m.castShadow=false;m.receiveShadow=false;m.frustumCulled=false}});
+  g.traverse(o=>{const m=o.material;if(m&&m.emissive&&!m.userData.e0)m.userData.e0=m.emissive.clone()});CKP.nightK=-1;
   return g}
+// Gecə: panellərin öz parıltısı zəifləyir (yalnız ekranlar, düymə işıqları və tavan lampası parlaq qalır)
+function ckNight(n){const k=n?0.3:1;if(!cockpit||CKP.nightK===k)return;CKP.nightK=k;cockpit.traverse(o=>{const m=o.material;if(m&&m.userData.e0)m.emissive.copy(m.userData.e0).multiplyScalar(k)})}
 
 // ---------------- Ekranların çəkilməsi ----------------
 const CKC={g:'#2ee86a',c:'#3fd8ff',w:'#f2f2f2',a:'#ffb000',m:'#ff4fd8',y:'#ffe000',r:'#ff3b30'};

@@ -30,7 +30,21 @@ AIRPORTS = {
     'UBBG': dict(name='Gəncə', city='Gəncə', elev=329,
                  runway=dict(id='12/30', width=45, ends={'12': (40.748016, 46.304798), '30': (40.729794, 46.335472)}),
                  default_departure='12', max_code='E', limits={'E': 2, 'C': 6}, focus=(40.7390, 46.3005), gate_groups=[]),
+    'UBBN': dict(name='Naxçıvan', city='Naxçıvan', elev=862,
+                 runway=dict(id='14R/32L', width=45, ends={'14R': (39.1987197, 45.4448258), '32L': (39.177586, 45.4696199)}),
+                 default_departure='32L', max_code='F', limits={'F': 1, 'E': 2, 'C': 6}, focus=(39.1932, 45.44729), gate_groups=[]),
+    'UBBL': dict(name='Lənkəran', city='Lənkəran', elev=-16,
+                 runway=dict(id='15/33', width=45, ends={'15': (38.7721737, 48.796806), '33': (38.7452043, 48.8158336)}),
+                 default_departure='33', max_code='E', limits={'E': 1, 'C': 4}, focus=(38.74298, 48.82257), gate_groups=[]),
+    'UBBQ': dict(name='Qəbələ', city='Qəbələ', elev=340,
+                 runway=dict(id='16/34', width=45, ends={'16': (40.824003, 47.7206156), '34': (40.7934817, 47.7298215)}),
+                 default_departure='16', max_code='F', limits={'F': 1, 'E': 2, 'C': 5}, focus=(40.82666, 47.71285), gate_groups=[]),
+    'UBBY': dict(name='Zaqatala', city='Zaqatala', elev=382,
+                 runway=dict(id='15/33', width=45, ends={'15': (41.5713316, 46.6623181), '33': (41.5527451, 46.6720685)}),
+                 default_departure='15', max_code='F', limits={'F': 1, 'E': 1, 'C': 4}, focus=(41.56263, 46.66483), gate_groups=[]),
 }
+# ONLY=UBBN,UBBL ilə yalnız seçilmiş aeroportlar qurulur (UBBG-dəki əl ilə əlavə olunmuş S9 itməsin deyə)
+if os.environ.get('ONLY'): AIRPORTS = {k: v for k, v in AIRPORTS.items() if k in os.environ['ONLY'].split(',')}
 
 
 def run(icao, cfg):
@@ -184,14 +198,26 @@ def run(icao, cfg):
                 if seg.intersects(obstacles) or (seg.length > 60 and not apron.buffer(40).contains(seg)): continue
                 dist, prev = dijkstra(st)
                 tgt = min((n for n in near_t if n in dist), key=lambda n: dist[n] + 3 * math.dist(n, T), default=None)
-                if tgt is None or math.dist(tgt, T) > 400: continue
-                cost = math.dist(pb, st) * 1.5 + dist[tgt]
+                back = False
+                if tgt is None or math.dist(tgt, T) > 400:
+                    # Kiçik aeroport: taksi yolu zolağa ortadan qoşulur → zolaqla geri astanaya (backtrack), orada dönüş
+                    cl = LineString([T, other])
+                    on = [n for n in dist if cl.distance(Point(n)) < 70]
+                    if not on: continue
+                    tgt = min(on, key=lambda n: dist[n] + cl.project(Point(n)))
+                    back = True
+                al = cl_proj = (tgt[0] - T[0]) * ux + (tgt[1] - T[1]) * uy if back else 0
+                cost = math.dist(pb, st) * 1.5 + dist[tgt] + al
                 if best is None or cost < best[0]:
                     path = [tgt]
                     while path[-1] != st: path.append(prev[path[-1]])
-                    best = (cost, path[::-1])
+                    best = (cost, path[::-1], back, al)
             if not best: continue
-            pts = [pb] + best[1] + [(T[0] + ux * 30, T[1] + uy * 30), (T[0] + ux * 80, T[1] + uy * 80)]
+            if best[2]:
+                al = max(best[3], 130)
+                pts = [pb] + best[1] + [(T[0] + ux * al, T[1] + uy * al), (T[0] + ux * 80, T[1] + uy * 80), (T[0] + ux * 30, T[1] + uy * 30)]
+            else:
+                pts = [pb] + best[1] + [(T[0] + ux * 30, T[1] + uy * 30), (T[0] + ux * 80, T[1] + uy * 80)]
             # çox sıx nöqtələri seyrəlt
             simp = [pts[0]]
             for p in pts[1:]:
@@ -256,7 +282,7 @@ def run(icao, cfg):
         cs = [c for g, _ in parts for c in g.coords]
         a0, b0 = max(((p, q) for p in cs for q in cs), key=lambda pq: math.dist(*pq))
         brg = (math.degrees(math.atan2(b0[0] - a0[0], b0[1] - a0[1])) + 360) % 360   # a0 → b0 istiqaməti
-        first = ids[0] if abs(((int(ids[0]) * 10 - brg) + 540) % 360 - 180) < 90 else ids[1]
+        first = ids[0] if abs(((int(ids[0].rstrip('LRC')) * 10 - brg) + 540) % 360 - 180) < 90 else ids[1]
         other = ids[1] if first == ids[0] else ids[0]
         extra_rw.append(dict(id=ref, width_m=float(parts[0][1].get('width', 45)),
                              ends={first: dict(zip(('lat', 'lon'), U(*a0))), other: dict(zip(('lat', 'lon'), U(*b0)))}))

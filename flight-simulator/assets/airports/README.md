@@ -4,6 +4,10 @@ Oyun (`ucus/index.html`) bu faylları avtomatik oxuyur:
 
 - `UBBB.json`: Bakı, Heydər Əliyev
 - `UBBG.json`: Gəncə
+- `UBBN.json`: Naxçıvan
+- `UBBL.json`: Lənkəran (ən çox E kodu, 1 stand)
+- `UBBQ.json`: Qəbələ
+- `UBBY.json`: Zaqatala (yalnız C kodu: A320/737 ölçülü)
 
 Fayllar `ucus/tools/build_layouts.py` ilə OpenStreetMap məlumatından (Overture Maps vasitəsilə,
 `ucus/tools/fetch_overture.py`) yaradılır. Fayl yoxdursa, aeroportda yalnız zolaq olur, gate seçimi olmur.
@@ -35,4 +39,8 @@ Məlumat: © OpenStreetMap contributors (ODbL).
 
 Əlavə: `UBBG.json`-dakı `S9` (Cargo stand 9, F kodu) əl ilə əlavə olunub: apronun cənub-şərq ucunda
 An-225 footprint-i (88.4 × 84 m + 7.5 m) eyni qaydalarla yoxlanıb; taksi marşrutu S8-in marşrutuna qoşulur.
-`build_layouts.py` yenidən işə salınsa, bu stand-ı yenidən əlavə etmək lazımdır.
+`build_layouts.py` yenidən işə salınsa, bu stand-ı yenidən əlavə etmək lazımdır. Bunun üçün yalnız lazım olan
+aeroportu qurmaq olar: `ONLY=UBBN python3 tools/build_layouts.py`.
+
+Taksi yolu zolağın ucuna çatmayan aeroportlarda (Naxçıvan, Zaqatala) təyyarə zolağa ortadan çıxır və
+uca qədər zolaq üzərində geri taksi edir (backtrack), real həyatdakı kimi.

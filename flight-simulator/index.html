@@ -434,7 +434,7 @@ body.spl #menu .scr,body.spl .ver,body.spl #heroCap{visibility:hidden}
       <div class="stepper" data-s="2"></div></div>
     <div class="sbody"><div class="grid">
       <div class="tile"><h4><svg class="ico"><use href="#i-clock"/></svg>Time of day</h4>
-        <div class="fld"><span id="todTxt"></span><svg class="ico chev"><use href="#i-chev"/></svg><select id="selTod"><option value="morning">07:30 · Morning</option><option value="day">12:00 · Day</option><option value="sunset">19:15 · Sunset</option></select></div></div>
+        <div class="fld"><span id="todTxt"></span><svg class="ico chev"><use href="#i-chev"/></svg><select id="selTod"><option value="morning">07:30 · Morning</option><option value="day">12:00 · Day</option><option value="sunset">19:15 · Sunset</option><option value="night">23:00 · Night</option></select></div></div>
       <div class="tile"><h4><svg class="ico"><use href="#i-cloud"/></svg>Weather</h4>
         <div class="fld"><span id="wxTxt"></span><svg class="ico chev"><use href="#i-chev"/></svg><select id="selWx"><option value="clear">Clear</option><option value="few">Few clouds</option><option value="cloudy">Cloudy</option></select></div></div>
       <div class="tile"><h4><svg class="ico"><use href="#i-layers"/></svg>Traffic</h4>
@@ -472,7 +472,7 @@ body.spl #menu .scr,body.spl .ver,body.spl #heroCap{visibility:hidden}
       <div class="setr"><svg class="ico"><use href="#i-globe"/></svg><div><b>Language</b><small>Interface language</small></div><div class="fchips setLang"><span class="fc" data-v="en">EN</span><span class="fc" data-v="tr">TR</span><span class="fc" data-v="ru">RU</span></div></div>
       <div class="setr"><svg class="ico"><use href="#i-sound"/></svg><div><b>Sound</b><small>Engines, cabin announcements, GPWS</small></div><div class="fchips" id="setSnd"><span class="fc" data-v="1">On</span><span class="fc" data-v="0">Off</span></div></div>
       <div class="setr"><svg class="ico"><use href="#i-cam"/></svg><div><b>Start camera</b><small>Change in flight with the 📷 button</small></div><div class="fchips" id="setCam"><span class="fc" data-v="0">Chase</span><span class="fc" data-v="1">Cockpit</span><span class="fc" data-v="2">Pilot</span></div></div>
-      <div class="setr"><svg class="ico f"><use href="#i-plane"/></svg><div><b>Controls</b><div class="howto">From a gate press <b>PUSHBACK</b>; the aircraft taxis to the runway. Press <b>TAKEOFF</b>: the autopilot (<b>AP</b>) climbs to 7000 ft and follows the route, <b>⏩</b> speeds up time. On approach fly through the green rings and touch down gently.<br>Keyboard: arrows, W/S throttle, B brake, C camera, A autopilot, T time, Space = PUSHBACK/TAKEOFF.</div></div></div>
+      <div class="setr"><svg class="ico f"><use href="#i-plane"/></svg><div><b>Controls</b><div class="howto">From a gate press <b>PUSHBACK</b>; the aircraft taxis to the runway. Press <b>TAKEOFF</b>: the autopilot (<b>AP</b>) climbs to cruise altitude (7000 ft or higher over mountains) and follows the route, <b>⏩</b> speeds up time. On approach fly through the green rings and touch down gently.<br>Keyboard: arrows, W/S throttle, B brake, C camera, A autopilot, T time, Space = PUSHBACK/TAKEOFF.</div></div></div>
     </div></div>
   </section>
 </div>
@@ -507,13 +507,21 @@ const ty2lat=(y,z)=>Math.atan(Math.sinh(Math.PI*(1-2*y/(1<<z))))*180/Math.PI;
 const SEA=-28; // Xəzər dənizinin səviyyəsi (m)
 
 const AIRPORTS={
-  GYD:{code:'GYD',icao:'UBBB',city:'Bakı',dat:'Bakıya',name:'Bakı · Heydər Əliyev',elev:-5,wid:60,ends:{'16':[40.490929,50.030434],'34':[40.455917,50.041431]}},
-  GNJ:{code:'GNJ',icao:'UBBG',city:'Gəncə',dat:'Gəncəyə',name:'Gəncə',elev:329,wid:45,ends:{'12':[40.748016,46.304798],'30':[40.729794,46.335472]}}
+  // dep = qalxış zolağının ucu, arr = eniş zolağının ucu (zolaq koordinatları: OpenStreetMap)
+  GYD:{code:'GYD',icao:'UBBB',city:'Bakı',dat:'Bakıya',name:'Bakı · Heydər Əliyev',elev:-5,wid:60,dep:'34',arr:'16',ends:{'16':[40.490929,50.030434],'34':[40.455917,50.041431]}},
+  GNJ:{code:'GNJ',icao:'UBBG',city:'Gəncə',dat:'Gəncəyə',name:'Gəncə',elev:329,wid:45,dep:'12',arr:'30',ends:{'12':[40.748016,46.304798],'30':[40.729794,46.335472]}},
+  NAJ:{code:'NAJ',icao:'UBBN',city:'Naxçıvan',dat:'Naxçıvana',name:'Naxçıvan',elev:862,wid:45,dep:'32L',arr:'32L',ends:{'14R':[39.1987197,45.4448258],'32L':[39.177586,45.4696199]}},
+  LLK:{code:'LLK',icao:'UBBL',city:'Lənkəran',dat:'Lənkərana',name:'Lənkəran',elev:-16,wid:45,dep:'33',arr:'33',ends:{'15':[38.7721737,48.796806],'33':[38.7452043,48.8158336]}},
+  GBB:{code:'GBB',icao:'UBBQ',city:'Qəbələ',dat:'Qəbələyə',name:'Qəbələ',elev:340,wid:45,dep:'16',arr:'16',ends:{'16':[40.824003,47.7206156],'34':[40.7934817,47.7298215]}},
+  ZTU:{code:'ZTU',icao:'UBBY',city:'Zaqatala',dat:'Zaqatalaya',name:'Zaqatala',elev:382,wid:45,dep:'15',arr:'33',ends:{'15':[41.5713316,46.6623181],'33':[41.5527451,46.6720685]}}
 };
-const ROUTES=[
-  {from:'GYD',dep:'34',to:'GNJ',arr:'30'},
-  {from:'GNJ',dep:'12',to:'GYD',arr:'16'}
-];
+// Marşrut: istənilən iki aeroport arasında (sel.ap → sel.to)
+// Marşrut boyu ən yüksək relyef (m, ±6 km dəhliz, AWS Terrain Tiles z10-dan hesablanıb): kruiz hündürlüyü = bu + 600 m
+const MSA={"GYDGNJ":1012,"GYDNAJ":3646,"GYDLLK":94,"GYDGBB":2275,"GYDZTU":3558,"GNJGYD":1297,"GNJNAJ":3449,"GNJLLK":1441,"GNJGBB":741,"GNJZTU":747,"NAJGYD":3227,"NAJGNJ":3465,"NAJLLK":3753,"NAJGBB":3468,"NAJZTU":3381,"LLKGYD":320,"LLKGNJ":1072,"LLKNAJ":3680,"LLKGBB":628,"LLKZTU":781,"GBBGYD":2177,"GBBGNJ":591,"GBBNAJ":3374,"GBBLLK":647,"GBBZTU":1190,"ZTUGYD":4187,"ZTUGNJ":750,"ZTUNAJ":3544,"ZTULLK":1149,"ZTUGBB":2663};
+const crzFor=(f,t)=>Math.max(2134,Math.ceil(((MSA[f+t]||1000)+600)/0.3048/1000)*1000*0.3048);
+const crzFt=()=>Math.round(CRZ/0.3048/100)*100;
+function routeOf(from,to){return {from,dep:AIRPORTS[from].dep,to,arr:AIRPORTS[to].arr}}
+function curRoute(){if(!AIRPORTS[sel.to]||sel.to===sel.ap)sel.to=sel.ap==='GYD'?'GNJ':'GYD';return routeOf(sel.ap,sel.to)}
 // Zolaq həndəsəsi
 for(const A of Object.values(AIRPORTS)){
   const ids=Object.keys(A.ends),p0=ll2w(...A.ends[ids[0]]),p1=ll2w(...A.ends[ids[1]]);
@@ -523,6 +531,8 @@ for(const A of Object.values(AIRPORTS)){
   ids.forEach((id,i)=>{const t=i?p1:p0,o=i?p0:p1,ux=(o.x-t.x)/L,uz=(o.z-t.z)/L;
     A.rw[id]={id,ap:A,tx:t.x,tz:t.z,ux,uz,yaw:Math.atan2(-ux,-uz),hdg:(Math.atan2(ux,-uz)*180/Math.PI+360)%360}});
 }
+// Uçuş zonası: bütün aeroportlar + 90 km
+const ZONE=(()=>{const A=Object.values(AIRPORTS),xs=A.map(a=>a.cx),zs=A.map(a=>a.cz);return {x0:Math.min(...xs)-90000,x1:Math.max(...xs)+90000,z0:Math.min(...zs)-90000,z1:Math.max(...zs)+90000}})();
 // Real ölçülər (m): L = uzunluq, S = qanad açıqlığı, H = hündürlük. code = ICAO aerodrom kodu (stand ölçüsü).
 // eyeH/eyeBack = pilotun göz hündürlüyü yerdən və burundan arxaya məsafə (kokpit kamerası).
 const FG_LIC='GPL';   // FlightGear AI modelləri (BelugaProject-3D-Models), GPL
@@ -545,7 +555,7 @@ const AIRCRAFT={
     vr:82,stall:68,maxThrust:3.3,dragFlap:0.00027,dragClean:0.00013,livery:{body:0xffffff,stripe:0x00b5e2,tail:0x0b2a4a,flag:true}}
 };
 // Stand layout-ları (OSM/Overture-dən: flight-simulator/tools/build_layouts.py)
-const LAYOUT_FILES={GYD:'assets/airports/UBBB.json',GNJ:'assets/airports/UBBG.json'};
+const LAYOUT_FILES={};for(const A of Object.values(AIRPORTS))LAYOUT_FILES[A.code]='assets/airports/'+A.icao+'.json';
 let LAYOUTS_READY;
 async function loadLayouts(){
   await Promise.all(Object.entries(LAYOUT_FILES).map(async([k,url])=>{
@@ -563,15 +573,18 @@ async function loadLayouts(){
     A.flatW=Math.min(w,3300);
   }));
 }
-const CRZ=2134; // 7000 ft
+let CRZ=2134; // 7000 ft; dağlıq marşrutlarda startGame-də relyefə görə qaldırılır (MSA + 600 m)
 const IAFD=18000, GS=Math.tan(3*Math.PI/180);
 const TOD={
   morning:{name:'Səhər',zen:[0.20,0.36,0.66],hor:[0.95,0.80,0.66],sun:[0.55,0.18,-0.6],sunCol:0xffd6a8,amb:0.55,light:0.95,tint:0xffe2cc},
   day:{name:'Gündüz',zen:[0.16,0.36,0.74],hor:[0.72,0.82,0.92],sun:[0.4,0.75,0.3],sunCol:0xfff4e2,amb:0.7,light:1.15,tint:0xffffff},
-  sunset:{name:'Gün batımı',zen:[0.12,0.16,0.36],hor:[1.0,0.55,0.30],sun:[-0.7,0.08,0.4],sunCol:0xffa060,amb:0.42,light:0.9,tint:0xe0a088}
+  sunset:{name:'Gün batımı',zen:[0.12,0.16,0.36],hor:[1.0,0.55,0.30],sun:[-0.7,0.08,0.4],sunCol:0xffa060,amb:0.42,light:0.9,tint:0xe0a088},
+  // Gecə: "günəş" = ay (zəif, mavi), ulduzlu səma, şəhər/zolaq/təyyarə işıqları yanır
+  night:{name:'Gecə',zen:[0.012,0.02,0.05],hor:[0.045,0.06,0.11],sun:[-0.35,0.55,0.5],sunCol:0x9fb4e0,amb:0.2,light:0.25,tint:0x2c3550,night:1}
 };
+const isNight=()=>todKey==='night';
 let todKey='day';
-const sel={ap:'GYD',start:null,ac:'A320',tab:'rw'};
+const sel={ap:'GYD',to:'GNJ',start:null,ac:'A320',tab:'rw'};
 
 // ================= SƏHNƏ =================
 const renderer=new THREE.WebGLRenderer({antialias:true,logarithmicDepthBuffer:true});
@@ -596,11 +609,11 @@ addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updat
 const $=id=>document.getElementById(id);
 const lsGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}},lsSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
 const AC_INFO={A320:{fam:'nb',range:6300,spd:833},B744:{fam:'wb',range:13450,spd:913},A3ST:{fam:'cg',range:2800,spd:750},A225:{fam:'cg',range:4000,spd:800},B737:{fam:'nb',range:5400,spd:842},B787:{fam:'wb',range:14000,spd:903},A350:{fam:'wb',range:15000,spd:903},A380:{fam:'wb',range:14800,spd:903}};
-const AP_EN={GYD:'Baku Heydar Aliyev',GNJ:'Ganja International'};
+const AP_EN={GYD:'Baku Heydar Aliyev',GNJ:'Ganja International',NAJ:'Nakhchivan',LLK:'Lankaran',GBB:'Gabala',ZTU:'Zagatala'};
 const TYPE_EN={free:'Free Flight',sched:'Scheduled Flight',train:'Training',chal:'Challenges'};
 Object.assign(sel,{wx:'few',traffic:'med',cam:0,gate:'rw',rwy:null,type:'free'});
 let mScr='home',hangBack='home';
-function startOptions(k){const A=AIRPORTS[k],r=ROUTES.find(r=>r.from===k),out=[];
+function startOptions(k){const A=AIRPORTS[k],r={dep:A.dep},out=[];
   [r.dep,...Object.keys(A.rw).filter(i=>i!==r.dep)].forEach(id=>out.push({id:'rw:'+id,kind:'rw',title:'Zolaq '+id+' · başı'}));
   (A.stands||[]).forEach(s=>out.push({id:'st:'+s.id,kind:'st',stand:s,title:s.name}));
   return out}
@@ -628,8 +641,8 @@ function applyType(){if(sel.type==='train'||sel.type==='chal'||sel.type==='free'
 // Setup 1: aeroportlar, xəritə, təyyarə
 function apLabel(k){return k+' – '+AP_EN[k]}
 function renderS1(){
-  const r=ROUTES.find(r=>r.from===sel.ap);
-  fillSel($('selDep'),ROUTES.map(q=>[q.from,apLabel(q.from)]),sel.ap);fillSel($('selArr'),[[r.to,apLabel(r.to)]],r.to);
+  const r=curRoute();
+  const aps=Object.keys(AIRPORTS);fillSel($('selDep'),aps.map(k=>[k,apLabel(k)]),sel.ap);fillSel($('selArr'),aps.filter(k=>k!==sel.ap).map(k=>[k,apLabel(k)]),r.to);
   $('depTxt').textContent=apLabel(sel.ap);$('arrTxt').textContent=apLabel(r.to);
   const l=Object.keys(AIRCRAFT),i=l.indexOf(sel.ac),A=AIRCRAFT[sel.ac],I=AC_INFO[sel.ac];
   $('acDots').innerHTML=l.map((k,j)=>`<i class="${j===i?'on':''}"></i>`).join('');
@@ -638,8 +651,9 @@ function renderS1(){
   $('acNote').textContent=(AIRPORTS[sel.ap].stands||[]).some(s=>standOk(s,A.key))?'':'No '+A.key+' stand here: the flight starts on the runway.';
   heroSetAc(sel.ac);showSnap();drawMap();acctS1()}
 function acStats(A,I){return `<span><svg class="ico"><use href="#i-users"/></svg>${A.cargo?A.cargo+' t':A.pax}</span><span><svg class="ico"><use href="#i-range"/></svg>${I.range.toLocaleString('en')} km</span><span><svg class="ico"><use href="#i-speed"/></svg>${I.spd} km/h</span>`}
-function apSwap(){const r=ROUTES.find(r=>r.from===sel.ap);sel.ap=r.to;sel.gate='rw';sel.rwy=null;applyType();renderS1()}
-$('selDep').onchange=e=>{if(sel.ap!==e.target.value){sel.ap=e.target.value;sel.gate='rw';sel.rwy=null;applyType()}renderS1()};
+function apSwap(){const r=curRoute();sel.ap=r.to;sel.to=r.from;sel.gate='rw';sel.rwy=null;applyType();renderS1()}
+$('selDep').onchange=e=>{if(sel.ap!==e.target.value){if(e.target.value===sel.to)sel.to=sel.ap;sel.ap=e.target.value;sel.gate='rw';sel.rwy=null;applyType()}renderS1()};
+$('selArr').onchange=e=>{sel.to=e.target.value;renderS1()};
 function acStep(d){const l=Object.keys(AIRCRAFT);sel.ac=l[(l.indexOf(sel.ac)+d+l.length)%l.length];applyType();renderS1()}
 function showSnap(){const u=HERO.snaps&&HERO.snaps[sel.ac];[['acImg','acLd'],['ovImg',null]].forEach(([im,ld])=>{const e=$(im);if(u){if(e.getAttribute('src')!==u)e.src=u;e.style.visibility='visible'}else e.style.visibility='hidden';if(ld)$(ld).style.display=u?'none':'grid'});
   if(mScr==='hangar')document.querySelectorAll('#hgrid img').forEach(im=>{const s=HERO.snaps[im.dataset.k];if(s&&im.getAttribute('src')!==s)im.src=s})}
@@ -647,9 +661,9 @@ function showSnap(){const u=HERO.snaps&&HERO.snaps[sel.ac];[['acImg','acLd'],['o
 const COAST=[[43.6,47.5],[43.0,47.5],[42.05,48.3],[41.6,48.85],[41.1,49.2],[40.75,49.5],[40.6,49.65],[40.55,50.0],[40.45,50.38],[40.33,50.1],[40.35,49.85],[40.15,49.5],[39.95,49.42],[39.4,49.3],[38.75,48.86],[38.45,48.88],[37.6,49.0],[37.3,50.2],[36.8,51.5]];
 const MAPT={};
 function drawMap(){const cv=$('mapCv'),d=Math.min(devicePixelRatio||1,3),W=cv.clientWidth*d,H=cv.clientHeight*d;if(!W||!H)return;cv.width=W;cv.height=H;const x=cv.getContext('2d');
-  const r=ROUTES.find(r=>r.from===sel.ap),P=k=>{const e=Object.values(AIRPORTS[k].ends)[0];return e};
+  const r=curRoute(),P=k=>{const e=Object.values(AIRPORTS[k].ends)[0];return e};
   const a=P(r.from),b=P(r.to),lat0=(a[0]+b[0])/2,lon0=(a[1]+b[1])/2;
-  const span=Math.abs(a[1]-b[1])*2.1,z=Math.log2(360/span*W/256/d)+0;const zi=Math.min(9,Math.max(3,Math.round(z))),sc=Math.pow(2,z-zi)*256*d;
+  const span=Math.max(Math.abs(a[1]-b[1]),Math.abs(a[0]-b[0])*1.4*W/H)*2.1,z=Math.log2(360/span*W/256/d)+0;const zi=Math.min(9,Math.max(3,Math.round(z))),sc=Math.pow(2,z-zi)*256*d;
   const X0=lon2tx(lon0,zi),Y0=lat2ty(lat0,zi);const pr=(la,lo)=>[(lon2tx(lo,zi)-X0)*sc+W/2,(lat2ty(la,zi)-Y0)*sc+H/2];
   x.fillStyle='#0c1424';x.fillRect(0,0,W,H);
   // quru (sadə)
@@ -675,7 +689,7 @@ addEventListener('resize',()=>{if(mScr==='s1')drawMap()});
 function fillSel(el,opts,val){el.innerHTML=opts.map(o=>`<option value="${o[0]}">${o[1]}</option>`).join('');el.value=val}
 // Setup 2
 function renderS2(){
-  const A=AIRPORTS[sel.ap],r=ROUTES.find(r=>r.from===sel.ap);
+  const A=AIRPORTS[sel.ap],r=curRoute();
   const stands=(A.stands||[]).filter(s=>standOk(s,sel.ac));
   if(sel.gate!=='rw'&&!stands.find(s=>'st:'+s.id===sel.gate)){const c=sel.type==='sched'&&(stands.find(s=>s.type==='contact')||stands[0]);sel.gate=c?'st:'+c.id:'rw'}
   const def=(A.layout&&A.layout.default_departure)||r.dep;
@@ -693,7 +707,7 @@ function renderS2(){
 $('selGate').onchange=e=>{sel.gate=e.target.value;renderS2()};$('selRwy').onchange=e=>{sel.rwy=e.target.value;renderS2()};
 $('selTod').onchange=e=>{todKey=e.target.value;renderS2()};$('selWx').onchange=e=>{sel.wx=e.target.value;renderS2()};$('selTr').onchange=e=>{sel.traffic=e.target.value;renderS2()};
 // Review
-function renderS3(){renderS2();const A=AIRPORTS[sel.ap],r=ROUTES.find(r=>r.from===sel.ap),AC=AIRCRAFT[sel.ac];
+function renderS3(){renderS2();const A=AIRPORTS[sel.ap],r=curRoute(),AC=AIRCRAFT[sel.ac];
   $('ovName').innerHTML=`${AC.name}<span class="badge">${AC.key}</span>`;
   const rows=[['Flight type',TYPE_EN[sel.type]],['Departure',apLabel(r.from)],['Arrival',apLabel(r.to)],['Aircraft',AC.name],['Start position',$('gateTxt').textContent],['Runway',sel.rwy],['Time of day',$('todTxt').textContent],['Weather',$('wxTxt').textContent],['Traffic',$('trTxt').textContent],['Camera',['Chase','Cockpit','Pilot'][sel.cam]]];
   $('rvList').innerHTML=rows.map(([k,v])=>`<div><span>${k}</span><b>${v}</b></div>`).join('');heroSetAc(sel.ac);showSnap()}
@@ -847,7 +861,7 @@ function v360Render(t){const V=V360,dt=Math.min(0.05,(t-(V.lt||t))/1000);V.lt=t;
   if(V.ac&&V.ac.userData.strobe)V.ac.userData.strobe.forEach(o=>o.visible=(t%1600)<70);
   renderer.shadowMap.needsUpdate=true;renderer.render(V.s,c)}
 $('go').disabled=true;$('go').lastChild.textContent='Loading…';
-LAYOUTS_READY=loadLayouts();LAYOUTS_READY.then(()=>loadCities());LAYOUTS_READY.then(()=>{sel.start='rw:'+ROUTES[0].dep;$('go').disabled=false;$('go').lastChild.textContent='Start Flight';renderMenu()});
+LAYOUTS_READY=loadLayouts();LAYOUTS_READY.then(()=>loadCities());LAYOUTS_READY.then(()=>{sel.start='rw:'+AIRPORTS[sel.ap].dep;$('go').disabled=false;$('go').lastChild.textContent='Start Flight';renderMenu()});
 let camMode=0;const camNames=['Arxadan','Kokpit','Pilot','Kənardan','360°'];const ckMode=()=>camMode===1||camMode===2;
 const look={yaw:0,pitch:0,dist:1,t:0};
 const camBtn=document.getElementById('camBtn');camBtn.onclick=()=>{camMode=(camMode+1)%5;camBtn.textContent='📷 '+camNames[camMode];look.yaw=look.pitch=0;look.dist=1;
@@ -867,7 +881,7 @@ function getTile(z,x,y){const k=z+'/'+x+'/'+y;let t=tiles.get(k);if(!t){
   const a=ll2w(ty2lat(y,z),tx2lon(x,z)),b=ll2w(ty2lat(y+1,z),tx2lon(x+1,z));
   t={k,z,x,y,state:0,minx:a.x,maxx:b.x,minz:a.z,maxz:b.z,hAvg:0,used:0,mesh:null,hg:null};tiles.set(k,t)}return t}
 const ROOTS=[];
-(function(){const x0=Math.floor(lon2tx(44.8,ROOTZ)),x1=Math.floor(lon2tx(51.4,ROOTZ)),y0=Math.floor(lat2ty(42.3,ROOTZ)),y1=Math.floor(lat2ty(39.3,ROOTZ));
+(function(){const x0=Math.floor(lon2tx(44.8,ROOTZ)),x1=Math.floor(lon2tx(51.4,ROOTZ)),y0=Math.floor(lat2ty(42.3,ROOTZ)),y1=Math.floor(lat2ty(38.4,ROOTZ));
   for(let x=x0;x<=x1;x++)for(let y=y0;y<=y1;y++)ROOTS.push([ROOTZ,x,y])})();
 function loadImg(url){return new Promise((res,rej)=>{const im=new Image();im.crossOrigin='anonymous';im.onload=()=>res(im);im.onerror=()=>rej(url);im.src=url})}
 const demURL=(z,x,y)=>`https://s3.amazonaws.com/elevation-tiles-prod/terrarium/${z}/${x}/${y}.png`;
@@ -1404,7 +1418,7 @@ function fitModel(src,A,known){
   const ud=Object.assign({fans:[],flaps:[],spoilers:[],flapA:0,spA:0},src.userData||{});
   if(!known){
     // GLB üçün naviqasiya işıqları qanad uclarında, mayak gövdə üstündə
-    const nl=(c,v,r)=>{const m=new THREE.Mesh(new THREE.SphereGeometry(r||0.25,8,6),new THREE.MeshBasicMaterial({color:c}));m.position.copy(v);g.add(m);return m};
+    const nl=(c,v,r)=>{const m=new THREE.Mesh(new THREE.SphereGeometry(r||0.25,8,6),new THREE.MeshBasicMaterial({color:c}));m.position.copy(v);g.add(m);m.add(glowPts([0,0,0],c,c===0xffffff?22:14));return m};
     // qanad ucu: winglet/sharklet-in yuxarısı yox, qanad səviyyəsindəki ən uc nöqtə; işıq səthə oturur (bir az içəri)
     const tip=s=>{const q=fin.filter(p=>p.x*s>A.S*0.44);const v=new THREE.Vector3(s*A.S*0.49,0,0);if(!q.length)return v;
       const ys=q.map(p=>p.y).sort((a,b)=>a-b),yc=ys[Math.floor(ys.length*0.3)],low=q.filter(p=>p.y<=yc+0.25);
@@ -1470,12 +1484,13 @@ function buildClouds(){
   const W=sel.wx==='cloudy'?2:sel.wx==='clear'?0:1;
   const T=TOD[todKey],tint=new THREE.Color(1,1,1).lerp(new THREE.Color(...T.hor),todKey==='day'?0.12:0.4),
         shade=tint.clone().multiplyScalar(W===2?0.55:0.68).lerp(new THREE.Color(...T.zen),0.15);
+  if(T.night){tint.multiplyScalar(0.16);shade.copy(tint).multiplyScalar(0.55)}   // gecə: buludlar ay işığında tünd boz
   const rnd=mulberry(7+W),P=[],C=[],U=[],K=[],I=[],top=new THREE.Color(),bot=new THREE.Color();CLOUDS=[];
-  const A=AIRPORTS.GYD,B=AIRPORTS.GNJ,rx=B.cx-A.cx,rz=B.cz-A.cz,rl=Math.hypot(rx,rz),nx=-rz/rl,nz=rx/rl;
+  const A=DEP?DEP.ap:AIRPORTS.GYD,B=ARR?ARR.ap:AIRPORTS.GNJ,rx=B.cx-A.cx,rz=B.cz-A.cz,rl=Math.hypot(rx,rz),nx=-rz/rl,nz=rx/rl;
   const cfg=[{n:30,base:[4200,5200],w:[900,1800]},{n:320,base:[1050,1600],w:[1000,2800]},{n:900,base:[850,1250],w:[1900,4400]}][W];
   const gauss=()=>(rnd()+rnd()+rnd()-1.5)*1.15;
   for(let i=0;i<cfg.n;i++){
-    let cx,cz;if(rnd()<0.75){const t=-0.15+rnd()*1.3,o=gauss()*22000;cx=A.cx+rx*t+nx*o;cz=A.cz+rz*t+nz*o}else{cx=-190000+rnd()*380000;cz=-70000+rnd()*140000}
+    let cx,cz;if(rnd()<0.75){const t=-0.15+rnd()*1.3,o=gauss()*22000;cx=A.cx+rx*t+nx*o;cz=A.cz+rz*t+nz*o}else{cx=ZONE.x0+rnd()*(ZONE.x1-ZONE.x0);cz=ZONE.z0+rnd()*(ZONE.z1-ZONE.z0)}
     const w=cfg.w[0]+rnd()*(cfg.w[1]-cfg.w[0]),base=cfg.base[0]+rnd()*(cfg.base[1]-cfg.base[0]),hc=w*(W===0?0.18:0.42)*(0.6+rnd()*0.6);
     CLOUDS.push({x:cx,y:base+hc*0.45,z:cz,r:w*0.5,h:hc*0.6});
     const n=Math.round(5+w/260+rnd()*4);
@@ -1504,7 +1519,7 @@ const CLOUD_U={sun:{value:new THREE.Vector3(0.4,0.8,-0.4)},cam:{value:new THREE.
 function buildWisps(){const N=MOBILE?140:220,S=260,P=new Float32Array(N*3),R=mulberry(5);for(let i=0;i<N*3;i++)P[i]=(R()-0.5)*S;
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(P,3));
   const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d'),gr=x.createRadialGradient(32,32,0,32,32,32);gr.addColorStop(0,'rgba(255,255,255,.55)');gr.addColorStop(0.5,'rgba(255,255,255,.2)');gr.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=gr;x.fillRect(0,0,64,64);
-  const m=new THREE.PointsMaterial({size:46,map:new THREE.CanvasTexture(c),transparent:true,depthWrite:false,color:0xf2f4f7,sizeAttenuation:true,fog:false});
+  const m=new THREE.PointsMaterial({size:46,map:new THREE.CanvasTexture(c),transparent:true,depthWrite:false,color:isNight()?0x2a3040:0xf2f4f7,sizeAttenuation:true,fog:false});
   m.onBeforeCompile=sh=>{sh.uniforms.uCam=CLOUD_U.cam;sh.uniforms.uK=CLOUD_U.k;
     sh.vertexShader='uniform vec3 uCam;uniform float uK;varying float vA;\n'+sh.vertexShader.replace('#include <begin_vertex>','vec3 transformed=uCam+mod(position-uCam+130.,260.)-130.;float dc=length(transformed-uCam);vA=uK*smoothstep(10.,45.,dc)*(1.-smoothstep(90.,130.,dc));');
     sh.fragmentShader='varying float vA;\n'+sh.fragmentShader.replace('#include <premultiplied_alpha_fragment>','gl_FragColor.a*=vA;if(gl_FragColor.a<0.004)discard;\n#include <premultiplied_alpha_fragment>')};
@@ -1555,6 +1570,14 @@ function rwyTex(A){
   x.save();x.translate(W/2,(45+80)*m+20);x.rotate(Math.PI);x.fillText(ids[0],0,0);x.restore();
   x.save();x.translate(W/2,H-(45+80)*m-20);x.fillText(ids[1],0,0);x.restore();
   const t=new THREE.CanvasTexture(c);t.anisotropy=renderer.capabilities.getMaxAnisotropy();return t}
+// Gecə parıltısı: ekranda sabit ölçülü (piksel) işıq nöqtələri, additive. Gündüz görünmür.
+const GLOW={tex:null,mats:{}};
+function glowMat(color,px){const k=color+'_'+px;if(GLOW.mats[k])return GLOW.mats[k];
+  if(!GLOW.tex){const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d'),g=x.createRadialGradient(32,32,0,32,32,32);
+    g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(0.18,'rgba(255,255,255,.85)');g.addColorStop(0.45,'rgba(255,255,255,.22)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,64,64);GLOW.tex=new THREE.CanvasTexture(c)}
+  const m=new THREE.PointsMaterial({map:GLOW.tex,color,size:px,sizeAttenuation:false,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,fog:false,toneMapped:false});m.userData.px=px;return GLOW.mats[k]=m}
+function glowPts(arr,color,px){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(arr,3));const p=new THREE.Points(g,glowMat(color,px));p.frustumCulled=false;p.renderOrder=3;return p}
+function glowSync(){const n=isNight(),dp=renderer.getPixelRatio();for(const m of Object.values(GLOW.mats)){m.visible=n;m.size=m.userData.px*dp}}
 function buildAirport(A){
   const g=new THREE.Group();g.position.set(A.cx,A.elev,A.cz);g.rotation.y=Math.atan2(-A.ux,-A.uz);scene.add(g);
   // Yerli koordinat: -z = birinci ucdan ikinciyə (ends[0] → ends[1])
@@ -1569,6 +1592,9 @@ function buildAirport(A){
   const N=29,al=new THREE.InstancedMesh(new THREE.BoxGeometry(14,0.6,0.6),new THREE.MeshBasicMaterial({color:0xffffff}),N*2),cc=new THREE.Color(0x99916b);
   [1,-1].forEach((e,k)=>{for(let i=0;i<N;i++){mt.makeTranslation(0,1,e*(A.len/2+60+i*30));al.setMatrixAt(k*N+i,mt);al.setColorAt(k*N+i,cc)}});
   al.frustumCulled=false;g.add(al);A.appLights={m:al,n:N,k:-1};
+  if(isNight()){const ep=[],ap=[],th=[];ez.forEach(z=>[-1,1].forEach(s=>ep.push(s*(A.wid/2+3),0.9,z)));g.add(glowPts(ep,0xfff0b8,7));
+    [1,-1].forEach(e=>{for(let i=0;i<N;i++)for(let j=-2;j<=2;j++)ap.push(j*3,1.2,e*(A.len/2+60+i*30));for(let j=-7;j<=7;j++)th.push(j*A.wid/14,0.8,e*A.len/2)});
+    g.add(glowPts(ap,0xffffff,6));g.add(glowPts(th,0x7dff8a,6))}
   return g}
 // Təyyarələr üçün səma əksi: gövdə daha aydın və "metal" görünür
 // Əks mühiti: səma, buludlar, günəş ləkəsi, üfüqdə bina/təpə siluetləri, asfalt → gövdədə real əks və parıltı
@@ -1602,20 +1628,22 @@ function buildWorld(){
   const T=TOD[todKey];
   const sunDir=new THREE.Vector3(...T.sun).normalize();
   const skyMat=new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,depthTest:false,fog:false,
-    uniforms:{sunDir:{value:sunDir},zen:{value:new THREE.Vector3(...T.zen)},hor:{value:new THREE.Vector3(...T.hor)}},
+    uniforms:{sunDir:{value:sunDir},zen:{value:new THREE.Vector3(...T.zen)},hor:{value:new THREE.Vector3(...T.hor)},nightK:{value:T.night?1:0}},
     vertexShader:'varying vec3 vD;void main(){vD=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',
-    fragmentShader:`uniform vec3 sunDir,zen,hor;varying vec3 vD;
+    fragmentShader:`uniform vec3 sunDir,zen,hor;uniform float nightK;varying vec3 vD;
     void main(){vec3 d=normalize(vD);float h=max(d.y,0.0);
       vec3 col=mix(hor,zen,pow(h,0.5));
       if(d.y<0.0)col=mix(hor,hor*0.75,min(-d.y*3.0,1.0));
       float s=max(dot(d,sunDir),0.0);
-      col+=vec3(1.0,0.85,0.6)*pow(s,6.0)*0.35+vec3(1.0,0.95,0.85)*pow(s,900.0)*4.0+vec3(1.0,0.8,0.6)*pow(s,60.0)*0.4;
+      col+=(vec3(1.0,0.85,0.6)*pow(s,6.0)*0.35+vec3(1.0,0.8,0.6)*pow(s,60.0)*0.4)*(1.0-0.9*nightK)+vec3(1.0,0.95,0.85)*pow(s,mix(900.0,3000.0,nightK))*mix(4.0,1.6,nightK);
+      if(nightK>0.0){vec3 q=floor(d*360.0);float hs=fract(sin(dot(q,vec3(12.9898,78.233,37.719)))*43758.5453);
+        float tw=fract(hs*91.7);col+=vec3(0.85,0.9,1.0)*step(0.9965,hs)*(0.35+0.65*tw)*nightK*smoothstep(0.02,0.2,d.y);}
       col=mix(col,hor,exp(-h*18.0)*0.6);
       gl_FragColor=vec4(col,1.0);}`});
   const sky=new THREE.Mesh(new THREE.SphereGeometry(100000,48,24),skyMat);sky.renderOrder=-1;scene.add(sky);window.sky=sky;
   scene.fog=new THREE.Fog(new THREE.Color(...T.hor).lerp(new THREE.Color(0.75,0.8,0.85),0.3),25000,170000);
   window.sunVec=sunDir;
-  scene.add(new THREE.HemisphereLight(new THREE.Color(...T.zen).lerp(new THREE.Color(1,1,1),0.5),0x5a5040,T.amb));
+  scene.add(new THREE.HemisphereLight(T.night?new THREE.Color(0.32,0.38,0.55):new THREE.Color(...T.zen).lerp(new THREE.Color(1,1,1),0.5),T.night?0x1a1810:0x5a5040,T.amb));
   const sun=new THREE.DirectionalLight(T.sunCol,T.light);
   sun.castShadow=true;const SM=Math.min(renderer.capabilities.maxTextureSize>=8192&&!/Mobi|Android|iPhone|iPad/i.test(navigator.userAgent)?4096:2048,typeof GFXQ!=='undefined'&&GFXQ?GFXQ.shadow:4096);sun.shadow.mapSize.set(SM,SM);const S=sun.shadow.camera;S.left=-80;S.right=80;S.top=80;S.bottom=-80;S.near=10;S.far=3000;sun.shadow.bias=-0.0002;sun.shadow.normalBias=0.04;
   scene.add(sun);scene.add(sun.target);window.sun=sun;
@@ -1634,8 +1662,8 @@ function buildWorld(){
   scene.add(terrainGroup);
   Object.values(AIRPORTS).forEach(buildAirport);APL.length=0;APL.push(...Object.values(AIRPORTS));
   GX.grassChunks=[];GX.ai=[];GX.lod=[];
-  Object.values(AIRPORTS).forEach(buildAirport3D);
-  Object.values(AIRPORTS).forEach(gxAirportExtras);
+  // 3D aeroport (terminal, körpülər, ot, trafik) yalnız uçuşun iki aeroportunda: yaddaş və FPS üçün
+  const USED=[DEP.ap,ARR.ap];USED.forEach(buildAirport3D);USED.forEach(gxAirportExtras);
   // PAPI (enmə zolağı, solda)
   const lx=ARR.uz,lz=-ARR.ux; // sol vektor
   window.papi=[];for(let i=0;i<4;i++){const p=new THREE.Mesh(new THREE.BoxGeometry(2,1,1),new THREE.MeshBasicMaterial({color:0xffffff}));const o=ARR.ap.wid/2+15+i*9;
@@ -2005,7 +2033,7 @@ function annStep(dt,agl,appr,desc){
     return}
   if(!A.board)once('board',()=>annc(`Xanımlar və cənablar, Kaspian Eyr təyyarəsinə xoş gəlmisiniz. Təhlükəsizlik kəmərlərinizi bağlayın. ${ARR.ap.dat} uçuşumuz təxminən ${azNum(mins)} dəqiqə çəkəcək.`,{en:`Ladies and gentlemen, welcome aboard Caspian Air. Please fasten your seat belts. Our flight to ${ARR.ap.city} will take about ${mins} minutes.`}));
   if(st.autoTO&&!st.air)once('tko',()=>annc('Kabin heyəti, qalxışa hazır olun.',{chime:1,who:'cap',en:'Cabin crew, prepare for take off.'}));
-  if(st.air&&st.tookOff&&!desc&&st.y>CRZ-80)once('crz',()=>annc(`Xanımlar və cənablar, kapitan danışır. Uçuş hündürlüyümüz yeddi min fut. ${ARR.ap.dat} təxminən ${azNum(mins)} dəqiqəyə enəcəyik. Uçuşdan zövq alın.`,{who:'cap',en:`Ladies and gentlemen, this is your captain speaking. We are cruising at seven thousand feet and expect to land in ${ARR.ap.city} in about ${mins} minutes. Enjoy the flight.`}));
+  if(st.air&&st.tookOff&&!desc&&st.y>CRZ-80)once('crz',()=>annc(`Xanımlar və cənablar, kapitan danışır. Uçuş hündürlüyümüz ${azNum(Math.round(crzFt()/1000))} min fut. ${ARR.ap.dat} təxminən ${azNum(mins)} dəqiqəyə enəcəyik. Uçuşdan zövq alın.`,{who:'cap',en:`Ladies and gentlemen, this is your captain speaking. We are cruising at seven thousand feet and expect to land in ${ARR.ap.city} in about ${mins} minutes. Enjoy the flight.`}));
   if(st.air&&st.tookOff&&desc)once('desc',()=>annc('Xanımlar və cənablar, enişə keçirik. Zəhmət olmasa təhlükəsizlik kəmərlərinizi bağlayın, oturacaqlarınızı dik vəziyyətə gətirin və masaları qatlayın.',{en:'Ladies and gentlemen, we have started our descent. Please fasten your seat belts, bring your seats upright and stow your tray tables.'}));
   if(st.air&&(st.loc||appr))once('cabin',()=>annc('Kabin heyəti, enişə hazır olun.',{chime:1,who:'cap',en:'Cabin crew, prepare for landing.'}));
   if(st.air&&appr&&st.vy<0){const p=A.pft||1e9;
@@ -2095,12 +2123,12 @@ async function startGame(){
   if(starting)return;if(!acUsable(sel.ac)){mGo('hangar');return}{const sp=$('splash');if(sp)sp.style.display='none';document.body.classList.remove('spl')}starting=true;running=false;const fid=++FLIGHT;
   try{
   sndInit();vxStop();if(SND.on&&'speechSynthesis' in window){const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}   // iOS: nitqi istifadəçi toxunuşunda aç
-  route=ROUTES.find(r=>r.from===sel.ap);const A=AIRPORTS[route.from];
+  route=curRoute();const A=AIRPORTS[route.from];
   const opt=curStart()||{kind:'rw',id:'rw:'+route.dep};
   const stand=opt.kind==='st'?opt.stand:null;
   let depId=stand?(A.layout.default_departure||route.dep):opt.id.slice(3);
   if(stand&&!(stand.taxi_out||{})[depId])depId=Object.keys(stand.taxi_out||{})[0]||route.dep;
-  DEP=A.rw[depId];ARR=AIRPORTS[route.to].rw[route.arr];
+  DEP=A.rw[depId];ARR=AIRPORTS[route.to].rw[route.arr];CRZ=crzFor(route.from,route.to);
   ac=Object.assign({},AIRCRAFT[sel.ac]);
   try{history.pushState({g:1},'')}catch(e){}
   $('menu').style.display='none';document.body.classList.remove('inMenu');$('msg').style.display='none';
@@ -2291,6 +2319,9 @@ function step(dt){
     let vyT=clamp((prof-st.y)*0.06+(desc?-st.spd*GS:0),-9,11);
     if(!st.loc&&desc&&st.y<ARR.ap.elev+450)vyT=Math.max(vyT,0);       // lokalayzerə qədər 1500 ft-dən aşağı enmə
     if(agl<250&&nav.togo>30000)vyT=Math.max(vyT,8);                   // qalxış: güclü dırmanma
+    // Relyef qoruyucusu (GPWS kimi): qarşıdakı 6 km-də dağ varsa enmə dayanır, dırmanır
+    if(!st.loc&&nav.togo>9000){const fx=-Math.sin(st.yaw),fz=-Math.cos(st.yaw);let hm=-1e9;for(const d of [0,1500,3000,4500,6000])hm=Math.max(hm,groundH(st.x+fx*d,st.z+fz*d));
+      if(st.y<hm+380)vyT=Math.max(vyT,clamp((hm+420-st.y)*0.05,1.5,11))}
     const apTp=clamp(Math.asin(clamp(vyT/Math.max(st.spd,40),-0.5,0.5)),-0.12,0.16);
     const spdT=agl<400&&nav.togo>30000?85:nav.togo<14000?ac.stall+10:nav.togo<30000?95:140;
     let tp,tr;
@@ -2311,7 +2342,7 @@ function step(dt){
         st.loc?'Yaşıl halqalardan keç ✈ · PAPI: 2 ağ + 2 qırmızı = düzgün':
         appr?`${ARR.ap.city} zolaq ${ARR.id}-ə yaxınlaşırıq · şassi buraxılır`:
         desc?`Enməyə başladıq · ${ARR.ap.city} ${km} km`:
-        st.y<CRZ-60?'Avtopilot 7000 ft-ə qalxır · ⏩ ilə vaxtı sürətləndir':`Kruiz 7000 ft · ${ARR.ap.city} ${km} km · ⏩ sürətləndir`;
+        st.y<CRZ-60?`Avtopilot ${crzFt()} ft-ə qalxır · ⏩ ilə vaxtı sürətləndir`:`Kruiz ${crzFt()} ft · ${ARR.ap.city} ${km} km · ⏩ sürətləndir`;
     if(!apOn)tip='Əl ilə idarə · AP düyməsi avtopilotu qaytarır';
     if(appr&&st.gearT===0&&!(apOn&&!st.agDn))tip='⚠ Şassini burax: GEAR düyməsi (G)';
     else if(!apOn&&st.gearT===1&&st.tookOff&&agl>60&&!appr&&!desc)tip='Şassini yığ: GEAR düyməsi (G)';
@@ -2352,7 +2383,7 @@ function step(dt){
     if(st.touch!==undefined&&st.spd<3&&onRunway(ARR.ap,st.x,st.z,200))return arrivalDone();
   }
   if(!st.done)annStep(dt,st.y-g2,navInfo().togo<25000,!!st.desc);
-  if(Math.abs(st.x)>260000||Math.abs(st.z)>160000)return end('Uçuş zonasından çıxdın','Yenidən cəhd et.');
+  if(st.x<ZONE.x0||st.x>ZONE.x1||st.z<ZONE.z0||st.z>ZONE.z1)return end('Uçuş zonasından çıxdın','Yenidən cəhd et.');
 }
 const _v1=new THREE.Vector3(),_v2=new THREE.Vector3(),_v3=new THREE.Vector3(),_v4=new THREE.Vector3();
 function updPlane(dt){
@@ -2368,7 +2399,7 @@ function updPlane(dt){
    ud.flapA+=(ftg-ud.flapA)*Math.min(1,dt*0.8);ud.spA+=(stg-ud.spA)*Math.min(1,dt*4);
    ud.flaps.forEach(f=>{f.rotation.x=ud.flapA;f.position.y=-0.02-ud.flapA*0.25});ud.spoilers.forEach(p=>p.rotation.x=-ud.spA);if(ud.flapFn)ud.flapFn(ud.flapA,ud.spA);}
   plane.userData.fans.forEach(f=>f.rotation.z+=dt*(5+input.thr*40));
-  plane.userData.land.visible=true;plane.userData.land.intensity=agl*3.281<3000?1.2:0;
+  plane.userData.land.visible=true;plane.userData.land.intensity=agl*3.281<3000?(isNight()?4:1.2):0;if(isNight()){plane.userData.land.distance=1600}
   {// Kölgə kamerasını teksel şəbəkəsinə bağla → hərəkətdə kölgə kənarları titrəmir
    const S=sun.shadow.camera,tx=(S.right-S.left)/sun.shadow.mapSize.x,d=sunVec,u=_v1.set(0,1,0).cross(d).normalize(),v=_v2.copy(d).cross(u).normalize();
    const c=_v3.set(st.x,st.y,st.z),cu=c.dot(u),cv=c.dot(v);c.addScaledVector(u,Math.round(cu/tx)*tx-cu).addScaledVector(v,Math.round(cv/tx)*tx-cv);
@@ -2435,7 +2466,7 @@ function loop(t){
   }
   if(TURB.a>0.002&&!ckp){camera.rotateZ(TURB.r*0.35);camera.position.y+=TURB.y*0.25}
   camera.updateProjectionMatrix();
-  TER_U.cam.value.copy(camera.position);if(window.sky)sky.position.copy(camera.position);cloudTick(dt,camera.position);
+  TER_U.cam.value.copy(camera.position);glowSync();if(typeof ckNight==='function')ckNight(isNight());if(window.sky)sky.position.copy(camera.position);cloudTick(dt,camera.position);
   updateTiles(camera.position);cityUpdate(camera.position);cityFrame(Math.min(dt,0.1),camera.position);gxFrame(t,dt);
   if(!ckp&&t-pfdT>33){pfdT=t;drawPFD()}
   sndUpdate(dt);
