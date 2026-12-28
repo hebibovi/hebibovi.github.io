@@ -1,6 +1,7 @@
 // ================= 3D KOKPİT — yüksək detallı (Airbus tipli, orijinal dizayn) =================
 // Lokal koordinatlar (metr): x sağ, y yuxarı, -z irəli. Kapitanın gözü (-0.55,0,0).
-function ckCanvas(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;const t=new THREE.CanvasTexture(c);
+let CKS=1; // ekran canvaslarının həll çarpanı (qrafika keyfiyyətinə görə)
+function ckCanvas(w,h,S){S=S||1;const c=document.createElement('canvas');c.width=Math.round(w*S);c.height=Math.round(h*S);const t=new THREE.CanvasTexture(c);if(S!==1)c.getContext('2d').setTransform(S,0,0,S,0,0);
   t.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());t.encoding=THREE.sRGBEncoding;return {c,x:c.getContext('2d'),t}}
 function ckStatic(w,h,draw){const o=ckCanvas(w,h);draw(o.x,w,h);o.t.needsUpdate=true;return o.t}
 // Qabarıq düymə (canvas)
@@ -57,7 +58,8 @@ function buildCockpit(){
   const glareM=new THREE.MeshBasicMaterial({map:glare,transparent:true,depthWrite:false,toneMapped:false});
 
   // ---- Ekran canvasları (yüksək həll) ----
-  CKP.pfd=ckCanvas(512,512);CKP.nd=ckCanvas(512,512);CKP.ecam=ckCanvas(512,512);CKP.sd=ckCanvas(512,512);CKP.fcu=ckCanvas(1024,96);CKP.mcdu=ckCanvas(256,192);
+  CKS=typeof GFXQ!=='undefined'&&GFXQ?(GFXQ.q==='low'?1:GFXQ.q==='med'?1.5:2):1.5;
+  CKP.pfd=ckCanvas(512,512,CKS);CKP.nd=ckCanvas(512,512,CKS);CKP.ecam=ckCanvas(512,512,CKS);CKP.sd=ckCanvas(512,512,CKS);CKP.fcu=ckCanvas(1024,96,CKS);CKP.mcdu=ckCanvas(256,192,CKS*1.5);
   CKP.pfdT=CKP.pfd.t;CKP.ndT=CKP.nd.t;
   const bezelT=ckStatic(256,256,(x,w,h)=>{const gr=x.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#2f353b');gr.addColorStop(1,'#1b1f23');x.fillStyle=gr;x.fillRect(0,0,w,h);
     x.strokeStyle='rgba(255,255,255,.18)';x.lineWidth=2;x.strokeRect(3,3,w-6,h-6);x.fillStyle='#000';x.fillRect(20,20,w-40,h-40);
@@ -231,7 +233,7 @@ function buildCockpit(){
 
 // ---------------- Ekranların çəkilməsi ----------------
 const CKC={g:'#2ee86a',c:'#3fd8ff',w:'#f2f2f2',a:'#ffb000',m:'#ff4fd8',y:'#ffe000',r:'#ff3b30'};
-function ckPFD(){const o=CKP.pfd,x=o.x;x.setTransform(1,0,0,1,0,0);x.fillStyle='#000';x.fillRect(0,0,512,512);
+function ckPFD(){const o=CKP.pfd,x=o.x;x.setTransform(CKS,0,0,CKS,0,0);x.fillStyle='#000';x.fillRect(0,0,512,512);
   const kt=st.spd*1.944,ft=st.y*3.281,vs=st.vy*196.85,hdg=((-st.yaw*180/Math.PI)%360+360)%360,cx=250,cy=250,ppd=7;
   // FMA
   x.strokeStyle='#777';x.lineWidth=2;[100,200,300,400].forEach(px=>{x.beginPath();x.moveTo(px,6);x.lineTo(px,64);x.stroke()});
@@ -278,7 +280,7 @@ function ckPFD(){const o=CKP.pfd,x=o.x;x.setTransform(1,0,0,1,0,0);x.fillStyle='
   x.fillStyle=CKC.c;x.font='bold 17px monospace';x.textAlign='left';x.fillText('STD',402,410);
   x.fillStyle=CKC.w;x.textAlign='center';x.font='bold 15px monospace';if(!st.air)x.fillText('',250,495);
   o.t.needsUpdate=true}
-function ckND(){const o=CKP.nd,x=o.x;x.setTransform(1,0,0,1,0,0);x.fillStyle='#000';x.fillRect(0,0,512,512);
+function ckND(){const o=CKP.nd,x=o.x;x.setTransform(CKS,0,0,CKS,0,0);x.fillStyle='#000';x.fillRect(0,0,512,512);
   const hdg=((-st.yaw*180/Math.PI)%360+360)%360,cx=256,cy=420,R=330,c=Math.cos(st.yaw),s=Math.sin(st.yaw),kt=st.spd*1.944;
   const iaf={x:ARR.tx-ARR.ux*IAFD,z:ARR.tz-ARR.uz*IAFD},wps=[{n:DEP.ap.code,x:DEP.tx,z:DEP.tz},{n:'IAF',x:iaf.x,z:iaf.z},{n:ARR.ap.code,x:ARR.tx,z:ARR.tz}];
   const dA=Math.hypot(ARR.tx-st.x,ARR.tz-st.z),nx=dA>IAFD*1.15?wps[1]:wps[2],dN=Math.hypot(nx.x-st.x,nx.z-st.z)/1852;

@@ -212,6 +212,8 @@ Bilet gəliri (# sərnişin)|Ticket revenue (# passengers)|Bilet geliri (# yolcu
 Yük gəliri (# t)|Cargo revenue (# t)|Kargo geliri (# t)|Доход от груза (# т)
 Yük yüklənir: #% · ⏩ ilə sürətləndir|Loading cargo: #% · ⏩ to speed up|Kargo yükleniyor: %# · ⏩ ile hızlandır|Погрузка: #% · ⏩ ускорить
 Yük boşaldılır: #% · ⏩ ilə sürətləndir|Unloading cargo: #% · ⏩ to speed up|Kargo boşaltılıyor: %# · ⏩ ile hızlandır|Разгрузка: #% · ⏩ ускорить
+Yük boşaldıldı: #%|Cargo unloaded: #%|Kargo boşaltıldı: %#|Груз выгружен: #%
+Sərnişinlər düşdü: #/#|Passengers deboarded: #/#|Yolcular indi: #/#|Пассажиры вышли: #/#
 Bərə uçuşu (zolaqdan)|Ferry flight (from runway)|Feribot uçuşu (pistten)|Перегоночный полёт (с полосы)
 Eniş keyfiyyəti *|Landing quality {1}|İniş kalitesi {1}|Качество посадки {1}
 Yumşaq eniş bonusu|Soft landing bonus|Yumuşak iniş bonusu|Бонус за мягкую посадку
