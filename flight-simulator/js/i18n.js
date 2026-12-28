@@ -249,7 +249,7 @@ const I18_OBS=new MutationObserver(ms=>{for(const m of ms){if(m.type==='characte
 function setLang(l){if(!LANGS[l])return;LANG=l;try{localStorage.setItem('fsLang',l)}catch(e){}trAll();setRender()}
 
 // ---- Qrafika keyfiyyəti ----
-const GFX_P={low:{dpr:1,dmin:0.6,shadow:1024,tree:1300,treeDens:0.3,tiles:130},med:{dpr:1.35,dmin:0.75,shadow:2048,tree:2300,treeDens:0.5,tiles:220},high:{dpr:2,dmin:1,shadow:4096,tree:3600,treeDens:0.75,tiles:480}};
+const GFX_P={low:{dpr:1.25,dmin:0.9,shadow:1024,tree:1300,treeDens:0.3,tiles:160},med:{dpr:1.75,dmin:1,shadow:2048,tree:2300,treeDens:0.5,tiles:280},high:{dpr:2,dmin:1.25,shadow:4096,tree:3600,treeDens:0.75,tiles:520}};
 let GFXQ=null;
 function gfxSet(q,first){if(!GFX_P[q])q='med';try{localStorage.setItem('fsGfx',q)}catch(e){}GFXQ=Object.assign({q},GFX_P[q]);
   if(typeof FAR_TREE!=='undefined')FAR_TREE=GFXQ.tree;

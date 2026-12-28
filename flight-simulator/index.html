@@ -582,7 +582,7 @@ renderer.setPixelRatio(DPR.v);
 function dprTick(dt){if(document.hidden||dt<=0||dt>0.5)return;DPR.acc+=dt;DPR.n++;if(DPR.acc<2)return;const avg=DPR.acc/DPR.n;DPR.acc=DPR.n=0;
   // ən aşağı təsvirdə də FPS < 30 qalırsa (və oyunçu özü seçməyibsə) qrafika bir pillə aşağı düşür
   if(avg>1/30&&DPR.v<=DPR.min+0.01&&running&&!loading){if(++DPR.bad>=3&&typeof GFXQ!=='undefined'&&GFXQ.q!=='low'&&lsGet('fsGfxU')!=='1'){DPR.bad=0;gfxSet(GFXQ.q==='high'?'med':'low');flashTip('Qrafika avtomatik azaldıldı ('+GFXQ.q+') · Ayarlardan dəyişmək olar')}}else DPR.bad=0;
-  let v=DPR.v;if(avg>1/42){v=Math.max(DPR.min,v-0.25);DPR.good=0}else if(avg<1/57){if(++DPR.good>=3){v=Math.min(DPR.max,v+0.25);DPR.good=0}}else DPR.good=0;
+  let v=DPR.v;if(avg>1/38){v=Math.max(DPR.min,v-0.25);DPR.good=0}else if(avg<1/57){if(++DPR.good>=3){v=Math.min(DPR.max,v+0.25);DPR.good=0}}else DPR.good=0;
   if(v!==DPR.v){DPR.v=v;renderer.setPixelRatio(v);renderer.setSize(innerWidth,innerHeight)}}
 renderer.setSize(innerWidth,innerHeight);
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFShadowMap;
@@ -858,7 +858,7 @@ tsBtn.onclick=()=>{if(!canWarp()){timeScale=1;if(st&&st.air&&!st.done&&navInfo()
 addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(k==='c')camBtn.click();if(k==='g'&&running)toggleGear();if(k==='a')apBtn.click();if(k==='t')tsBtn.click()});
 
 // ================= RELYEF + PEYK PLİTƏLƏRİ (quadtree LOD) =================
-const SEG=32,RG=SEG+3,MAXZ=14,ROOTZ=8;
+const SEG=32,RG=SEG+3,MAXZ=15,ROOTZ=8; // z15 (≈2.4 m/piksel peyk şəkli) yalnız alçaqda yüklənir
 const tiles=new Map();let frameNo=0,inflight=0;const queue=new Set();
 const terrainGroup=new THREE.Group();
 let terrainMat=null;
@@ -927,7 +927,7 @@ async function loadTile(t){
   let dem=null,tex=null;
   try{dem=await loadDEM(t.z,t.x,t.y)}catch(e){dem=new Float32Array(65536)}
   try{tex=await loadSat(t.z,t.x,t.y)}catch(e){tex=demColorTex(dem)}
-  tex.anisotropy=Math.min(MOBILE?4:8,renderer.capabilities.getMaxAnisotropy());tex.minFilter=THREE.LinearMipmapLinearFilter;
+  tex.anisotropy=Math.min(MOBILE?8:16,renderer.capabilities.getMaxAnisotropy());tex.minFilter=THREE.LinearMipmapLinearFilter;
   const pos=new Float32Array(RG*RG*3),uv=new Float32Array(RG*RG*2),hg=new Float32Array((SEG+1)*(SEG+1)),wat=new Float32Array(RG*RG),hv=new Float32Array(RG*RG);
   const skirt=15+tileW(t.z)*0.02;let sum=0;
   for(let j=0;j<RG;j++){const jj=Math.min(SEG,Math.max(0,j-1)),lat=ty2lat(t.y+jj/SEG,t.z);
@@ -958,7 +958,7 @@ function tileDist(t){const dx=Math.max(t.minx-camRef.x,0,camRef.x-t.maxx),dz=Mat
 function visit(z,x,y){
   const t=getTile(z,x,y);t.used=frameNo;const d=tileDist(t);
   if(t.state!==2){request(t,d);return}
-  if(z<MAXZ&&d<tileW(z)*1.3){
+  if(z<MAXZ&&d<tileW(z)*1.5&&(z<MAXZ-1||camRef.y-t.hAvg<1800)){
     const kids=[[z+1,x*2,y*2],[z+1,x*2+1,y*2],[z+1,x*2,y*2+1],[z+1,x*2+1,y*2+1]].map(a=>getTile(...a));
     let ready=true;kids.forEach(k=>{k.used=frameNo;if(k.state!==2){ready=false;request(k,tileDist(k))}});
     if(ready){kids.forEach(k=>visit(k.z,k.x,k.y));return}
@@ -972,7 +972,7 @@ function updateTiles(cam){
   ROOTS.forEach(r=>visit(...r));
   for(const t of [...queue])if(t.prio===1e12)queue.delete(t);
   pump();pumpUploads();
-  if(tiles.size>Math.min(MOBILE?300:560,typeof GFXQ!=='undefined'&&GFXQ?GFXQ.tiles:560)&&frameNo%30===0){for(const t of tiles.values())if(t.state===2&&t.z>ROOTZ&&frameNo-t.used>200){terrainGroup.remove(t.mesh);t.mesh.geometry.dispose();t.mesh.material.map.dispose();t.mesh.material.dispose();t.state=-1;tiles.delete(t.k)}}
+  if(tiles.size>Math.min(MOBILE?340:600,typeof GFXQ!=='undefined'&&GFXQ?GFXQ.tiles:560)&&frameNo%30===0){for(const t of tiles.values())if(t.state===2&&t.z>ROOTZ&&frameNo-t.used>200){terrainGroup.remove(t.mesh);t.mesh.geometry.dispose();t.mesh.material.map.dispose();t.mesh.material.dispose();t.state=-1;tiles.delete(t.k)}}
 }
 function groundH(x,z){
   const {lat,lon}=w2ll(x,z);
@@ -1224,6 +1224,7 @@ function loadGLB(url,onProg){return new Promise((res,rej)=>gltfLoader.load(url,g
 const GEARM={},GEARG={};
 function gearMats(){if(!GEARM.tire){
   GEARM.tire=new THREE.MeshStandardMaterial({color:0x1b1c1e,roughness:0.86});
+  GEARM.well=new THREE.MeshStandardMaterial({color:0x15171a,roughness:0.95,metalness:0.1,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
   GEARM.hub=new THREE.MeshStandardMaterial({color:0x8f969d,metalness:0.85,roughness:0.36});
   GEARM.paint=new THREE.MeshStandardMaterial({color:0xd5d9dd,metalness:0.3,roughness:0.42});
   GEARM.chrome=new THREE.MeshStandardMaterial({color:0xf4f6f8,metalness:1,roughness:0.1});
@@ -1334,6 +1335,20 @@ function buildGear(A,gs,fin,yOff){
    mkDoor(-w,y,zc,w,len,1,-1);mkDoor(w,y,zc,w,len,-1,1)}
   legs.filter(l=>l.kind==='m').forEach(l=>{const s=l.s,y=l.leg.position.y-0.12,len=gs.rM*(gs.bogie?5.2:2.7),inner=Math.max(0.15,xM-l.L-gs.rM*1.1),w=Math.max(0.8,xM-0.5-inner);
     mkDoor(s*inner,y,zM,w,len,s,-s)});
+  // Şassi yuvası (qapılar açıq olanda görünən tünd boşluq): gövdənin alt səthini izləyən əyri lövhə, təkər bura girir
+  const wells=[];
+  const mkWell=(xa,xb,z0,z1,nx,def)=>{const nz=3,pos=[],idx=[],sx=Math.max(0.6,(xb-xa)/nx*0.8);let ok=0;
+    for(let j=0;j<=nz;j++)for(let i=0;i<=nx;i++){const x=xa+(xb-xa)*i/nx,z=z0+(z1-z0)*j/nz,yy=Math.min(lowAt(x,z,sx,Math.max(0.6,(z1-z0)/nz*0.8),NaN),def+0.6);if(yy===yy)ok++;pos.push(x,yy,z)}
+    if(!ok)for(let k=1;k<pos.length;k+=3)pos[k]=def; // gövdə nöqtəsi tapılmadı: ayağın menteşə hündürlüyü
+    let last=NaN;for(let k=0;k<pos.length;k+=3){if(pos[k+1]===pos[k+1])last=pos[k+1];else pos[k+1]=last}
+    for(let k=pos.length-3;k>=0;k-=3){if(pos[k+1]===pos[k+1])last=pos[k+1];else pos[k+1]=last}
+    for(let k=1;k<pos.length;k+=3)pos[k]-=0.035;
+    for(let j=0;j<nz;j++)for(let i=0;i<nx;i++){const a=j*(nx+1)+i,b=a+1,c=a+nx+1,d=c+1;idx.push(a,c,b,b,c,d)}
+    const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));geo.setIndex(idx);geo.computeVertexNormals();
+    const m=new THREE.Mesh(geo,M.well);m.visible=false;m.renderOrder=1;g.add(m);wells.push(m)};
+  {const w=Math.max(0.36,gs.wN*1.15+0.1);mkWell(-w,w,zN-nose.L-gs.rN*0.9,zN+gs.rN*0.6,2,nTop-0.15)}
+  legs.filter(l=>l.kind==='m').forEach(l=>{const s=l.s,hz=gs.rM*(gs.bogie?2.7:1.3),a=Math.max(0.05,xM-l.L-gs.rM*1.15),b=xM+l.rc+0.15;
+    mkWell(s>0?a:-b,s>0?b:-a,zM-hz,zM+hz,6,l.leg.position.y-0.1)});
   const sm=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t)};
   let F=1,air=0;
   const apply=()=>{const f=F,leg=sm(0.16,0.84,f),u=clamp((f-0.84)/0.1,0,1),bounce=leg>=1&&u<1?Math.sin(u*Math.PI*2.5)*(1-u)*(1-u)*0.045:0,
@@ -1351,7 +1366,7 @@ function buildGear(A,gs,fin,yOff){
       // hidravlik silindr: gövdədən dizə yaxın
       _ga.copy(l.anc);_ga.y+=0.25;if(l.kind==='m')_ga.x+=l.s*0.35;else _ga.z+=0.35;gearRod(l.act,_ga,_gk);l.act.scale.x=l.act.scale.z=l.act.userData.r;
       l.parts.forEach(p=>p.visible=vis)}
-    doors.forEach(d=>{d.p.rotation.z=d.sgn*open*1.45;d.p.visible=open>0.03})};   // bağlı qapı gövdə ilə bərabərdir
+    doors.forEach(d=>{d.p.rotation.z=d.sgn*open*1.45;d.p.visible=open>0.03});wells.forEach(w=>w.visible=open>0.02)};   // bağlı qapı gövdə ilə bərabərdir
   const set=f=>{if(f!==F){F=f;apply()}};
   // yer/hava: oleo açılır, boqi əyilir; təkərlər yerdə sürətlə fırlanır, havada əyləclə dayanır
   const tick=(onAir,spd,dt)=>{const t=onAir?1:0,na=air+(t-air)*Math.min(1,dt*(onAir?3:9));
@@ -2123,11 +2138,11 @@ function checkLoaded(){
   // Təyyarənin altındakı ən incə plitə hazır olana qədər gözlə
   const {lat,lon}=w2ll(st.x,st.z);let best=0;
   for(let z=ROOTZ;z<=MAXZ;z++){const t=tiles.get(z+'/'+Math.floor(lon2tx(lon,z))+'/'+Math.floor(lat2ty(lat,z)));if(t&&t.state===2)best=z}
-  const p=Math.min(1,(best-ROOTZ+1)/(MAXZ-1-ROOTZ));
+  const p=Math.min(1,(best-ROOTZ+1)/(MAXZ-2-ROOTZ));
   document.getElementById('loadBar').style.width=Math.round(p*100)+'%';
   document.getElementById('loadTxt').textContent=`Xəritə yüklənir… ${AIRPORTS[route.from].city}`;
   // orta detallı plitə hazırdırsa başla: ən incə plitələr uçuş zamanı arxa planda gəlir (gözləmə qısalır)
-  if(best>=MAXZ-2||performance.now()-loadStart>9000){
+  if(best>=MAXZ-3||performance.now()-loadStart>9000){
     loading=false;document.getElementById('load').style.display='none';
     // Kokpit və bütün materialların şeyderləri indi qurulur → sonra kamera dəyişəndə donma olmur
     try{if(!cockpit&&typeof buildCockpit==='function'){cockpit=buildCockpit();scene.add(cockpit);drawCkScreens();ckND()}
