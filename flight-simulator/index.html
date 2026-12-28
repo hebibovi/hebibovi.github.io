@@ -874,7 +874,7 @@ tsBtn.onclick=()=>{if(!canWarp()){timeScale=1;if(st&&st.air&&!st.done&&navInfo()
 addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(k==='c')camBtn.click();if(k==='g'&&running)toggleGear();if(k==='a')apBtn.click();if(k==='t')tsBtn.click()});
 
 // ================= RELYEF + PEYK PLİTƏLƏRİ (quadtree LOD) =================
-const SEG=32,RG=SEG+3,MAXZ=16,ROOTZ=8,DEMZ=15; // z15 (≈1.8 m/piksel peyk) alçaqda; z16 (≈0.9 m/piksel) yalnız High/Ultra-da, yerə yaxın. DEM ən çox z15-dir
+const SEG=MOBILE?32:48,RG=SEG+3,MAXZ=16,ROOTZ=8,DEMZ=15; // z15 (≈1.8 m/piksel peyk) alçaqda; z16 (≈0.9 m/piksel) yalnız High/Ultra-da, yerə yaxın. DEM ən çox z15-dir
 const tiles=new Map();let frameNo=0,inflight=0;const queue=new Set();
 const terrainGroup=new THREE.Group();
 let terrainMat=null;
@@ -905,13 +905,44 @@ async function loadSat(z,x,y){
   try{await Promise.all([0,1,2,3].map(async i=>{const im=await loadImg(satURL(z+1,x*2+(i&1),y*2+(i>>1)));if(z>=15&&satBlank(im))throw 0;g.drawImage(im,(i&1)*256,(i>>1)*256)}))}
   catch(e){if(z<15)throw e;const im=await loadImg(satURL(z,x,y));g.drawImage(im,0,0,512,512)} // ən yüksək zoom bəzi yerlərdə yoxdur → bir pillə aşağı
   return new THREE.CanvasTexture(c)}
-function demColorTex(h){ // peyk şəkli alınmasa: relyefə görə rənglənmiş xəritə
+// ---- Su xəritəsi (OSM/Overture): göllər, su anbarları, çay yataqları, Xəzər sahili, çay/kanal xətləri ----
+const WATER={ready:false,P:[],L:[]};
+const WATER_READY=fetch('assets/world/water.bin').then(r=>r.ok?r.arrayBuffer():Promise.reject(r.status)).then(buf=>{
+  const dv=new DataView(buf);let o=4;const np=dv.getUint32(o,true),nl=dv.getUint32(o+4,true);o+=8;
+  const ring=()=>{const n=dv.getUint32(o,true);let x=dv.getInt32(o+4,true),z=dv.getInt32(o+8,true);o+=12;const P=new Float32Array(n*2);P[0]=x;P[1]=z;
+    for(let i=1;i<n;i++){x+=dv.getInt16(o,true);z+=dv.getInt16(o+2,true);o+=4;P[i*2]=x;P[i*2+1]=z}return P};
+  const bb=Rs=>{let a=1e12,b=1e12,c=-1e12,d=-1e12;for(const P of Rs)for(let i=0;i<P.length;i+=2){a=Math.min(a,P[i]);c=Math.max(c,P[i]);b=Math.min(b,P[i+1]);d=Math.max(d,P[i+1])}return [a,b,c,d]};
+  for(let i=0;i<np;i++){const nr=dv.getUint16(o,true);o+=2;const Rs=[];for(let k=0;k<nr;k++)Rs.push(ring());WATER.P.push({R:Rs,b:bb(Rs)})}
+  for(let i=0;i<nl;i++){const w=dv.getUint8(o);o+=1;const P=ring();WATER.L.push({P,w,b:bb([P])})}
+  WATER.ready=true}).catch(e=>console.warn('Su xəritəsi yüklənmədi',e));
+const wmC=document.createElement('canvas'),wmX=wmC.getContext('2d',{willReadFrequently:true});
+// Plitənin su maskası (S×S, 0..255): poliqonlar 'lighter' ilə doldurulur (qonşu hissələr arasında tikiş qalmır)
+function waterMask(t,S){if(!WATER.ready)return null;if(wmC.width!==S){wmC.width=wmC.height=S}
+  const g=wmX;g.globalCompositeOperation='source-over';g.fillStyle='#000';g.fillRect(0,0,S,S);g.globalCompositeOperation='lighter';g.fillStyle='#fff';g.strokeStyle='#fff';g.lineJoin=g.lineCap='round';
+  const n=1<<t.z,mg=tileW(t.z)*0.02,X=x=>(((LON0+x/MX)+180)/360*n-t.x)*S,Y=z=>(lat2ty(LAT0-z/MZ,t.z)-t.y)*S;let any=false;
+  const hit=b=>b[2]>=t.minx-mg&&b[0]<=t.maxx+mg&&b[3]>=t.minz-mg&&b[1]<=t.maxz+mg;
+  for(const p of WATER.P){if(!hit(p.b))continue;any=true;g.beginPath();for(const P of p.R){g.moveTo(X(P[0]),Y(P[1]));for(let i=2;i<P.length;i+=2)g.lineTo(X(P[i]),Y(P[i+1]));g.closePath()}g.fill('evenodd')}
+  const mpp=tileW(t.z)/S;
+  for(const l of WATER.L){const pw=l.w/mpp;if(pw<0.7||!hit(l.b))continue;any=true;g.lineWidth=pw;g.beginPath();const P=l.P;g.moveTo(X(P[0]),Y(P[1]));for(let i=2;i<P.length;i+=2)g.lineTo(X(P[i]),Y(P[i+1]));g.stroke()}
+  if(!any)return 0;const d=g.getImageData(0,0,S,S).data,m=new Uint8Array(S*S);for(let i=0;i<S*S;i++)m[i]=d[i*4];return m}
+// Köməkçi tekstura (RGBA): R,G = DEM-dən hər piksel üçün normal (x,z), B = su. Dağlar/vadilər 32-48 nöqtəlik torda da kəskin işıqlanır
+const AUX=MOBILE?96:128;
+function auxTex(t,dem,wm){const S=AUX,d=new Uint8Array(S*S*4),px=tileW(t.z)/S,e=1/S;
+  for(let j=0;j<S;j++){const v=(j+0.5)/S,lat=ty2lat(t.y+v,t.z),wz=ll2w(lat,0).z;
+    for(let i=0;i<S;i++){const u=(i+0.5)/S,k=((S-1-j)*S+i)*4,w=wm?wm[j*S+i]:0;
+      let nx=0,nz=0;if(w<250){const dx=(demAt(dem,u+e,v)-demAt(dem,u-e,v))/(2*px),dz=(demAt(dem,u,v+e)-demAt(dem,u,v-e))/(2*px),l=Math.hypot(dx,1,dz);nx=-dx/l;nz=-dz/l;
+        const wx=t.minx+(t.maxx-t.minx)*u,h=demAt(dem,u,v),f=fixH(wx,wz,h);if(Math.abs(f-h)>0.5){const a=Math.min(1,Math.abs(f-h)/8);nx*=1-a;nz*=1-a}
+        nx*=1-w/255;nz*=1-w/255}
+      d[k]=nx*127.5+127.5;d[k+1]=nz*127.5+127.5;d[k+2]=w;d[k+3]=255}}
+  const T=new THREE.DataTexture(d,S,S,THREE.RGBAFormat);T.magFilter=THREE.LinearFilter;T.minFilter=THREE.LinearMipmapLinearFilter;T.generateMipmaps=true;T.needsUpdate=true;return T}
+function demColorTex(h,wm){ // peyk şəkli alınmasa: hündürlük qurşaqları + yamac (qaya) + su maskası ilə rənglənmiş relyef
   const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d'),im=g.createImageData(256,256),d=im.data;
-  for(let i=0;i<65536;i++){const v=h[i];let r,gg,b;
-    if(v<=SEA+0.5){r=38;gg=92;b=128}
-    else if(v<150){r=186;gg=170;b=124}else if(v<700){const t=(v-150)/550;r=186-60*t;gg=170-10*t;b=124-50*t}
-    else if(v<2000){const t=(v-700)/1300;r=126-10*t;gg=160-50*t;b=74+20*t}else if(v<3000){r=140;gg=130;b=120}else{r=gg=b=240}
-    const s=0.9+((i*2654435761)%97)/970;d[i*4]=r*s;d[i*4+1]=gg*s;d[i*4+2]=b*s;d[i*4+3]=255}
+  const BAND=[[-30,[176,162,118]],[150,[170,158,110]],[500,[138,140,86]],[900,[92,112,60]],[1800,[78,98,58]],[2400,[128,132,92]],[3000,[132,124,114]],[3400,[236,238,242]]];
+  const col=v=>{let a=BAND[0],b=BAND[BAND.length-1];for(let k=0;k<BAND.length-1;k++)if(v<BAND[k+1][0]){a=BAND[k];b=BAND[k+1];break}const t=Math.max(0,Math.min(1,(v-a[0])/((b[0]-a[0])||1)));return [0,1,2].map(c=>a[1][c]+(b[1][c]-a[1][c])*t)};
+  for(let j=0;j<256;j++)for(let i=0;i<256;i++){const k=j*256+i,v=h[k],sl=Math.abs(h[j*256+Math.min(255,i+1)]-h[j*256+Math.max(0,i-1)])+Math.abs(h[Math.min(255,j+1)*256+i]-h[Math.max(0,j-1)*256+i]);
+    let c=col(v);const rock=Math.min(1,Math.max(0,(sl-18)/40));c=c.map((x,q)=>x*(1-rock)+[118,112,104][q]*rock);
+    const wv=wm?wm[(j>>1)*128+(i>>1)]/255:(v<=SEA+0.5?1:0);if(wv>0)c=c.map((x,q)=>x*(1-wv)+[34,84,118][q]*wv);
+    const s=0.9+((k*2654435761)%97)/970;d[k*4]=c[0]*s;d[k*4+1]=c[1]*s;d[k*4+2]=c[2]*s;d[k*4+3]=255}
   g.putImageData(im,0,0);return new THREE.CanvasTexture(c)}
 function demAt(h,u,v){const px=Math.min(255,Math.max(0,u*256-0.5)),py=Math.min(255,Math.max(0,v*256-0.5));
   const x0=Math.floor(px),y0=Math.floor(py),x1=Math.min(255,x0+1),y1=Math.min(255,y0+1),fx=px-x0,fy=py-y0;
@@ -924,14 +955,16 @@ function fixH(x,z,h){
   return h}
 // Relyef: peyk şəklinin rəng korreksiyası, günəşlə kölgələnmə, Xəzərdə dalğalı su (göy əksi + günəş parıltısı)
 const TER_U={sun:{value:new THREE.Vector3(0.4,0.75,0.3).normalize()},sunCol:{value:new THREE.Color(1,0.95,0.88)},zen:{value:new THREE.Color(0.16,0.36,0.74)},hor:{value:new THREE.Color(0.72,0.82,0.92)},time:{value:0},grade:{value:1},cam:{value:new THREE.Vector3()}};
-function terShader(sh){Object.assign(sh.uniforms,{tSun:TER_U.sun,tSunCol:TER_U.sunCol,tZen:TER_U.zen,tHor:TER_U.hor,tTime:TER_U.time,tGrade:TER_U.grade,tCam:TER_U.cam});
+function terShader(sh){Object.assign(sh.uniforms,{tAux:{value:this.userData.aux},tSun:TER_U.sun,tSunCol:TER_U.sunCol,tZen:TER_U.zen,tHor:TER_U.hor,tTime:TER_U.time,tGrade:TER_U.grade,tCam:TER_U.cam});
   sh.vertexShader='attribute float aWat;varying float vWat;varying vec3 vWp;varying vec3 vNw;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvWat=aWat;vWp=(modelMatrix*vec4(position,1.0)).xyz;vNw=normal;');
-  sh.fragmentShader='uniform vec3 tSun,tSunCol,tZen,tHor,tCam;uniform float tTime,tGrade;varying float vWat;varying vec3 vWp;varying vec3 vNw;\n'+sh.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
+  sh.fragmentShader='uniform sampler2D tAux;uniform vec3 tSun,tSunCol,tZen,tHor,tCam;uniform float tTime,tGrade;varying float vWat;varying vec3 vWp;varying vec3 vNw;\n'+sh.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
 {vec3 c=diffuseColor.rgb;float L=dot(c,vec3(0.299,0.587,0.114));
  c=mix(vec3(L),c,1.0+0.32*tGrade);c=clamp((c-0.45)*(1.0+0.12*tGrade)+0.45,0.0,1.0);c*=mix(vec3(1.0),vec3(1.04,1.0,0.94),tGrade);
- vec3 n=normalize(vNw);float nd=dot(n,tSun);c*=mix(1.0,clamp(1.0+1.1*(nd-tSun.y),0.55,1.25),tGrade);
+ vec4 ax=texture2D(tAux,vUv);vec2 nxz=ax.rg*2.0-1.0;vec3 n=normalize(vec3(nxz.x,sqrt(max(0.05,1.0-dot(nxz,nxz))),nxz.y));
+ float nd=dot(n,tSun);c*=mix(1.0,clamp(1.0+1.0*(nd-tSun.y),0.5,1.22),tGrade);
  vec3 V=tCam-vWp;float dist=length(V);V/=dist;
- if(vWat>0.01){vec2 p=vWp.xz;float t=tTime;
+ float wat=max(vWat,smoothstep(0.25,0.75,ax.b));
+ if(wat>0.01){vec2 p=vWp.xz;float t=tTime;
    float a=clamp(1.0-dist/9000.0,0.0,1.0)*0.9+0.1;
    vec2 g=vec2(cos(p.x*0.021+p.y*0.013+t*0.9),cos(p.y*0.024-p.x*0.008+t*1.1))*0.6
          +vec2(cos(p.x*0.071-p.y*0.052+t*1.7),cos(p.y*0.083+p.x*0.047-t*1.5))*0.3
@@ -942,14 +975,17 @@ function terShader(sh){Object.assign(sh.uniforms,{tSun:TER_U.sun,tSunCol:TER_U.s
    vec3 deep=mix(c*0.6,vec3(0.025,0.12,0.21),0.65);
    vec3 w=mix(deep,sky*0.85,clamp(fr,0.0,1.0)*0.45);
    float sp=pow(max(dot(R,tSun),0.0),mix(80.0,600.0,a));w+=tSunCol*sp*mix(0.6,2.2,a);
-   c=mix(c,w,clamp(vWat,0.0,1.0)*tGrade);}
+   c=mix(c,w,clamp(wat,0.0,1.0)*tGrade);}
  diffuseColor.rgb=c;}`)}
 async function loadTile(t){
   t.state=1;inflight++;
   await LAYOUTS_READY; // düzləşdirmə zonası (flatW) layout-dan asılıdır
+  await WATER_READY;
   let dem=null,tex=null;
   try{dem=t.z>DEMZ?await demSub(t.z,t.x,t.y):await loadDEM(t.z,t.x,t.y)}catch(e){dem=new Float32Array(65536)}
-  try{tex=await loadSat(t.z,t.x,t.y)}catch(e){tex=demColorTex(dem)}
+  const wm=waterMask(t,AUX),wm2=wm?waterMask(t,128):wm; // AUX ölçüsü mobil üçün kiçikdir; rəngli xəritə 128 istifadə edir
+  try{tex=await loadSat(t.z,t.x,t.y)}catch(e){tex=demColorTex(dem,wm2)}
+  const aux=auxTex(t,dem,wm);
   tex.anisotropy=Math.min(MOBILE?8:16,Math.max(4,gq('aniso',16)),renderer.capabilities.getMaxAnisotropy());tex.minFilter=THREE.LinearMipmapLinearFilter;
   const pos=new Float32Array(RG*RG*3),uv=new Float32Array(RG*RG*2),hg=new Float32Array((SEG+1)*(SEG+1)),wat=new Float32Array(RG*RG),hv=new Float32Array(RG*RG);
   const skirt=15+tileW(t.z)*0.02;let sum=0;
@@ -958,7 +994,7 @@ async function loadTile(t){
       const h0=demAt(dem,ii/SEG,jj/SEG);let h=fixH(w.x,w.z,h0);
       const edge=i===0||j===0||i===RG-1||j===RG-1;
       if(edge)h-=skirt;else{hg[jj*(SEG+1)+ii]=h;sum+=h}
-      const k=j*RG+i;wat[k]=h0<-26.5&&h<-26.5?1:0;hv[k]=edge?h+skirt:h;pos[k*3]=w.x;pos[k*3+1]=h;pos[k*3+2]=w.z;uv[k*2]=ii/SEG;uv[k*2+1]=1-jj/SEG}}
+      const k=j*RG+i;wat[k]=wm===null&&h0<-26.5&&h<-26.5?1:0;hv[k]=edge?h+skirt:h;pos[k*3]=w.x;pos[k*3+1]=h;pos[k*3+2]=w.z;uv[k*2]=ii/SEG;uv[k*2+1]=1-jj/SEG}}
   const idx=[];for(let j=0;j<RG-1;j++)for(let i=0;i<RG-1;i++){const a=j*RG+i,b=a+1,c=a+RG,d=c+1;idx.push(a,c,b,b,c,d)}
   const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(pos,3));geo.setAttribute('uv',new THREE.BufferAttribute(uv,2));geo.setAttribute('aWat',new THREE.BufferAttribute(wat,1));geo.setIndex(idx);
   geo.computeBoundingSphere();
@@ -967,8 +1003,8 @@ async function loadTile(t){
      const ux=pos[b*3]-pos[a*3],uy=hv[b]-hv[a],uz=pos[b*3+2]-pos[a*3+2],vx=pos[d*3]-pos[c*3],vy=hv[d]-hv[c],vz=pos[d*3+2]-pos[c*3+2];
      let nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx;if(ny<0){nx=-nx;ny=-ny;nz=-nz}const l=Math.hypot(nx,ny,nz)||1,k=j*RG+i;nr[k*3]=nx/l;nr[k*3+1]=ny/l;nr[k*3+2]=nz/l}
    geo.setAttribute('normal',new THREE.BufferAttribute(nr,3))}
-  const m=new THREE.MeshBasicMaterial({map:tex,color:terrainMat?terrainMat.color:0xffffff,side:THREE.DoubleSide});m.onBeforeCompile=terShader;
-  if(t.state===-1){geo.dispose();tex.dispose();m.dispose();inflight--;return} // artıq silinib
+  const m=new THREE.MeshBasicMaterial({map:tex,color:terrainMat?terrainMat.color:0xffffff,side:THREE.DoubleSide});m.userData.aux=aux;m.onBeforeCompile=terShader;
+  if(t.state===-1){geo.dispose();tex.dispose();aux.dispose();m.dispose();inflight--;return} // artıq silinib
   t.mesh=new THREE.Mesh(geo,m);t.mesh.visible=false;t.mesh.matrixAutoUpdate=false;terrainGroup.add(t.mesh);
   t.hg=hg;t.hAvg=sum/((SEG+1)*(SEG+1));inflight--;upQ.push(t); // GPU-ya yükləmə kadrlara bölünür (donma olmasın)
 }
@@ -995,7 +1031,7 @@ function updateTiles(cam){
   ROOTS.forEach(r=>visit(...r));
   for(const t of [...queue])if(t.prio===1e12)queue.delete(t);
   pump();pumpUploads();
-  if(tiles.size>Math.min(MOBILE?340:600,typeof GFXQ!=='undefined'&&GFXQ?GFXQ.tiles:560)&&frameNo%30===0){for(const t of tiles.values())if(t.state===2&&t.z>ROOTZ&&frameNo-t.used>200){terrainGroup.remove(t.mesh);t.mesh.geometry.dispose();t.mesh.material.map.dispose();t.mesh.material.dispose();t.state=-1;tiles.delete(t.k)}}
+  if(tiles.size>Math.min(MOBILE?340:600,typeof GFXQ!=='undefined'&&GFXQ?GFXQ.tiles:560)&&frameNo%30===0){for(const t of tiles.values())if(t.state===2&&t.z>ROOTZ&&frameNo-t.used>200){terrainGroup.remove(t.mesh);t.mesh.geometry.dispose();t.mesh.material.map.dispose();t.mesh.material.userData.aux&&t.mesh.material.userData.aux.dispose();t.mesh.material.dispose();t.state=-1;tiles.delete(t.k)}}
 }
 function groundH(x,z){
   const {lat,lon}=w2ll(x,z);

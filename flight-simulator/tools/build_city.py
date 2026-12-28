@@ -13,7 +13,10 @@ os.makedirs(out, exist_ok=True)
 LAT0, LON0 = 40.6, 48.18
 MX = 111320 * math.cos(math.radians(LAT0)); MZ = 110574
 def ll2w(lat, lon): return ((lon - LON0) * MX, -(lat - LAT0) * MZ)
-CENTERS = {'BAK': (40.377, 49.852), 'GNJ': (40.683, 46.360)}
+CENTERS = {'BAK': (40.377, 49.852), 'GNJ': (40.683, 46.360), 'SGT': (40.590, 49.650), 'NAJ': (39.209, 45.413), 'LLK': (38.753, 48.851),
+           'GBB': (40.981, 47.846), 'ZTU': (41.631, 46.643), 'MNG': (40.764, 47.050), 'SHK': (41.196, 47.170)}
+# Aeroport əraziləri (ev/yol/ağac qoyulmur): bütün 6 aeroport
+AIRPORTS_LL = [(40.4675, 50.0467), (40.7377, 46.3176), (39.1881, 45.4572), (38.7587, 48.8063), (40.8087, 47.7252), (41.5620, 46.6672)]
 
 # ---- DEM (terrarium, z12) ----
 Z = 12; dem_cache = {}
@@ -39,7 +42,9 @@ def hrand(*a):
 
 B = json.load(open(os.path.join(src, 'city_buildings.json')))
 GR = json.load(open(os.path.join(src, 'city_green.json')))
+ONLY = set(os.environ.get('CITIES', '').split(',')) - {''}
 for city, rows in B.items():
+    if ONLY and city not in ONLY: continue
     c_lat, c_lon = CENTERS[city]; cx, cz = ll2w(c_lat, c_lon)
     blds = []
     for r in rows:
@@ -96,8 +101,8 @@ for city, rows in B.items():
             ln = LineString(pts2); lines.append(ln)
             if r['c'] in ('residential', 'unclassified', 'living_street'): resid.append(ln)
         bt = STRtree([Polygon(b[0]) for b in blds]); rt = STRtree(lines)
-        R0 = 17000 if city == 'BAK' else 9000; cap = 40000 if city == 'BAK' else 25000
-        airports = [ll2w(40.4675, 50.0467), ll2w(40.7377, 46.3176)]
+        R0 = {'BAK': 17000, 'GNJ': 9000}.get(city, 4500); cap = {'BAK': 40000, 'GNJ': 25000}.get(city, 9000)
+        airports = [ll2w(a, b) for a, b in AIRPORTS_LL]
         taken = set(); added = 0
         for ln in resid:
             if added >= cap: break
@@ -136,12 +141,35 @@ for city, rows in B.items():
             pq = Polygon([ll2w(lat, lon) for lon, lat in q.exterior.coords]).buffer(0)
             if pq.area > 400: polys.append(pq)
     tot = sum(p.area for p in polys); dens = min(1 / 90, cap / max(tot, 1))
+    # Ağaclar yola, binaya, suya, aeroporta düşməsin
+    from shapely.strtree import STRtree as _ST
+    from shapely.geometry import LineString as _LS
+    blk = [Polygon(b[0]).buffer(1.5) for b in blds]
+    if os.path.exists(os.path.join(src, 'city_roads.json')):
+        for r in json.load(open(os.path.join(src, 'city_roads.json'))).get(city, []):
+            q2 = [ll2w(lat, lon) for lon, lat in r['p']]
+            if len(q2) >= 2: blk.append(_LS(q2).buffer({'motorway': 14, 'trunk': 12, 'primary': 10, 'secondary': 8.5}.get(r['c'], 6)))
+    WJ = os.path.join(src, 'water.json')
+    if os.path.exists(WJ):
+        if not hasattr(sys, '_wat'):
+            sys._wat = [w for w in json.load(open(WJ)) if w['g']['type'] in ('Polygon', 'MultiPolygon')]
+        x0c, z0c = cx - 12000, cz - 12000
+        for w in sys._wat:
+            g = shape(w['g'])
+            for q in (g.geoms if g.geom_type == 'MultiPolygon' else [g]):
+                b = q.bounds; bx0, bz0 = ll2w(b[3], b[0]); bx1, bz1 = ll2w(b[1], b[2])
+                if bx1 < x0c or bx0 > cx + 12000 or bz1 < z0c or bz0 > cz + 12000: continue
+                blk.append(Polygon([ll2w(lat, lon) for lon, lat in q.exterior.coords]).buffer(2))
+    bst = _ST(blk); aps = [ll2w(a, b) for a, b in AIRPORTS_LL]
+    def free(x, z):
+        if any(math.hypot(x - a[0], z - a[1]) < 2200 for a in aps): return False
+        return not bst.query(Point(x, z), predicate='intersects').size
     random.seed(7)
     for pq in polys:
         n = int(pq.area * dens); pp = prep(pq); x0, z0, x1, z1 = pq.bounds; k = 0; tries = 0
         while k < n and tries < n * 4:
             tries += 1; x = random.uniform(x0, x1); z = random.uniform(z0, z1)
-            if pp.contains(Point(x, z)):
+            if pp.contains(Point(x, z)) and free(x, z):
                 trees.append((x, z, elev(LAT0 - z / MZ, LON0 + x / MX))); k += 1
     # ---- Binar yazı ----
     buf = io.BytesIO(); w = buf.write

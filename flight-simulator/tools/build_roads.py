@@ -9,9 +9,11 @@ sys.argv = [sys.argv[0], sys.argv[1], sys.argv[2]]
 src, out = sys.argv[1], sys.argv[2]
 exec(open(os.path.join(os.path.dirname(__file__), 'build_city.py')).read().split('def hrand')[0])   # ll2w, elev, CENTERS
 CLS = {'motorway': 0, 'trunk': 1, 'primary': 2, 'secondary': 3, 'tertiary': 4, 'residential': 5, 'unclassified': 6, 'living_street': 7, 'pedestrian': 7}
-SKIP = [(40.4675, 50.0467, 2600), (40.7377, 46.3176, 2200)]   # aeroport əraziləri (apron/zolaqlar üstünə düşməsin)
+SKIP = [(40.4675, 50.0467, 2600), (40.7377, 46.3176, 2200), (39.1881, 45.4572, 2000), (38.7587, 48.8063, 1800), (40.8087, 47.7252, 1800), (41.5620, 46.6672, 1800)]   # aeroport əraziləri (apron/zolaqlar üstünə düşməsin)
 R = json.load(open(os.path.join(src, 'city_roads.json')))
+ONLY = set(os.environ.get('CITIES', '').split(',')) - {''}
 for city, rows in R.items():
+    if ONLY and city not in ONLY: continue
     c_lat, c_lon = CENTERS[city]; cx, cz = ll2w(c_lat, c_lon)
     sk = [(ll2w(a, b), r) for a, b, r in SKIP]
     roads = []
