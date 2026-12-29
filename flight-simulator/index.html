@@ -557,7 +557,6 @@ body.spl #menu .scr,body.spl .ver,body.spl #heroCap{visibility:hidden}
 
 <script src="lib/three.min.js"></script>
 <script src="lib/GLTFLoader.js"></script>
-<script src="lib/DecalGeometry.js"></script>
 <script src="js/gfx.js"></script>
 <script src="js/city.js"></script>
 <script src="js/cockpit.js"></script>
@@ -611,13 +610,13 @@ const AIRCRAFT={
     vr:76,stall:63,maxThrust:3.2,dragFlap:0.00036,dragClean:0.00016,livery:{body:0xffffff,stripe:0x00b5e2,tail:0x0b2a4a,flag:true}},
   A350:{key:'A350',name:'Airbus A350-900',file:'assets/aircraft/A350.glb',credit:'A350 by amvlab',L:66.8,S:64.75,H:17.05,code:'E',eyeH:6.3,eyeBack:2.4,door:{back:7.2,h:5.3,r:2.98},pax:300,gs:{clear:0.95,nose:6.6,base:28.7,track:10.6,rN:0.52,rM:0.68,wN:0.32,wM:0.42,bogie:1},
     vr:80,stall:66,maxThrust:3.1,dragFlap:0.00030,dragClean:0.00014,livery:{body:0xffffff,stripe:0x00b5e2,tail:0x0b2a4a,flag:true}},
-  B787:{key:'B787',name:'Boeing 787-9',file:'assets/aircraft/B787.glb',credit:'B787 by amvlab',L:62.8,S:60.1,H:17.0,code:'E',eyeH:6.0,eyeBack:2.3,door:{back:6.9,h:4.8,r:2.88},pax:290,decal:{wphi:0.28},gs:{clear:0.9,nose:6.0,base:25.9,track:9.8,rN:0.5,rM:0.66,wN:0.3,wM:0.42,bogie:1},
+  B787:{key:'B787',name:'Boeing 787-9',file:'assets/aircraft/B787.glb',credit:'B787 by amvlab',L:62.8,S:60.1,H:17.0,code:'E',eyeH:6.0,eyeBack:2.3,door:{back:6.9,h:4.8,r:2.88},pax:290,gs:{clear:0.9,nose:6.0,base:25.9,track:9.8,rN:0.5,rM:0.66,wN:0.3,wM:0.42,bogie:1},
     vr:79,stall:65,maxThrust:3.1,dragFlap:0.00030,dragClean:0.00014,livery:{body:0xffffff,stripe:0x00b5e2,tail:0x0b2a4a,flag:true}},
   B744:{key:'B744',name:'Boeing 747-400',file:'assets/aircraft/B744.glb',credit:'747-400 by FGMEMBERS (FlightGear)',lic:FG_LIC,L:70.7,S:64.4,H:19.4,code:'E',eyeH:8.9,eyeBack:6.0,door:{back:8.0,h:4.84,r:3.25},pax:416,gs:{clear:1.2,nose:7.4,base:25.6,track:11.0,rN:0.62,rM:0.64,wN:0.34,wM:0.46,bogie:1},
     vr:85,stall:70,maxThrust:3.0,dragFlap:0.00028,dragClean:0.000135,livery:{body:0xffffff,stripe:0x00b5e2,tail:0x0b2a4a,flag:true}},
-  A3ST:{key:'A3ST',name:'Airbus Beluga (A300-600ST)',file:'assets/aircraft/A3ST.glb',credit:'A300-600ST Beluga by FGMEMBERS (FlightGear)',lic:FG_LIC,L:56.15,S:44.84,H:17.24,code:'D',eyeH:5.8,eyeBack:3.6,door:{back:4.5,h:4.2,r:2.82},flapR0:4.6,pax:6,cargo:47,decal:{wphi:0.15,s0:0.2,ts:0.9},gs:{clear:0.9,nose:5.4,base:18.6,track:9.6,rN:0.5,rM:0.62,wN:0.3,wM:0.43,bogie:1},
+  A3ST:{key:'A3ST',name:'Airbus Beluga (A300-600ST)',file:'assets/aircraft/A3ST.glb',credit:'A300-600ST Beluga by FGMEMBERS (FlightGear)',lic:FG_LIC,L:56.15,S:44.84,H:17.24,code:'D',eyeH:5.8,eyeBack:3.6,door:{back:4.5,h:4.2,r:2.82},flapR0:4.6,pax:6,cargo:47,gs:{clear:0.9,nose:5.4,base:18.6,track:9.6,rN:0.5,rM:0.62,wN:0.3,wM:0.43,bogie:1},
     vr:78,stall:64,maxThrust:3.0,dragFlap:0.00034,dragClean:0.00017,livery:{body:0xffffff,stripe:0x00b5e2,tail:0x0b2a4a,flag:true}},
-  A225:{key:'A225',name:'Antonov An-225 Mriya',file:'assets/aircraft/A225.glb',credit:'An-225 by FGMEMBERS (FlightGear)',lic:FG_LIC,L:84,S:88.4,H:18.1,code:'F',eyeH:7.7,eyeBack:6.0,door:{back:7.0,h:4.6,r:3.6},pax:6,cargo:250,decal:{wphi:0.15,s0:0.07,ts:0.7,fins:/TailFin-(OS|IS)|TailFin_Flag/},gs:{clear:1.3,nose:7.0,base:29.0,track:8.0,rN:0.6,rM:0.63,wN:0.34,wM:0.42,bogie:1},
+  A225:{key:'A225',name:'Antonov An-225 Mriya',file:'assets/aircraft/A225.glb',credit:'An-225 by FGMEMBERS (FlightGear)',lic:FG_LIC,L:84,S:88.4,H:18.1,code:'F',eyeH:7.7,eyeBack:6.0,door:{back:7.0,h:4.6,r:3.6},pax:6,cargo:250,gs:{clear:1.3,nose:7.0,base:29.0,track:8.0,rN:0.6,rM:0.63,wN:0.34,wM:0.42,bogie:1},
     vr:85,stall:70,maxThrust:3.0,dragFlap:0.0003,dragClean:0.00015,livery:{body:0xffffff,stripe:0x00b5e2,tail:0x0b2a4a,flag:true}},
   A380:{key:'A380',name:'Airbus A380-800',file:'assets/aircraft/A380.glb',credit:'Airbus A380 by davidbroutian',L:72.7,S:79.75,H:24.1,code:'F',eyeH:7.4,eyeBack:2.6,door:{back:9.6,h:5.2,r:3.57},pax:500,
     vr:82,stall:68,maxThrust:3.3,dragFlap:0.00027,dragClean:0.00013,livery:{body:0xffffff,stripe:0x00b5e2,tail:0x0b2a4a,flag:true}}
@@ -818,7 +817,7 @@ function renderMenu(){const f={type:renderType,s1:renderS1,s2:renderS2,s3:render
 function showCredits(v){$('credits').style.display=v?'flex':'none'}
 // ---- Menyu arxa planı: gün batımında bulud dənizi üzərində qanad (canlı 3D) ----
 // Təyyarə şəkilləri əvvəlcədən render olunub (assets/menu) → dərhal görünür, telefonda canlı snapshot lazım deyil
-const HERO={snaps:Object.fromEntries(Object.keys(AIRCRAFT).map(k=>[k,'assets/menu/ac_'+k+'.jpg?v=3'])),queue:Object.keys(AIRCRAFT)};
+const HERO={snaps:Object.fromEntries(Object.keys(AIRCRAFT).map(k=>[k,'assets/menu/ac_'+k+'.jpg?v=4'])),queue:Object.keys(AIRCRAFT)};
 function heroQueue(k){if(!HERO.queue.includes(k))HERO.queue.push(k)}
 function heroInit(){
   const s=new THREE.Scene(),H=HERO;H.s=s;
@@ -1585,46 +1584,16 @@ function fitModel(src,A,known){
   if(!ud.setGear){const gg=ud.gear;ud.setGear=f=>{if(gg)gg.visible=f>0.5}}
   ud.yOff=yOff;ud.eye=new THREE.Vector3(0,A.eyeH-yOff,-A.L/2+A.eyeBack);
   g.userData=ud;
-  if(!known&&A.decal)try{liveryDecals(g,A)}catch(e){console.warn('livery decals',e)}
   g.traverse(m=>{if(m.isMesh){m.castShadow=true;m.receiveShadow=true}});
   return g}
-// Caspian Air livery yazıları: UV-si güzgülü və ya təkrar istifadə olunan modellərdə (B787, Beluga, An-225) teksturaya
-// oxunaqlı yazı qoymaq olmur → eyni şrift və rənglə hazırlanmış PNG-lər gövdə səthinə proyeksiya olunur (DecalGeometry).
-// Modelin həndəsəsinə toxunulmur: yazılar ayrıca nazik qabıq meşlərdir.
-const LIV_T={};
-function livTex(f){return LIV_T[f]||(LIV_T[f]=new THREE.TextureLoader().load('assets/livery/'+f,t=>{t.encoding=THREE.sRGBEncoding;t.anisotropy=8}))}
-function liveryDecals(g,A){
-  if(typeof THREE.DecalGeometry!=='function')return;
-  g.updateMatrixWorld(true);const meshes=[];g.traverse(o=>{if(o.isMesh&&o.geometry&&o.geometry.attributes.position&&!o.material.transparent)meshes.push(o)});
-  const boxes=meshes.map(m=>new THREE.Box3().setFromObject(m)),near=(p,r)=>meshes.filter((m,i)=>boxes[i].distanceToPoint(p)<r);
-  const V=(x,y,z)=>new THREE.Vector3(x,y,z),rc=new THREE.Raycaster(),hit=(o,d,far)=>{rc.set(o,d);rc.far=far||400;return rc.intersectObjects(meshes,false)[0]};
-  const D=A.decal,L=A.L,R0=A.door.r,f=new THREE.Group();f.name='livery';
-  const add=(file,p,n,w,h,onto,spin)=>{const o=new THREE.Object3D();o.position.copy(p);o.lookAt(p.clone().add(n));if(spin)o.rotateZ(spin);
-    const tx=livTex(file),mat=new THREE.MeshStandardMaterial({map:tx,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4,roughness:0.3,metalness:0.05});
-    for(const m of onto){let geo=new THREE.DecalGeometry(m,p,o.rotation,V(w,h,Math.max(0.6,R0*0.5)));if(!geo.attributes.position.count)continue;
-      // yalnız proyeksiya istiqamətinə baxan üçbucaqlar qalır (o biri üzə və içəriyə keçməsin)
-      {const P=geo.attributes.position,N=geo.attributes.normal,U=geo.attributes.uv,kp=[];for(let t=0;t<P.count;t+=3)if(N.getX(t)*n.x+N.getY(t)*n.y+N.getZ(t)*n.z>0.15)kp.push(t);
-       if(!kp.length)continue;if(kp.length*3<P.count){const ng=new THREE.BufferGeometry(),cp=(A,k)=>{const a=new Float32Array(kp.length*3*k);kp.forEach((t,j)=>{for(let v=0;v<3;v++)for(let c=0;c<k;c++)a[(j*3+v)*k+c]=A.array[(t+v)*k+c]});return new THREE.BufferAttribute(a,k)};
-         ng.setAttribute('position',cp(P,3));ng.setAttribute('normal',cp(N,3));ng.setAttribute('uv',cp(U,2));geo.dispose();geo=ng}}
-      // log-depth buferində polygonOffset işləmir → qabığı səthdən 3 sm çölə çıxar (z-fighting olmasın)
-      const P=geo.attributes.position,N=geo.attributes.normal;for(let i=0;i<P.count;i++)P.setXYZ(i,P.getX(i)+N.getX(i)*0.03,P.getY(i)+N.getY(i)*0.03,P.getZ(i)+N.getZ(i)*0.03);
-      const dm=new THREE.Mesh(geo,mat);dm.renderOrder=2;f.add(dm)}};
-  // gövdə kəsiyi: tavan və qarın şüaları → mərkəz və radius; sonra yandan şüa → səth nöqtəsi
-  const side=(s,phiOff,file,w,h)=>{const z=-L/2+s,t=hit(V(0,80,z),V(0,-1,0)),b=hit(V(0,-80,z),V(0,1,0));if(!t||!b)return;
-    const yc=(t.point.y+b.point.y)/2,R=(t.point.y-b.point.y)/2,y=yc+R*Math.sin(phiOff+h/2/R);
-    for(const sd of [-1,1]){const q=hit(V(sd*80,y,z),V(-sd,0,0));if(!q)continue;const n=q.face.normal.clone().transformDirection(q.object.matrixWorld);if(n.x*sd<0)n.negate();add(file,q.point,n,w,h,near(q.point,Math.max(w,h)/2))}};
-  const tH=R0*0.36*1.32*151/180*1.02*(D.ts||1),title=A.cargo?'title_cargo.png':'title.png',tW=tH*(A.cargo?1837:1160)/151;
-  side((D.s0||0.16)*L+tW/2,D.wphi+0.18,title,tW,tH);
-  const rH=R0*0.13*1.32*98/110*1.05;side(0.80*L+rH*2.9,D.wphi+0.06,'reg_'+A.key+'.png',rH*5.8,rH);
-  const fH=R0*0.2;side(0.085*L+fH,D.wphi+0.22,'flag.png',fH*2,fH);
-  // An-225 quyruqları teksturada kiçik bir zolağa bağlıdır → tünd göy quyruq dizaynı hər quyruğun hər üzünə proyeksiya olunur
-  if(D.fins)for(const m of meshes){if(!D.fins.test(m.name))continue;const bx=new THREE.Box3().setFromObject(m),c=bx.getCenter(V()),e=bx.getSize(V());
-    for(const sx of [-1,1])add(sx>0?'fin_m.png':'fin.png',c,V(sx,0,0),e.z+0.2,e.y+0.2,[m])}
-  g.add(f)}
+// Zəif cihaz / "Aşağı" qrafika: 4096×2048 boya teksturası GPU-ya getməzdən əvvəl yarıya endirilir (~44 MB → ~11 MB)
+function shrinkLivery(sc){if(!((typeof MOBILE!=='undefined'&&MOBILE)||(typeof GFXQ!=='undefined'&&GFXQ&&GFXQ.q==='low')))return;const seen=new Set();
+  sc.traverse(o=>{for(const m of o.isMesh?[].concat(o.material):[]){const t=m.map;if(!t||seen.has(t)||!t.image||t.image.width<=2048)continue;seen.add(t);
+    const c=document.createElement('canvas'),i=t.image;c.width=2048;c.height=Math.round(i.height*2048/i.width);const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(i,0,0,c.width,c.height);t.image=c;t.needsUpdate=true;if(i.close)i.close()}})}
 // GLB tapılmasa sadələşdirilmiş prosedur model eyni real ölçülərə gətirilir
 async function makePlane(key,onProg){
   const A=AIRCRAFT[key];
-  if(!modelCache[key])modelCache[key]=loadGLB(A.file,onProg).then(sc=>({sc})).catch(e=>{console.warn('GLB yüklənmədi, sadə model istifadə olunur:',A.file,e);delete modelCache[key];return {sc:null}});
+  if(!modelCache[key])modelCache[key]=loadGLB(A.file,onProg).then(sc=>(shrinkLivery(sc),{sc})).catch(e=>{console.warn('GLB yüklənmədi, sadə model istifadə olunur:',A.file,e);delete modelCache[key];return {sc:null}});
   const m=await modelCache[key];
   if(m.sc)return Object.assign(fitModel(m.sc.clone(true),A,false),{isGLB:true});
   const p=buildA320(A.livery);p.rotation.set(0,0,0);
