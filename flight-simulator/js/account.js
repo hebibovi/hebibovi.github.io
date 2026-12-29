@@ -34,7 +34,8 @@ function acAvatar(el,u){const p=u&&u.pic;el.style.backgroundImage=p?`url("${p}")
 function acctUI(){const u=ACCT.user,d=ACCT.d;if(!d)return;
   acAvatar($('pAv'),u);$('pName').textContent=u&&!u.guest?u.name:'Guest pilot';$('pSub').textContent=u&&!u.guest?`${d.flights} flights · Google account`:`${d.flights} flights · saved on this device`;
   $('pCash').textContent=fmt$(d.cash);$('tHang').textContent=`${d.owned.length} / ${Object.keys(AIRCRAFT).length} aircraft`;
-  $('flySub').textContent=AIRCRAFT[sel.ac].name+' · GYD ⇄ GNJ';
+  {const r=typeof curRoute==='function'?curRoute():{from:'GYD',to:'GNJ'};$('flySub').textContent=AIRCRAFT[sel.ac].name+' · '+r.from+' → '+r.to;
+   const q=$('qsSub');if(q)q.textContent=AIRCRAFT[sel.ac].key+' · '+r.from+' → '+r.to+' · '+({free:'Free Flight',sched:'Scheduled',train:'Training',chal:'Challenge'}[sel.type]||'')}
   const nx=Object.keys(ECON.price).find(k=>!acOwned(k));
   $('pLine').textContent=nx?`Earn money on every flight. Next aircraft: ${AIRCRAFT[nx].key} for ${fmt$(ECON.price[nx])}.`:'Your fleet is complete. Fly them all!';
   if(nx){const p=ECON.price[nx];$('gLbl').textContent=`Next: ${AIRCRAFT[nx].name}`;$('gVal').textContent=`${fmt$(Math.min(d.cash,p))} / ${fmt$(p)}`;$('gBar').style.width=Math.min(100,d.cash/p*100)+'%'}

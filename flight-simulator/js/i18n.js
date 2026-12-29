@@ -4,6 +4,25 @@
 const LANGS={en:'English',tr:'Türkçe',ru:'Русский'};
 // orijinal | en | tr | ru
 const I18N_SRC=`
+Fly|Fly|Uç|Летайте
+Azerbaijan|Azerbaijan|Azerbaycan|над Азербайджаном
+Quick start|Quick start|Hızlı başla|Быстрый старт
+Airports|Airports|Havalimanları|Аэропорты
+Camera|Camera|Kamera|Камера
+Graphics quality|Graphics quality|Grafik kalitesi|Качество графики
+Volume|Volume|Ses seviyesi|Громкость
+Master volume|Master volume|Ana ses seviyesi|Общая громкость
+Stick sensitivity|Stick sensitivity|Kumanda hassasiyeti|Чувствительность джойстика
+Joystick and arrow keys|Joystick and arrow keys|Joystick ve ok tuşları|Джойстик и клавиши-стрелки
+Invert pitch|Invert pitch|Yunuslamayı ters çevir|Инверсия тангажа
+Swap up and down|Swap up and down|Yukarı ve aşağıyı değiştir|Поменять вверх и вниз
+Normal|Normal|Normal|Обычная
+Distance|Distance|Mesafe|Расстояние
+✓ Selected · Owned|✓ Selected · Owned|✓ Seçildi · Sahip|✓ Выбран · Ваш
+✓ Selected · Free Flight|✓ Selected · Free Flight|✓ Seçildi · Serbest Uçuş|✓ Выбран · Свободный полёт
+# stands|# stands|# park yeri|# стоянок
+Elev # m|Elev # m|Rakım # m|Высота # м
+# km · ~# min|# km · ~# min|# km · ~# dk|# км · ~# мин
 START|START|BAŞLA|СТАРТ
 FLIGHT SIMULATOR|FLIGHT SIMULATOR|UÇUŞ SİMÜLATÖRÜ|АВИАСИМУЛЯТОР
 Settings|Settings|Ayarlar|Настройки

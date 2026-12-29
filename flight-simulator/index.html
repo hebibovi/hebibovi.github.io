@@ -24,7 +24,7 @@ canvas{display:block}
 #nd{position:fixed;top:54px;right:10px;width:150px;height:150px;border-radius:10px;z-index:4}
 #tip{position:fixed;top:56px;left:50%;transform:translateX(-50%);padding:6px 14px;border-radius:6px;font-size:13px;white-space:nowrap;z-index:4;max-width:calc(100% - 470px);overflow:hidden;text-overflow:ellipsis}
 #joy{position:fixed;left:24px;bottom:24px;width:140px;height:140px;border-radius:50%;background:rgba(12,16,22,.4);border:1px solid rgba(255,255,255,.25);z-index:4}
-#knob{position:absolute;left:45px;top:45px;width:50px;height:50px;border-radius:50%;background:rgba(255,255,255,.85);box-shadow:0 2px 10px #0008}
+#knob{position:absolute;left:calc(50% - 25px);top:calc(50% - 25px);width:50px;height:50px;border-radius:50%;background:rgba(255,255,255,.85);box-shadow:0 2px 10px #0008}
 #thr{position:fixed;right:24px;bottom:24px;width:56px;height:180px;border-radius:8px;background:rgba(12,16,22,.45);border:1px solid rgba(255,255,255,.25);z-index:4}
 #thr .det{position:absolute;left:-6px;width:8px;height:2px;background:rgba(255,255,255,.8);pointer-events:none}#thr .det b{position:absolute;right:11px;top:-6px;font-size:8.5px;font-weight:700;opacity:.8;font-style:normal;white-space:nowrap;text-shadow:0 1px 2px #000}
 #thrFill{position:absolute;left:4px;right:4px;bottom:4px;background:linear-gradient(#00d4ff,#0077ff);border-radius:5px}
@@ -153,7 +153,7 @@ body.inMenu #topbar,body.inMenu #pfd,body.inMenu #nd,body.inMenu #joy,body.inMen
   #pfd{width:204px;height:108px;top:50px}
   #nd{width:108px;height:108px;top:50px}
   #joy{width:112px;height:112px;left:14px;bottom:14px}
-  #knob{width:44px;height:44px}
+  #knob{width:44px;height:44px;left:calc(50% - 22px);top:calc(50% - 22px)}
   #thr{height:130px;right:14px;bottom:14px;width:50px}
   #brake{right:76px;bottom:14px}
   #gearBtn{right:76px;bottom:64px;width:56px;height:40px}
@@ -274,6 +274,61 @@ body.spl #menu .scr,body.spl .ver,body.spl #heroCap{visibility:hidden}
 .acRow{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:4px 0 18px}.acRow div{padding:10px 6px;border-radius:10px;background:rgba(255,255,255,.05);font-size:11.5px;color:#93a6c2}.acRow b{display:block;font-size:16px;color:#fff;margin-bottom:2px}
 .acAv{width:72px;height:72px;margin:0 auto 12px;font-size:28px}
 </style>
+<style id="uiTheme">
+/* ===== Premium aviasiya teması: tünd göy · aviasiya mavisi · firuzəyi vurğu (mövcud ekranların üstündən, struktur dəyişmir) ===== */
+:root{--ui-navy:#06112a;--ui-navy2:#0b1c3c;--ui-blue:#1f7bff;--ui-blue2:#1460d8;--ui-cyan:#2ad4f0;--ui-txt:#f2f6fc;--ui-mut:#8fa6c4;--ui-line:rgba(120,175,255,.14)}
+#menu.setup #mScrim{background:radial-gradient(120% 80% at 85% -10%,rgba(42,212,240,.10),rgba(0,0,0,0) 55%),linear-gradient(180deg,rgba(6,17,42,.9),rgba(4,10,26,.95))}
+#scrHome{background:linear-gradient(180deg,rgba(6,17,42,.86),rgba(6,17,42,.62));border-right:1px solid var(--ui-line)}
+.brand b i,.tagl h1 i{color:var(--ui-cyan)}
+.brand .ico{background:linear-gradient(140deg,var(--ui-blue),#0e9fd8)}
+.pane,.tile{background:linear-gradient(180deg,rgba(14,32,66,.78),rgba(10,24,52,.74));border:1px solid var(--ui-line);box-shadow:inset 0 1px 0 rgba(255,255,255,.04)}
+.pbtn{background:linear-gradient(100deg,var(--ui-blue),#1593e6);box-shadow:0 8px 24px rgba(31,123,255,.35);min-height:48px;transition:transform .15s,box-shadow .2s,filter .2s}
+.pbtn:hover{filter:brightness(1.08);box-shadow:0 10px 30px rgba(42,180,240,.45)}.pbtn:active{transform:translateY(1px)}
+.flyb{background:linear-gradient(100deg,var(--ui-blue),#1782ea 60%,#0f9bd6)}
+.fc.on,#menu .pkChips .pc.on{background:linear-gradient(180deg,#2486ff,var(--ui-blue2));border-color:var(--ui-cyan);box-shadow:0 0 0 1px rgba(42,212,240,.35) inset}
+.stp.on i,.stp.done i{background:var(--ui-blue);border-color:var(--ui-cyan);box-shadow:0 0 12px rgba(42,212,240,.55)}
+.stp.done::after{background:var(--ui-cyan)!important}
+.back{background:rgba(14,32,66,.85);border-color:var(--ui-line);transition:background .2s,border-color .2s}.back:hover{border-color:var(--ui-cyan)}
+.badge{background:rgba(31,123,255,.22);border:1px solid rgba(31,123,255,.35);color:#cfe3ff}
+.mt:hover,.pcard:hover{border-color:rgba(42,212,240,.5)}
+#menu button:focus-visible,#menu .fc:focus-visible,#menu .pc:focus-visible,#menu .back:focus-visible{outline:2px solid var(--ui-cyan);outline-offset:2px}
+/* Sürətli başla */
+.qsb{display:flex;align-items:center;gap:calc(10*var(--u));width:100%;margin-top:calc(-10*var(--u));padding:calc(11*var(--u)) calc(16*var(--u));border-radius:calc(14*var(--u));border:1px solid rgba(42,212,240,.4);background:rgba(42,212,240,.07);color:var(--ui-txt);font:inherit;text-align:left;cursor:pointer;transition:background .2s,border-color .2s}
+.qsb:hover{background:rgba(42,212,240,.14);border-color:var(--ui-cyan)}
+.qsb .ico{width:calc(20*var(--u));height:calc(20*var(--u));color:var(--ui-cyan);flex:none}.qsb b{font-size:calc(15*var(--u));font-weight:700}
+.qsb span{margin-left:auto;font-size:calc(12.5*var(--u));color:var(--ui-mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-height:520px){.qsb{margin-top:0;padding:6px 10px}.qsb b{font-size:12.5px}.qsb span{font-size:10.5px}}
+/* Aeroport məlumatı + sürətli siyahı */
+.apinfo{display:flex;flex-wrap:wrap;gap:calc(6*var(--u));margin:calc(6*var(--u)) 0 calc(4*var(--u)) calc(40*var(--u));font-size:max(11px,calc(12.5*var(--u)));color:var(--ui-mut)}
+.apinfo span{padding:calc(3*var(--u)) calc(8*var(--u));border-radius:calc(6*var(--u));background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);white-space:nowrap}.apinfo b{color:var(--ui-txt);font-weight:700}
+.apq{display:flex;align-items:center;gap:calc(10*var(--u));flex-wrap:wrap}.apq>span{font-size:max(11px,calc(12*var(--u)));letter-spacing:.08em;text-transform:uppercase;color:var(--ui-mut)}
+#apChips{display:flex;gap:calc(6*var(--u));flex-wrap:wrap}
+.apc{display:flex;flex-direction:column;align-items:flex-start;min-width:calc(64*var(--u));min-height:40px;padding:calc(5*var(--u)) calc(10*var(--u));border-radius:calc(9*var(--u));border:1px solid rgba(255,255,255,.12);background:rgba(10,20,40,.55);color:var(--ui-txt);font:inherit;cursor:pointer;line-height:1.15}
+.apc b{font-size:max(12px,calc(13.5*var(--u)))}.apc span{font-size:max(10px,calc(11*var(--u)));color:var(--ui-mut)}
+.apc:hover{border-color:rgba(42,212,240,.6)}.apc.dep{border-color:var(--ui-blue);background:rgba(31,123,255,.22)}.apc.arr{border-color:var(--ui-cyan);background:rgba(42,212,240,.12)}
+.apc.dep::after,.apc.arr::after{font-size:9px;font-weight:700;letter-spacing:.06em;margin-top:1px}.apc.dep::after{content:'DEP';color:#8cc0ff}.apc.arr::after{content:'ARR';color:var(--ui-cyan)}
+/* Təyyarə: aviaşirkət + status */
+.acbrand{display:flex;align-items:center;gap:calc(8*var(--u));font-size:max(12px,calc(13.5*var(--u)));color:#cfe3ff;font-weight:600}
+.acbrand img{width:calc(22*var(--u));height:calc(22*var(--u));min-width:16px;min-height:16px;border-radius:50%;background:#0b2a55}
+.acst{margin-left:auto;padding:calc(4*var(--u)) calc(10*var(--u));border-radius:999px;font-size:max(11px,calc(12*var(--u)));font-weight:700;white-space:nowrap}
+.acst.ok{background:rgba(40,200,120,.15);color:#7ff0b4;border:1px solid rgba(40,200,120,.35)}.acst.ff{background:rgba(42,212,240,.12);color:var(--ui-cyan);border:1px solid rgba(42,212,240,.35)}.acst.lk{background:rgba(255,196,64,.12);color:#ffd36b;border:1px solid rgba(255,196,64,.35)}
+@media (max-height:520px){.apinfo{flex-wrap:nowrap;overflow:hidden;margin:3px 0 2px 40px;gap:4px;font-size:10px}.apinfo span{padding:1px 6px}.apinfo span:nth-child(n+3){display:none}
+  #scrS1 .pane{overflow:auto}#acCar .v360b{top:4px;bottom:auto;right:4px;padding:3px 9px;font-size:11px;min-height:0}#acCar .arr{top:auto;bottom:4px;transform:none}.apq{gap:6px}.apq>span{display:none}.apc{min-width:48px;min-height:34px;padding:3px 7px}.apc span{display:none}.acbrand{font-size:11.5px}}
+@media (max-width:900px) and (min-height:521px){.stp{width:clamp(84px,15vw,130px);text-align:center}.shdr h2{font-size:20px;white-space:nowrap}}
+/* Toxunma ölçüləri (telefon/planşet) */
+@media (pointer:coarse){.fc,.pkChips .pc,.apc{min-height:44px}.fc{display:inline-flex;align-items:center}.back{min-width:44px;min-height:44px}}
+/* ===== Uçuş HUD ===== */
+.glass{background:rgba(6,17,42,.62);border:1px solid rgba(120,175,255,.16)}
+#topbar{background:linear-gradient(180deg,rgba(6,17,42,.82),rgba(6,17,42,.55));border-bottom:1px solid rgba(42,212,240,.18)}
+#topbar .ic{color:#fff}.tbtn{border-radius:8px;border:1px solid rgba(120,175,255,.18);background:rgba(14,32,66,.7);transition:background .15s}
+.tbtn:hover{background:rgba(31,123,255,.35)}
+#pfd,#nd{border:1px solid rgba(42,212,240,.22);box-shadow:0 6px 24px rgba(0,0,0,.35)}
+#tip{background:rgba(6,17,42,.72);border:1px solid rgba(120,175,255,.16);border-left:3px solid var(--ui-cyan)}
+#gearBtn,#flapBtn,#sbBtn,#brake{border-radius:10px;border-color:rgba(120,175,255,.25)}
+#gearBtn,#flapBtn,#sbBtn{background:rgba(6,17,42,.62)}
+#joy{background:rgba(6,17,42,.38);border-color:rgba(42,212,240,.28)}#thr{background:rgba(6,17,42,.45);border-color:rgba(42,212,240,.28)}
+#tko{background:linear-gradient(100deg,var(--ui-blue),#1593e6);color:#fff;border-radius:12px;box-shadow:0 10px 30px rgba(31,123,255,.45)}
+</style>
 </head>
 <body class="inMenu spl">
 <div id="topbar" class="glass">
@@ -379,8 +434,9 @@ body.spl #menu .scr,body.spl .ver,body.spl #heroCap{visibility:hidden}
       <div class="pnm"><b id="pName">Pilot</b><span id="pSub">Guest pilot</span></div>
       <div class="pcash"><svg class="ico f"><use href="#i-coin"/></svg><b id="pCash">$0</b></div>
     </div>
-    <div class="tagl"><h1>Bakı <i>⇄</i> Gəncə</h1><p id="pLine">Earn money on every flight and unlock bigger aircraft.</p></div>
+    <div class="tagl"><h1>Fly <i>Azerbaijan</i></h1><p id="pLine">Earn money on every flight and unlock bigger aircraft.</p></div>
     <button class="flyb" onclick="mGo('type')"><span class="fi"><svg class="ico f"><use href="#i-plane"/></svg></span><div><b>FLY NOW</b><span id="flySub">Start a new flight</span></div><svg class="ico ar"><use href="#i-next"/></svg></button>
+    <button class="qsb" id="qsBtn" onclick="quickStart()"><svg class="ico f"><use href="#i-play"/></svg><b>Quick start</b><span id="qsSub"></span></button>
     <div class="mtiles">
       <button class="mt" onclick="mGo('hangar')"><svg class="ico"><use href="#i-hangar"/></svg><b>Hangar</b><span id="tHang">1 / 3 aircraft</span></button>
       <button class="mt" onclick="mGo('set')"><svg class="ico"><use href="#i-gear"/></svg><b>Settings</b><span>Graphics · language · sound</span></button>
@@ -411,9 +467,12 @@ body.spl #menu .scr,body.spl .ver,body.spl #heroCap{visibility:hidden}
         <div class="aprow"><div>
           <div class="lab"><svg class="ico"><use href="#i-dep"/></svg>Departure Airport</div>
           <div class="apf"><svg class="ico"><use href="#i-search"/></svg><span id="depTxt"></span><svg class="ico x"><use href="#i-x"/></svg><select id="selDep"></select></div>
+          <div class="apinfo" id="depInfo"></div>
           <div class="lab"><svg class="ico"><use href="#i-arr"/></svg>Arrival Airport <small>(Optional)</small></div>
           <div class="apf"><svg class="ico"><use href="#i-search"/></svg><span id="arrTxt"></span><svg class="ico x"><use href="#i-x"/></svg><select id="selArr"></select></div>
+          <div class="apinfo" id="arrInfo"></div>
         </div><div class="swap" onclick="apSwap()"><svg class="ico"><use href="#i-swap"/></svg></div></div>
+        <div class="apq"><span>Airports</span><div id="apChips"></div></div>
         <div class="map"><canvas id="mapCv"></canvas></div>
       </div>
       <div class="pane" style="flex:1">
@@ -421,6 +480,7 @@ body.spl #menu .scr,body.spl .ver,body.spl #heroCap{visibility:hidden}
         <div class="car" id="acCar"><img id="acImg" alt=""><button class="v360b" id="acV360" onclick="event.stopPropagation();v360Open(sel.ac)" aria-label="360°">360°</button><div class="ld" id="acLd">Loading model…</div>
           <div class="arr l" onclick="acStep(-1)"><svg class="ico"><use href="#i-l"/></svg></div><div class="arr r" onclick="acStep(1)"><svg class="ico"><use href="#i-r"/></svg></div><div class="dots" id="acDots"></div></div>
         <div class="acn"><span id="acName"></span><span class="badge" id="acBadge"></span><span class="badge" id="acFam"></span></div>
+        <div class="acbrand"><img src="assets/livery/emblem.png" alt="" width="22" height="22"><span id="acAir">Caspian Air</span><span class="acst" id="acSt"></span></div>
         <div class="stats" id="acStats"></div>
         <div class="note" id="acNote"></div>
       </div>
@@ -445,6 +505,10 @@ body.spl #menu .scr,body.spl .ver,body.spl #heroCap{visibility:hidden}
         <div class="fld"><span id="rwyTxt"></span><svg class="ico chev"><use href="#i-chev"/></svg><select id="selRwy"></select></div></div>
       <div class="tile"><h4><svg class="ico"><use href="#i-plan"/></svg>Flight plan</h4>
         <div class="fld"><span id="planTxt"></span><svg class="ico chev"><use href="#i-chev"/></svg><select id="selPlan"></select></div></div>
+      <div class="tile"><h4><svg class="ico"><use href="#i-cam"/></svg>Camera</h4>
+        <div class="fld"><span id="camTxt"></span><svg class="ico chev"><use href="#i-chev"/></svg><select id="selCam"><option value="0">Chase</option><option value="1">Cockpit</option><option value="2">Pilot</option></select></div></div>
+      <div class="tile"><h4><svg class="ico"><use href="#i-layers"/></svg>Graphics quality</h4>
+        <div class="fld"><span id="gfxTxt"></span><svg class="ico chev"><use href="#i-chev"/></svg><select id="selGfx"><option value="low">Low</option><option value="med">Medium</option><option value="high">High</option><option value="ultra">Ultra</option></select></div></div>
     </div></div>
     <div class="sftr"><button class="pbtn" onclick="mGo('s3')">Next <svg class="ico"><use href="#i-next"/></svg></button></div>
   </section>
@@ -471,6 +535,9 @@ body.spl #menu .scr,body.spl .ver,body.spl #heroCap{visibility:hidden}
       <div class="setr"><svg class="ico"><use href="#i-layers"/></svg><div><b>Graphics</b><small>Quality and draw distance</small></div><div class="fchips setGfx"><span class="fc" data-v="low">Low</span><span class="fc" data-v="med">Medium</span><span class="fc" data-v="high">High</span><span class="fc" data-v="ultra">Ultra</span></div></div>
       <div class="setr"><svg class="ico"><use href="#i-globe"/></svg><div><b>Language</b><small>Interface language</small></div><div class="fchips setLang"><span class="fc" data-v="en">EN</span><span class="fc" data-v="tr">TR</span><span class="fc" data-v="ru">RU</span></div></div>
       <div class="setr"><svg class="ico"><use href="#i-sound"/></svg><div><b>Sound</b><small>Engines, cabin announcements, GPWS</small></div><div class="fchips" id="setSnd"><span class="fc" data-v="1">On</span><span class="fc" data-v="0">Off</span></div></div>
+      <div class="setr"><svg class="ico"><use href="#i-sound"/></svg><div><b>Volume</b><small>Master volume</small></div><div class="fchips" id="setVol"><span class="fc" data-v="0.25">25%</span><span class="fc" data-v="0.5">50%</span><span class="fc" data-v="0.75">75%</span><span class="fc" data-v="1">100%</span></div></div>
+      <div class="setr"><svg class="ico f"><use href="#i-plane"/></svg><div><b>Stick sensitivity</b><small>Joystick and arrow keys</small></div><div class="fchips" id="setSens"><span class="fc" data-v="0.7">Low</span><span class="fc" data-v="1">Normal</span><span class="fc" data-v="1.3">High</span></div></div>
+      <div class="setr"><svg class="ico f"><use href="#i-plane"/></svg><div><b>Invert pitch</b><small>Swap up and down</small></div><div class="fchips" id="setInv"><span class="fc" data-v="0">Off</span><span class="fc" data-v="1">On</span></div></div>
       <div class="setr"><svg class="ico"><use href="#i-cam"/></svg><div><b>Start camera</b><small>Change in flight with the 📷 button</small></div><div class="fchips" id="setCam"><span class="fc" data-v="0">Chase</span><span class="fc" data-v="1">Cockpit</span><span class="fc" data-v="2">Pilot</span></div></div>
       <div class="setr"><svg class="ico f"><use href="#i-plane"/></svg><div><b>Controls</b><div class="howto">From a gate press <b>PUSHBACK</b>; the aircraft taxis to the runway. Press <b>TAKEOFF</b>: the autopilot (<b>AP</b>) climbs to cruise altitude (7000 ft or higher over mountains) and follows the route, <b>⏩</b> speeds up time. On approach fly through the green rings and touch down gently.<br>Keyboard: arrows, W/S throttle, B brake, C camera, A autopilot, T time, Space = PUSHBACK/TAKEOFF.</div></div></div>
     </div></div>
@@ -646,12 +713,22 @@ function renderS1(){
   const r=curRoute();
   const aps=Object.keys(AIRPORTS);fillSel($('selDep'),aps.map(k=>[k,apLabel(k)]),sel.ap);fillSel($('selArr'),aps.filter(k=>k!==sel.ap).map(k=>[k,apLabel(k)]),r.to);
   $('depTxt').textContent=apLabel(sel.ap);$('arrTxt').textContent=apLabel(r.to);
+  $('depInfo').innerHTML=apInfo(sel.ap);$('arrInfo').innerHTML=apInfo(r.to);
+  $('apChips').innerHTML=aps.map(k=>`<button class="apc ${k===sel.ap?'dep':k===r.to?'arr':''}" data-k="${k}" title="${apLabel(k)}"><b>${k}</b><span>${(AP_EN[k]||AIRPORTS[k].city).split(" ")[0]}</span></button>`).join('');
+  $('apChips').querySelectorAll('.apc').forEach(b=>b.onclick=()=>{const k=b.dataset.k;if(k===sel.ap)return;if(k===curRoute().to){apSwap();return}$('selArr').value=k;
+    const o=[...$('selArr').options].find(o=>o.value===k);if(o){$('selArr').dispatchEvent(new Event('change'))}else{sel.to=k;renderS1()}});
   const l=Object.keys(AIRCRAFT),i=l.indexOf(sel.ac),A=AIRCRAFT[sel.ac],I=AC_INFO[sel.ac];
   $('acDots').innerHTML=l.map((k,j)=>`<i class="${j===i?'on':''}"></i>`).join('');
   $('acName').textContent=A.name;$('acBadge').textContent=A.key;$('acFam').textContent=famLbl(I);
   $('acStats').innerHTML=acStats(A,I);
+  $('acAir').textContent=A.cargo?'Caspian Air Cargo':'Caspian Air';
+  {const own=acOwned(sel.ac),use=acUsable(sel.ac),e=$('acSt');e.className='acst '+(own?'ok':use?'ff':'lk');e.textContent=own?'✓ Selected · Owned':use?'✓ Selected · Free Flight':'Locked · '+fmt$(ECON.price[sel.ac]||0)}
   $('acNote').textContent=(AIRPORTS[sel.ap].stands||[]).some(s=>standOk(s,A.key))?'':'No '+A.key+' stand here: the flight starts on the runway.';
   heroSetAc(sel.ac);showSnap();drawMap();acctS1()}
+// Aeroport məlumat kartı: ICAO/IATA, zolaqlar (uzunluq), hündürlük, stendlər
+function apInfo(k){const A=AIRPORTS[k];if(!A)return '';const rw=Object.keys(A.rw||{}),ln=A.len?Math.round(A.len/10)*10:0,ns=(A.stands||[]).length;
+  return `<span><b>${A.icao||''}</b> · ${A.code}</span><span>RWY ${rw.join(' / ')}${ln?' · '+ln.toLocaleString('en')+' m':''}</span><span>Elev ${Math.round(A.elev||0)} m</span>${ns?`<span>${ns} stands</span>`:''}`}
+function quickStart(){if(!acUsable(sel.ac)){mGo('hangar');return}try{renderS2()}catch(e){}startGame()}
 function acStats(A,I){return `<span><svg class="ico"><use href="#i-users"/></svg>${A.cargo?A.cargo+' t':A.pax}</span><span><svg class="ico"><use href="#i-range"/></svg>${I.range.toLocaleString('en')} km</span><span><svg class="ico"><use href="#i-speed"/></svg>${I.spd} km/h</span>`}
 function apSwap(){const r=curRoute();sel.ap=r.to;sel.to=r.from;sel.gate='rw';sel.rwy=null;applyType();renderS1()}
 $('selDep').onchange=e=>{if(sel.ap!==e.target.value){if(e.target.value===sel.to)sel.to=sel.ap;sel.ap=e.target.value;sel.gate='rw';sel.rwy=null;applyType()}renderS1()};
@@ -705,13 +782,18 @@ function renderS2(){
   fillSel($('selPlan'),[[r.from+r.to,`${r.from} → ${r.to}`]],r.from+r.to);$('planTxt').textContent=`${r.from} → ${r.to}`;
   $('selTod').value=todKey;$('todTxt').textContent=$('selTod').selectedOptions[0].textContent;
   $('selWx').value=sel.wx;$('wxTxt').textContent=$('selWx').selectedOptions[0].textContent;
-  $('selTr').value=sel.traffic;$('trTxt').textContent=$('selTr').selectedOptions[0].textContent}
+  $('selTr').value=sel.traffic;$('trTxt').textContent=$('selTr').selectedOptions[0].textContent;
+  $('selCam').value=String(sel.cam);$('camTxt').textContent=$('selCam').selectedOptions[0].textContent;
+  if(typeof GFXQ!=='undefined'&&GFXQ){$('selGfx').value=GFXQ.q;$('gfxTxt').textContent=$('selGfx').selectedOptions[0].textContent}}
 $('selGate').onchange=e=>{sel.gate=e.target.value;renderS2()};$('selRwy').onchange=e=>{sel.rwy=e.target.value;renderS2()};
+$('selCam').onchange=e=>{sel.cam=+e.target.value;lsSet('ucusCam',sel.cam);renderS2()};
+$('selGfx').onchange=e=>{try{localStorage.setItem('fsGfxU','1')}catch(_){}if(typeof gfxSet==='function')gfxSet(e.target.value);renderS2()};
 $('selTod').onchange=e=>{todKey=e.target.value;renderS2()};$('selWx').onchange=e=>{sel.wx=e.target.value;renderS2()};$('selTr').onchange=e=>{sel.traffic=e.target.value;renderS2()};
 // Review
 function renderS3(){renderS2();const A=AIRPORTS[sel.ap],r=curRoute(),AC=AIRCRAFT[sel.ac];
   $('ovName').innerHTML=`${AC.name}<span class="badge">${AC.key}</span>`;
-  const rows=[['Flight type',TYPE_EN[sel.type]],['Departure',apLabel(r.from)],['Arrival',apLabel(r.to)],['Aircraft',AC.name],['Start position',$('gateTxt').textContent],['Runway',sel.rwy],['Time of day',$('todTxt').textContent],['Weather',$('wxTxt').textContent],['Traffic',$('trTxt').textContent],['Camera',['Chase','Cockpit','Pilot'][sel.cam]]];
+  const rows=[['Flight type',TYPE_EN[sel.type]],['Departure',apLabel(r.from)],['Arrival',apLabel(r.to)],['Aircraft',AC.name],['Start position',$('gateTxt').textContent],['Runway',sel.rwy],['Time of day',$('todTxt').textContent],['Weather',$('wxTxt').textContent],['Traffic',$('trTxt').textContent],['Camera',['Chase','Cockpit','Pilot'][sel.cam]],['Graphics',$('gfxTxt').textContent||'—']];
+  {const a=AIRPORTS[r.from],b=AIRPORTS[r.to];if(a&&b&&a!==b){const km=Math.hypot(a.cx-b.cx,a.cz-b.cz)/1000,min=Math.round(km/(AC_INFO[sel.ac].spd*0.8)*60+12);rows.splice(3,0,['Distance',Math.round(km)+' km · ~'+min+' min'])}}
   $('rvList').innerHTML=rows.map(([k,v])=>`<div><span>${k}</span><b>${v}</b></div>`).join('');heroSetAc(sel.ac);showSnap()}
 // Hangar
 function renderHangar(){const cash=ACCT.d?ACCT.d.cash:0;$('hgrid').innerHTML=Object.keys(AIRCRAFT).map(k=>{const A=AIRCRAFT[k],I=AC_INFO[k],own=acOwned(k),use=acUsable(k),p=ECON.price[k]||0;
@@ -723,15 +805,20 @@ function renderHangar(){const cash=ACCT.d?ACCT.d.cash:0;$('hgrid').innerHTML=Obj
     if(e.target.closest('[data-v360]')){v360Open(c.dataset.k);return}
     if(!acUsable(c.dataset.k))return;sel.ac=c.dataset.k;applyType();acctUI();mGo(hangBack)});
   acctUI();Object.keys(AIRCRAFT).forEach(k=>{if(!HERO.snaps[k])heroQueue(k)})}
-function renderSet(){document.querySelectorAll('#setSnd .fc').forEach(c=>{c.classList.toggle('on',(c.dataset.v==='1')===SND.on);c.onclick=()=>{if((c.dataset.v==='1')!==SND.on)sndBtn.onclick();renderSet()}});
+function renderSet(){
+  document.querySelectorAll('#setVol .fc').forEach(c=>{c.classList.toggle('on',Math.abs(+c.dataset.v-CTL.vol)<0.01);c.onclick=()=>{CTL.vol=+c.dataset.v;lsSet('fsVol',CTL.vol);if(SND.master)SND.master.gain.value=0.9*CTL.vol;renderSet()}});
+  document.querySelectorAll('#setSens .fc').forEach(c=>{c.classList.toggle('on',Math.abs(+c.dataset.v-CTL.s)<0.01);c.onclick=()=>{CTL.s=+c.dataset.v;lsSet('fsSens',CTL.s);renderSet()}});
+  document.querySelectorAll('#setInv .fc').forEach(c=>{c.classList.toggle('on',(c.dataset.v==='1')===CTL.inv);c.onclick=()=>{CTL.inv=c.dataset.v==='1';lsSet('fsInv',CTL.inv?1:0);renderSet()}});document.querySelectorAll('#setSnd .fc').forEach(c=>{c.classList.toggle('on',(c.dataset.v==='1')===SND.on);c.onclick=()=>{if((c.dataset.v==='1')!==SND.on)sndBtn.onclick();renderSet()}});
   document.querySelectorAll('#setCam .fc').forEach(c=>{c.classList.toggle('on',+c.dataset.v===sel.cam);c.onclick=()=>{sel.cam=+c.dataset.v;lsSet('ucusCam',sel.cam);renderSet()}})}
 sel.cam=+(lsGet('ucusCam')||0)||0;
-addEventListener('popstate',()=>{if(V360.on){v360Close(true);return}if(running||starting){if(!starting)showMenu();return}const up={type:'home',s1:'type',s2:'s1',s3:'s2',hangar:hangBack,set:'home'}[mScr];if(up)mGo(up,true);if($('credits').style.display==='flex')showCredits(false)});
+// İdarəetmə/səs ayarları (yadda saxlanır): həcm, joystik həssaslığı, pitch inversiyası — fizika dəyişmir, yalnız giriş miqyası
+const CTL={vol:+(lsGet('fsVol')||1)||1,s:+(lsGet('fsSens')||1)||1,inv:lsGet('fsInv')==='1'};
+addEventListener('popstate',()=>{if(V360.skipPop){V360.skipPop=false;return}if(V360.on){v360Close(true);return}if(running||starting){if(!starting)showMenu();return}const up={type:'home',s1:'type',s2:'s1',s3:'s2',hangar:hangBack,set:'home'}[mScr];if(up)mGo(up,true);if($('credits').style.display==='flex')showCredits(false)});
 function renderMenu(){const f={type:renderType,s1:renderS1,s2:renderS2,s3:renderS3,hangar:renderHangar}[mScr];if(f)f()}
 function showCredits(v){$('credits').style.display=v?'flex':'none'}
 // ---- Menyu arxa planı: gün batımında bulud dənizi üzərində qanad (canlı 3D) ----
 // Təyyarə şəkilləri əvvəlcədən render olunub (assets/menu) → dərhal görünür, telefonda canlı snapshot lazım deyil
-const HERO={snaps:Object.fromEntries(Object.keys(AIRCRAFT).map(k=>[k,'assets/menu/ac_'+k+'.jpg'])),queue:Object.keys(AIRCRAFT)};
+const HERO={snaps:Object.fromEntries(Object.keys(AIRCRAFT).map(k=>[k,'assets/menu/ac_'+k+'.jpg?v=3'])),queue:Object.keys(AIRCRAFT)};
 function heroQueue(k){if(!HERO.queue.includes(k))HERO.queue.push(k)}
 function heroInit(){
   const s=new THREE.Scene(),H=HERO;H.s=s;
@@ -853,7 +940,7 @@ function v360Open(k){v360Init();const V=V360,A=AIRCRAFT[k];V.key=k;V.on=true;V.y
     const L=Math.max(A.L,A.S),d=V.dl;d.position.set(-L*0.8,L*1.4,-L*0.6);d.target.position.set(0,0,0);const sc=d.shadow.camera;sc.left=sc.bottom=-L*0.65;sc.right=sc.top=L*0.65;sc.near=1;sc.far=L*4;sc.updateProjectionMatrix();
     renderer.shadowMap.needsUpdate=true}).catch(()=>{$('v360Ld').textContent='Model yüklənmədi'})}
 function v360Close(fromPop){const V=V360;if(!V.on)return;V.on=false;$('v360').style.display='none';document.body.classList.remove('v360on');if(V.ac){V.s.remove(V.ac);V.ac=null}
-  if(!fromPop)try{if(history.state&&history.state.v360)history.back()}catch(e){}}
+  if(!fromPop)try{if(history.state&&history.state.v360){V.skipPop=true;history.back()}}catch(e){}}
 function v360Render(t){const V=V360,dt=Math.min(0.05,(t-(V.lt||t))/1000);V.lt=t;V.idle+=dt;
   const A=AIRCRAFT[V.key],L=Math.max(A.L,A.S*0.9),c=V.cam,W=innerWidth,H=innerHeight;
   if(V.idle>2.5)V.yaw+=dt*0.18;                               // toxunulmayanda yavaş fırlanır
@@ -1966,7 +2053,7 @@ function mulberry(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a
 const input={x:0,y:0,thr:0,brake:false};
 const joy=document.getElementById('joy'),knob=document.getElementById('knob');
 let jid=null;
-function centerKnob(){const r=joy.getBoundingClientRect(),k=knob.offsetWidth;knob.style.left=(r.width/2-k/2-1)+'px';knob.style.top=(r.height/2-k/2-1)+'px'}
+function centerKnob(){knob.style.left=knob.style.top=''}   // mərkəz CSS-dədir (menyu açıq olanda ölçü 0 idi)
 centerKnob();addEventListener('resize',centerKnob);
 joy.addEventListener('pointerdown',e=>{jid=e.pointerId;joy.setPointerCapture(jid);moveJoy(e)});
 joy.addEventListener('pointermove',e=>{if(e.pointerId===jid)moveJoy(e)});
@@ -2016,7 +2103,7 @@ function sndInit(){
     const mk=(sec,brown)=>{const n=Math.floor(C.sampleRate*sec),b=C.createBuffer(1,n,C.sampleRate),d=b.getChannelData(0);let l=0;
       for(let i=0;i<n;i++){const w=Math.random()*2-1;if(brown){l=(l+0.02*w)/1.02;d[i]=l*3.5}else d[i]=w}return b};
     SND.white=mk(2,false);SND.brown=mk(4,true);
-    const master=C.createGain();master.gain.value=0.9;master.connect(C.destination);
+    const master=C.createGain();master.gain.value=0.9*(typeof CTL!=='undefined'?CTL.vol:1);master.connect(C.destination);
     const cabin=C.createBiquadFilter();cabin.type='lowpass';cabin.frequency.value=18000;cabin.connect(master);
     const loop=buf=>{const s=C.createBufferSource();s.buffer=buf;s.loop=true;s.start();return s};
     const flt=(type,f,q)=>{const x=C.createBiquadFilter();x.type=type;x.frequency.value=f;if(q)x.Q.value=q;return x};
@@ -2377,6 +2464,7 @@ function step(dt){
   if(st.taxi){taxiStep(dt);if(!st.done)annStep(dt,0,false,false);return}
   let ix=input.x,iy=input.y;
   if(keys['arrowleft'])ix=-1;if(keys['arrowright'])ix=1;if(keys['arrowup'])iy=1;if(keys['arrowdown'])iy=-1;
+  if(CTL.s!==1||CTL.inv){ix=clamp(ix*CTL.s,-1,1);iy=clamp(iy*CTL.s*(CTL.inv?-1:1),-1,1)}
   const brake=input.brake||keys['b'];
   const gH=groundH(st.x,st.z),agl=st.y-gH;
   const nav=navInfo();

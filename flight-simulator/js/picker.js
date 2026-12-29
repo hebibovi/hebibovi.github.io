@@ -33,7 +33,7 @@
     [...sel.options].forEach(o=>{const b=document.createElement('div');b.className='pc'+(o.value===sel.value?' on':'');
       const t=o.textContent,m=t.match(/^(\d\d:\d\d) · (.+)$/);if(m){b.textContent=m[2];const s=document.createElement('small');s.textContent=m[1];b.appendChild(s)}else b.textContent=t;
       b.onclick=()=>pick(sel,o.value);c.appendChild(b)})}
-  const CHIP_IDS=new Set(['selTod','selWx','selTr']);
+  const CHIP_IDS=new Set(['selTod','selWx','selTr','selCam','selGfx']);
   function syncAll(){document.querySelectorAll('.fld select,.apf select').forEach(sel=>{const f=sel.parentElement;
     if(CHIP_IDS.has(sel.id)&&sel.options.length&&sel.options.length<=4)chips(f,sel);
     if(!f._pk){f._pk=1;f.addEventListener('click',e=>{if(e.target.closest('.x'))return;e.preventDefault();open(f,sel)})}})}
