@@ -11,6 +11,7 @@ exec(open(os.path.join(os.path.dirname(__file__), 'build_city.py')).read().split
 CLS = {'motorway': 0, 'trunk': 1, 'primary': 2, 'secondary': 3, 'tertiary': 4, 'residential': 5, 'unclassified': 6, 'living_street': 7, 'pedestrian': 7}
 SKIP = [(40.4675, 50.0467, 2600), (40.7377, 46.3176, 2200), (39.1881, 45.4572, 2000), (38.7587, 48.8063, 1800), (40.8087, 47.7252, 1800), (41.5620, 46.6672, 1800)]   # aeroport əraziləri (apron/zolaqlar üstünə düşməsin)
 R = json.load(open(os.path.join(src, 'city_roads.json')))
+if INTL: R = {INTL: R[INTL]}
 ONLY = set(os.environ.get('CITIES', '').split(',')) - {''}
 for city, rows in R.items():
     if ONLY and city not in ONLY: continue
@@ -19,7 +20,8 @@ for city, rows in R.items():
     roads = []
     for r in rows:
         pts = [ll2w(lat, lon) for lon, lat in r['p']]
-        if any(math.hypot(x - s[0][0], z - s[0][1]) < s[1] for x, z in pts for s in sk): continue
+        if INTL and (len(pts) < 2 or ROAD_X.intersects(LineString(pts))): continue
+        if not INTL and any(math.hypot(x - s[0][0], z - s[0][1]) < s[1] for x, z in pts for s in sk): continue
         ls = LineString(pts).simplify(1.2)
         q = list(ls.coords)
         if len(q) < 2 or ls.length < 8: continue

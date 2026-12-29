@@ -149,6 +149,21 @@ Bakı|Baku|Bakü|Баку
 Gəncə|Ganja|Gence|Гянджа
 Bakıya|to Baku|Bakü'ye|в Баку
 Gəncəyə|to Ganja|Gence'ye|в Гянджу
+İstanbul|Istanbul|İstanbul|Стамбул
+Trabzon|Trabzon|Trabzon|Трабзон
+Tbilisi|Tbilisi|Tiflis|Тбилиси
+Moskva|Moscow|Moskova|Москва
+Tivat|Tivat|Tivat|Тиват
+Praqa|Prague|Prag|Прага
+Roma|Rome|Roma|Рим
+İstanbula|to Istanbul|İstanbul'a|в Стамбул
+Trabzona|to Trabzon|Trabzon'a|в Трабзон
+Tbilisiyə|to Tbilisi|Tiflis'e|в Тбилиси
+Moskvaya|to Moscow|Moskova'ya|в Москву
+Tivata|to Tivat|Tivat'a|в Тиват
+Praqaya|to Prague|Prag'a|в Прагу
+Romaya|to Rome|Roma'ya|в Рим
+Kruiz · # km · * → *|Cruise · # km · {1} → {2}|Seyir · # km · {1} → {2}|Крейсер · # км · {1} → {2}
 Bakı · Heydər Əliyev|Baku · Heydar Aliyev|Bakü · Haydar Aliyev|Баку · Гейдар Алиев
 Səhər|Morning|Sabah|Утро
 Gündüz|Day|Gündüz|День

@@ -285,8 +285,8 @@ function ckPFD(){const o=CKP.pfd,x=o.x;x.setTransform(CKS,0,0,CKS,0,0);x.fillSty
   o.t.needsUpdate=true}
 function ckND(){const o=CKP.nd,x=o.x;x.setTransform(CKS,0,0,CKS,0,0);x.fillStyle='#000';x.fillRect(0,0,512,512);
   const hdg=((-st.yaw*180/Math.PI)%360+360)%360,cx=256,cy=420,R=330,c=Math.cos(st.yaw),s=Math.sin(st.yaw),kt=st.spd*1.944;
-  const iaf={x:ARR.tx-ARR.ux*IAFD,z:ARR.tz-ARR.uz*IAFD},wps=[{n:DEP.ap.code,x:DEP.tx,z:DEP.tz},{n:'IAF',x:iaf.x,z:iaf.z},{n:ARR.ap.code,x:ARR.tx,z:ARR.tz}];
-  const dA=Math.hypot(ARR.tx-st.x,ARR.tz-st.z),nx=dA>IAFD*1.15?wps[1]:wps[2],dN=Math.hypot(nx.x-st.x,nx.z-st.z)/1852;
+  const FD=ARR.iafd,iaf={x:ARR.tx-ARR.ux*FD,z:ARR.tz-ARR.uz*FD},via=(st.wp||[]).map((w,i)=>({n:'WP'+(i+1),x:w.x,z:w.z})),nv=via.length,wps=[{n:DEP.ap.code,x:DEP.tx,z:DEP.tz},...via,{n:'IAF',x:iaf.x,z:iaf.z},{n:ARR.ap.code,x:ARR.tx,z:ARR.tz}];
+  const dA=Math.hypot(ARR.tx-st.x,ARR.tz-st.z),nx=nv?wps[1]:dA>FD*1.15?wps[1]:wps[2],dN=Math.hypot(nx.x-st.x,nx.z-st.z)/1852;
   const rng=[10,20,40,80,160,320].find(r=>r>=dN*1.1)||320,k=R/(rng*1852);
   const P=p=>{const dx=p.x-st.x,dz=p.z-st.z;return [cx+(dx*c-dz*s)*k,cy-(-dx*s-dz*c)*k]};
   x.save();x.beginPath();x.rect(0,40,512,472);x.clip();
@@ -353,7 +353,7 @@ function drawCkScreens(){
     CKP.fcu.t.needsUpdate=true}
   // MCDU
   {const x=CKP.mcdu.x;x.fillStyle='#000';x.fillRect(0,0,256,192);x.font='bold 15px monospace';x.textAlign='center';x.fillStyle=CKC.w;x.fillText(st.air?'PROG':'INIT',128,18);x.textAlign='left';
-    const L=[['CO RTE',DEP.ap.code+ARR.ap.code+'01'],['FLT NBR','CSP123'],['CRZ FL','FL070'],['COST INDEX','30'],['TROPO','36090']];
+    const L=[['CO RTE',DEP.ap.code+ARR.ap.code+'01'],['FLT NBR','CSP123'],['CRZ FL','FL'+String(Math.round(crzFt()/100)).padStart(3,'0')],['COST INDEX','30'],['TROPO','36090']];
     L.forEach(([a,b],i)=>{x.fillStyle=CKC.w;x.font='12px monospace';x.fillText(a,8,40+i*30);x.fillStyle=CKC.c;x.font='bold 15px monospace';x.fillText(b,8,55+i*30)});CKP.mcdu.t.needsUpdate=true}
 }
 let ckPfdT=0;

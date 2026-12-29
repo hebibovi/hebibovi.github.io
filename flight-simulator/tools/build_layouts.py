@@ -42,6 +42,28 @@ AIRPORTS = {
     'UBBY': dict(name='Zaqatala', city='Zaqatala', elev=382,
                  runway=dict(id='15/33', width=45, ends={'15': (41.5713316, 46.6623181), '33': (41.5527451, 46.6720685)}),
                  default_departure='15', max_code='F', limits={'F': 1, 'E': 1, 'C': 4}, focus=(41.56263, 46.66483), gate_groups=[]),
+    # ---- Beynəlxalq aeroportlar (auto_gates: hər real gate nöqtəsi üçün ən yaxın terminal fasadına perpendikulyar) ----
+    'LTFM': dict(name='İstanbul', city='İstanbul', elev=99, auto_gates=True,
+                 runway=dict(id='17L/35R', width=60, ends={'17L': (41.2988196, 28.727016), '35R': (41.261944, 28.727735)}),
+                 default_departure='35R', max_code='F', limits={'F': 5, 'E': 14, 'C': 22}, remote={'F': 1, 'E': 1, 'C': 4}, focus=(41.2611, 28.7370), gate_groups=[]),
+    'LTCG': dict(name='Trabzon', city='Trabzon', elev=32,
+                 runway=dict(id='11/29', width=45, ends={'11': (40.9995596, 39.7751436), '29': (40.9905549, 39.8041742)}),
+                 default_departure='11', max_code='E', limits={'E': 2, 'C': 6}, focus=(40.9948, 39.7822), gate_groups=[]),
+    'UGTB': dict(name='Tbilisi · Şota Rustaveli', city='Tbilisi', elev=495, auto_gates=True,
+                 runway=dict(id='13R/31L', width=45, ends={'13R': (41.6780596, 44.9398557), '31L': (41.6582654, 44.964827)}),
+                 default_departure='13R', max_code='F', limits={'F': 1, 'E': 3, 'C': 10}, focus=(41.6725, 44.9590), gate_groups=[]),
+    'UUEE': dict(name='Moskva · Şeremetyevo', city='Moskva', elev=190, auto_gates=True,
+                 runway=dict(id='06R/24L', width=60, ends={'06R': (55.9671601, 37.3866493), '24L': (55.9757022, 37.4437267)}),
+                 default_departure='24L', max_code='F', limits={'F': 3, 'E': 10, 'C': 20}, remote={'F': 1, 'E': 1, 'C': 4}, gate_r=1300, focus=(55.9645, 37.4090), gate_groups=[]),
+    'LYTV': dict(name='Tivat', city='Tivat', elev=6,
+                 runway=dict(id='14/32', width=45, ends={'14': (42.4131015, 18.7133415), '32': (42.3962406, 18.7332096)}),
+                 default_departure='32', max_code='E', rwy_buf=75, limits={'E': 1, 'C': 6}, focus=(42.4117, 18.7182), gate_groups=[]),
+    'LKPR': dict(name='Praqa · Vatslav Havel', city='Praqa', elev=380, auto_gates=True,
+                 runway=dict(id='06/24', width=45, ends={'06': (50.10183, 14.2262884), '24': (50.1159554, 14.2733972)}),
+                 default_departure='24', max_code='F', limits={'F': 2, 'E': 6, 'C': 22}, remote={'F': 1, 'E': 1, 'C': 4}, focus=(50.1070, 14.2670), gate_groups=[]),
+    'LIRF': dict(name='Roma · Fiumiçino', city='Roma', elev=4, auto_gates=True,
+                 runway=dict(id='16R/34L', width=60, ends={'16R': (41.8155228, 12.2263624), '34L': (41.7820135, 12.2404062)}),
+                 default_departure='34L', max_code='F', limits={'F': 3, 'E': 10, 'C': 20}, remote={'F': 1, 'E': 1, 'C': 4}, focus=(41.7965, 12.2470), gate_groups=[]),
 }
 # ONLY=UBBN,UBBL ilə yalnız seçilmiş aeroportlar qurulur (UBBG-dəki əl ilə əlavə olunmuş S9 itməsin deyə)
 if os.environ.get('ONLY'): AIRPORTS = {k: v for k, v in AIRPORTS.items() if k in os.environ['ONLY'].split(',')}
@@ -61,22 +83,34 @@ def run(icao, cfg):
         if g['type'] == 'MultiPolygon': return unary_union([Polygon([P(*c) for c in p[0]]) for p in g['coordinates']])
         raise ValueError(g['type'])
 
-    aprons = [proj(f['geometry']) for f in feats if f['class'] == 'apron']
+    aprons = [proj(f['geometry']).buffer(0) for f in feats if f['class'] == 'apron']
     apron = unary_union(aprons).buffer(0)
-    taxi = [(proj(f['geometry']), f['source_tags']) for f in feats if f['class'] == 'taxiway']
+    taxi = [(proj(f['geometry']), f['source_tags']) for f in feats if f['class'] in ('taxiway', 'taxilane') and f['geometry']['type'] == 'LineString']
     rw_lines = [proj(f['geometry']) for f in feats if f['class'] == 'runway']
     gates = {f['source_tags'].get('ref'): proj(f['geometry']) for f in feats if f['class'] == 'airport_gate'}
+    def clean(g):   # auto_gates: terminal konturundakı nazik "barmaqlar" (OSM telekörpüləri) silinir — körpünü oyun özü qurur
+        if not cfg.get('auto_gates') or g.area < 3000: return g
+        q = g.buffer(-4.5, join_style=2).buffer(4.5, join_style=2)
+        if q.geom_type == 'MultiPolygon': q = max(q.geoms, key=lambda x: x.area)
+        return q if q.geom_type == 'Polygon' and q.area > g.area * .7 else g
+    def finger(g):   # OSM-də ayrıca çəkilmiş telekörpülər (nazik uzun kontur)
+        if not cfg.get('auto_gates') or g.geom_type != 'Polygon' or g.area > 1100: return False
+        r = list(g.minimum_rotated_rectangle.exterior.coords); a, b = sorted((math.dist(r[0], r[1]), math.dist(r[1], r[2])))
+        return b > 18 and b > 2.2 * a and g.distance(apron) < 25 and any(g.distance(t) < 6 for t in bigs)
+    bigs = [q for q in (proj(b['geometry']) for b in blds[icao] if b['geometry']['type'] == 'Polygon') if q.area > 4000 and q.distance(apron) < 120]
     bpolys = []
     for b in blds[icao]:
         try:
             g = proj(b['geometry'])
         except ValueError:
             continue
+        if finger(g): continue
+        g = clean(g)
         if g.distance(apron) < 300: bpolys.append(g)
     buildings = unary_union(bpolys)
     # Apronu kəsən əsas taksi yolları (stand onların üstündə ola bilməz)
     main_taxi = unary_union([g for g, t in taxi if t.get('ref') and g.intersects(apron)]) if taxi else None
-    rwy = unary_union(rw_lines).buffer(150)
+    rwy = unary_union(rw_lines).buffer(cfg.get('rwy_buf', 150))
 
     def footprint(nose, hdg, code, clr=True):
         span, L, c = AC[code]
@@ -124,6 +158,39 @@ def run(icao, cfg):
                     stands.append(dict(kind='contact', ref='Gate ' + ref, nose=nose, hdg=hdg, code=code))
                     break
 
+    gate_pts = [proj(f['geometry']) for f in feats if f['class'] == 'airport_gate']
+    if cfg.get('auto_gates'):
+        big = [b for b in bpolys if b.geom_type == 'Polygon' and b.area > 1500]
+        G = []
+        for f in feats:
+            if f['class'] != 'airport_gate': continue
+            g = proj(f['geometry'])
+            if math.dist((g.x, g.y), P(cfg['focus'][1], cfg['focus'][0])) > cfg.get('gate_r', 2500): continue
+            b = min(big, key=lambda b: (b.distance(g) > 12, b.distance(g)), default=None)
+            if b is None or b.distance(g) > 60: continue
+            ring = list(b.exterior.coords); ccw = b.exterior.is_ccw; opts = []
+            for (x1, y1), (x2, y2) in zip(ring, ring[1:]):
+                L = math.hypot(x2 - x1, y2 - y1)
+                if L < 12: continue
+                ex, ey = (x2 - x1) / L, (y2 - y1) / L; nx, ny = ((ey, -ex) if ccw else (-ey, ex))
+                t = max(4, min(L - 4, (g.x - x1) * ex + (g.y - y1) * ey)); px, py = x1 + ex * t, y1 + ey * t
+                d = math.dist((px, py), (g.x, g.y))
+                if d < 75: opts.append((d, (px, py), (nx, ny)))
+            G.append(((f['source_tags'].get('ref') or '').split(';')[0].split('-')[0], sorted(opts)[:5]))
+        G.sort(key=lambda q: q[1][0][0] if q[1] else 1e9); used = set(); nn = 0
+        for code in order:
+            for ref, opts in G:
+                if sum(1 for s in stands if s['code'] == code) >= cfg['limits'].get(code, 99): break
+                if (ref or id(opts)) in used: continue
+                ok = None
+                for d, (px, py), (nx, ny) in opts:
+                    for off in (8, 14, 20, 28):
+                        nose = (px + nx * off, py + ny * off); hdg = (math.degrees(math.atan2(-nx, -ny)) + 360) % 360
+                        if fits(nose, hdg, code, taken, contact=True): ok = (nose, hdg); break
+                    if ok: break
+                if ok:
+                    used.add(ref or id(opts)); nn += 1
+                    taken.append(footprint(ok[0], ok[1], code)); stands.append(dict(kind='contact', ref='Gate ' + (ref or 'X%d' % nn), nose=ok[0], hdg=ok[1], code=code))
     # ---- Remote stand-lar (apron kənarları boyunca) ----
     cands = []
     fx, fy = P(cfg['focus'][1], cfg['focus'][0])
@@ -143,7 +210,7 @@ def run(icao, cfg):
     fx, fy = P(cfg['focus'][1], cfg['focus'][0])
     cands.sort(key=lambda c: math.dist(c[0], (fx, fy)))
     for code in order:
-        lim = cfg['limits'].get(code, 99)
+        lim = cfg['remote'].get(code, 0) + sum(1 for s in stands if s['code'] == code) if 'remote' in cfg else cfg['limits'].get(code, 99)
         n = sum(1 for s in stands if s['code'] == code)
         for nose, hdg in cands:
             if n >= lim: break
@@ -152,12 +219,14 @@ def run(icao, cfg):
                 stands.append(dict(kind='remote', nose=nose, hdg=hdg, code=code)); n += 1
 
     # ---- Taksi qrafı ----
-    nodes, adj = {}, {}
+    nodes, adj, grid = {}, {}, {}
     def nid(p):
-        k = (round(p[0], 1), round(p[1], 1))
-        for kk in nodes:
-            if abs(kk[0] - k[0]) < 2.5 and abs(kk[1] - k[1]) < 2.5: return kk
-        nodes[k] = k; adj[k] = []; return k
+        k = (round(p[0], 1), round(p[1], 1)); ci, cj = int(k[0] // 2.5), int(k[1] // 2.5)
+        for i in (ci - 1, ci, ci + 1):
+            for j in (cj - 1, cj, cj + 1):
+                for kk in grid.get((i, j), ()):
+                    if abs(kk[0] - k[0]) < 2.5 and abs(kk[1] - k[1]) < 2.5: return kk
+        nodes[k] = k; adj[k] = []; grid.setdefault((ci, cj), []).append(k); return k
     for g, t in taxi:
         if t.get('ref') == 'Out Of Operation': continue
         cs = list(g.coords)
@@ -166,7 +235,11 @@ def run(icao, cfg):
             if A == B: continue
             w = math.dist(A, B); adj[A].append((B, w)); adj[B].append((A, w))
 
+    dcache = {}
     def dijkstra(src):
+        if src not in dcache: dcache[src] = _dij(src)
+        return dcache[src]
+    def _dij(src):
         dist, prev, pq = {src: 0}, {}, [(0, src)]
         while pq:
             d, u = heapq.heappop(pq)
@@ -192,10 +265,13 @@ def run(icao, cfg):
             # zolaq başına ən yaxın, astanadan çox uzaq olmayan node
             near_t = sorted(nodes, key=lambda n: math.dist(n, T))[:25]
             starts = sorted(nodes, key=lambda n: math.dist(n, pb))
-            best = None
-            for st in starts[:40]:
+            best = None; found = 0
+            for k, st in enumerate(starts[:400]):
+                if found >= 25 or (best and k > 150): break
                 seg = LineString([pb, st])
-                if seg.intersects(obstacles) or (seg.length > 60 and not apron.buffer(40).contains(seg)): continue
+                if seg.intersects(obstacles) or (seg.length > 60 and not apron.buffer(40).contains(seg) and not (k > 40 and seg.length < 260 and not best)): continue
+                if len(dijkstra(st)[0]) < 40 and len(nodes) > 400: continue   # əsas şəbəkəyə qoşulmayan parça
+                found += 1
                 dist, prev = dijkstra(st)
                 tgt = min((n for n in near_t if n in dist), key=lambda n: dist[n] + 3 * math.dist(n, T), default=None)
                 back = False
@@ -226,6 +302,8 @@ def run(icao, cfg):
             routes_ok += 1
 
     # ---- Adlandırma və JSON ----
+    if cfg.get('auto_gates'):   # taksi yoluna çıxışı olmayan stand-lar atılır
+        keep = [i for i, x in enumerate(stands) if len(x['taxi']) == 2]; stands = [stands[i] for i in keep]; taken = [taken[i] for i in keep]
     remote_i = 0
     out_stands = []
     for s in stands:
@@ -261,11 +339,12 @@ def run(icao, cfg):
     for b in blds[icao]:
         try: g = proj(b['geometry'])
         except ValueError: continue
-        if g.geom_type != 'Polygon' or g.area < 40 or not g.intersects(near): continue
+        if g.geom_type != 'Polygon' or g.area < 40 or not g.intersects(near) or finger(g): continue
+        g = clean(g)
         nm = (b.get('names') or {}).get('primary') or ''
         cls = b.get('class') or ''
         low = nm.lower()
-        if 'terminal' in low or 'termianl' in low: h, kind = (24 if g.area > 20000 else 16), 'terminal'
+        if 'terminal' in low or 'termianl' in low or 'терминал' in low or 'terminál' in low or 'terminali' in low or 'boarding area' in low or (cfg.get('auto_gates') and g.area > 3000 and any(g.distance(q) < 5 for q in gate_pts)): h, kind = (24 if g.area > 20000 else 16), 'terminal'
         elif cls == 'hangar' or 'hangar' in low or g.area > 6000: h, kind = 18, 'hangar'
         else: h, kind = (10 if g.area > 1500 else 6), 'building'
         g = g.simplify(0.6)
@@ -303,6 +382,7 @@ def run(icao, cfg):
     json.dump(doc, open(os.path.join(out_dir, icao + '.json'), 'w'), ensure_ascii=False, separators=(',', ':'))
     from collections import Counter
     print(icao, 'aprons', len(apron_out), 'taxiways', len(taxi_out), 'buildings', len(bl_out), 'extra runways', [r['id'] for r in extra_rw])
+    print(icao, 'marşrutsuz:', [(x['id'], x['icao_code']) for x in out_stands if len(x['taxi_out']) < 2])
     print(icao, len(out_stands), 'stand', Counter(s['icao_code'] for s in out_stands), 'taxi routes', routes_ok)
     return doc, (P, apron, buildings, taxi, taken, stands)
 

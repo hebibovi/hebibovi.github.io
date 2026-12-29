@@ -5,7 +5,8 @@
 // =====================================================================
 const CITY={cities:[],mats:null,ready:false,t:0,building:false};
 // Şəhərlər kamera 45 km-ə yaxınlaşanda yüklənir (lazy): yaddaş və ilk yükləmə vaxtı azalır
-const CITY_DEFS=[['BAK',40.377,49.852],['GNJ',40.683,46.360],['SGT',40.590,49.650],['NAJ',39.209,45.413],['LLK',38.753,48.851],['GBB',40.981,47.846],['ZTU',41.631,46.643],['MNG',40.764,47.050],['SHK',41.196,47.170]].map(([id,la,lo])=>({id,la,lo,st:0}));
+const CITY_DEFS=[['BAK',40.377,49.852],['GNJ',40.683,46.360],['SGT',40.590,49.650],['NAJ',39.209,45.413],['LLK',38.753,48.851],['GBB',40.981,47.846],['ZTU',41.631,46.643],['MNG',40.764,47.050],['SHK',41.196,47.170],
+  ['TBS',41.710,44.800],['IST',41.030,28.980,'IST'],['TZX',41.000,39.730,'TZX'],['SVO',55.752,37.617,'SVO'],['KHI',55.900,37.430,'SVO'],['TIV',42.430,18.700,'TIV'],['PRG',50.080,14.430,'PRG'],['FCO',41.897,12.482,'FCO'],['FIU',41.770,12.235,'FCO']].map(([id,la,lo,reg])=>({id,la,lo,reg:reg||'AZ',st:0}));
 const CITY_LOAD_R=45000;
 const CH=1500;                         // çank ölçüsü (m)
 const FAR_BIG=30000,FAR_SMALL=6500,FAR_ROAD=4500;let FAR_TREE=6000;   // FAR_TREE qrafika ayarından (GFXQ) dəyişir
@@ -107,7 +108,7 @@ function cityMats(){if(CITY.mats)return CITY.mats;
 const WALL_COL=[0xdccaa4,0xebe7df,0xbfc2c4,0xe3e8ec,0xd9c2a0].map(c=>new THREE.Color(c));
 const ROOF_COL=[0xa39d92,0xc4beb3,0x8f9499,0x6a7782,0xa4523a].map(c=>new THREE.Color(c));
 // Mərkəzlər (klassik daş üslubu üçün): Bakı — İçərişəhər/Fəvvarələr, Gəncə — mərkəz
-const CITY_OLD=[[40.3665,49.8355,1700],[40.6828,46.3606,1100]];
+const CITY_OLD=[[40.3665,49.8355,1700],[40.6828,46.3606,1100],[41.691,44.808,900],[41.012,28.97,2200],[41.005,39.72,700],[50.087,14.42,2200],[41.898,12.478,2500],[42.4245,18.771,400]];
 function cityStyle(b){const r=hash2(b.mz,b.mx);
   if(b.col===3||b.h>=45)return 1;
   for(const [la,lo,R] of CITY_OLD){const w=ll2w(la,lo);if(Math.hypot(b.mx-w.x,b.mz-w.z)<R&&b.h<32)return r<0.8?2:3}
@@ -116,11 +117,12 @@ function cityStyle(b){const r=hash2(b.mz,b.mx);
   if(b.col===1)return b.h>=14&&r<0.5?0:3;
   return 3}
 async function loadCities(){CITY.ready=true}
-async function loadCity(D){D.st=1;let C=null;
-  try{const r=await fetch('assets/city/'+D.id+'.bin');if(!r.ok)throw new Error(r.status);C=parseCity(await r.arrayBuffer())}catch(e){console.warn('Şəhər yüklənmədi',D.id,e);D.st=-1;return}
-  try{const r=await fetch('assets/city/'+D.id+'_roads.bin');if(!r.ok)throw new Error(r.status);parseRoads(await r.arrayBuffer(),C)}catch(e){console.warn('Yollar yüklənmədi',D.id,e)}
-  C.roadsReady=true;D.st=2;CITY.roadsReady=true}
-function cityPrefetch(cam){for(const D of CITY_DEFS){if(D.st)continue;const w=D.w||(D.w=ll2w(D.la,D.lo));if(Math.hypot(w.x-cam.x,w.z-cam.z)<CITY_LOAD_R)loadCity(D)}}
+function cityReset(){CITY.cities.length=0;for(const D of CITY_DEFS){D.st=0;D.w=null}}   // bölgə dəyişəndə
+async function loadCity(D){D.st=1;let C=null;const fr=FRN;
+  try{const r=await fetch('assets/city/'+D.id+'.bin');if(!r.ok)throw new Error(r.status);const b=await r.arrayBuffer();if(fr!==FRN)return;C=parseCity(b)}catch(e){console.warn('Şəhər yüklənmədi',D.id,e);if(fr===FRN)D.st=-1;return}
+  try{const r=await fetch('assets/city/'+D.id+'_roads.bin');if(!r.ok)throw new Error(r.status);const b=await r.arrayBuffer();if(fr!==FRN)return;parseRoads(b,C)}catch(e){console.warn('Yollar yüklənmədi',D.id,e)}
+  if(fr!==FRN)return;C.roadsReady=true;D.st=2;CITY.roadsReady=true}
+function cityPrefetch(cam){for(const D of CITY_DEFS){if(D.st||D.reg!==REG)continue;const w=D.w||(D.w=ll2w(D.la,D.lo));if(Math.hypot(w.x-cam.x,w.z-cam.z)<CITY_LOAD_R)loadCity(D)}}
 function parseRoads(buf,C){if(!C)return;
   const dv=new DataView(buf);let o=4;const cx=dv.getFloat64(o,true),cz=dv.getFloat64(o+8,true),n=dv.getUint32(o+16,true);o+=20;
   for(let i=0;i<n;i++){const cls=dv.getUint8(o),m=dv.getUint16(o+1,true);o+=3;const P=new Float64Array(m*3);let px=0,pz=0;

@@ -12,11 +12,18 @@ src, out = sys.argv[1], sys.argv[2]
 os.makedirs(out, exist_ok=True)
 LAT0, LON0 = 40.6, 48.18
 MX = 111320 * math.cos(math.radians(LAT0)); MZ = 110574
+# ---- Beynəlxalq şəhərlər: hər biri öz çərçivəsində (regions.py) ----
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import regions as RG
+INTL = os.environ.get('CITIES', '') if os.environ.get('CITIES', '') in RG.CITIES else None   # beynəlxalq şəhərlər tək-tək qurulur
+if INTL: LAT0, LON0 = RG.FRAMES[RG.CITIES[INTL][0]]; MX = 111320 * math.cos(math.radians(LAT0))
 def ll2w(lat, lon): return ((lon - LON0) * MX, -(lat - LAT0) * MZ)
 CENTERS = {'BAK': (40.377, 49.852), 'GNJ': (40.683, 46.360), 'SGT': (40.590, 49.650), 'NAJ': (39.209, 45.413), 'LLK': (38.753, 48.851),
            'GBB': (40.981, 47.846), 'ZTU': (41.631, 46.643), 'MNG': (40.764, 47.050), 'SHK': (41.196, 47.170)}
 # Aeroport əraziləri (ev/yol/ağac qoyulmur): bütün 6 aeroport
 AIRPORTS_LL = [(40.4675, 50.0467), (40.7377, 46.3176), (39.1881, 45.4572), (38.7587, 48.8063), (40.8087, 47.7252), (41.5620, 46.6672)]
+
+if INTL: CENTERS[INTL] = RG.CITIES[INTL][2]
 
 # ---- DEM (terrarium, z12) ----
 Z = 12; dem_cache = {}
@@ -29,6 +36,10 @@ def tile(x, y):
         im = Image.open(p).convert('RGB'); dem_cache[k] = im.load()
     return dem_cache[k]
 def elev(lat, lon):
+    h = elev0(lat, lon)
+    if not INTL: return h
+    return APT.fix(*ll2w(lat, lon), max(h, RG.SEA.get(RG.CITIES[INTL][0], 0)))
+def elev0(lat, lon):
     n = 1 << Z; fx = (lon + 180) / 360 * n
     fy = (1 - math.log(math.tan(math.radians(lat)) + 1 / math.cos(math.radians(lat))) / math.pi) / 2 * n
     tx, ty = int(fx), int(fy); px = (fx - tx) * 255; py = (fy - ty) * 255
@@ -37,11 +48,26 @@ def elev(lat, lon):
         r, g, bb = t[min(255, a), min(255, b)]; return r * 256 + g + bb / 256 - 32768
     return (h(i, j) * (1 - u) + h(i + 1, j) * u) * (1 - v) + (h(i, j + 1) * (1 - u) + h(i + 1, j + 1) * u) * v
 
+if INTL:
+    from shapely.geometry import LineString as _L
+    from shapely.ops import unary_union as _U
+    APT = RG.Airport(RG.CITIES[INTL][1], ll2w)
+    _d = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'assets', 'airports', RG.CITIES[INTL][1] + '.json')))
+    _rw = [_L([ll2w(e['lat'], e['lon']) for e in r['ends'].values()]) for r in _d['runways'] + _d['extra_runways']]
+    _ap = [Polygon([ll2w(*q) for q in a]).buffer(0) for a in _d['aprons']]
+    _tx = [_L([ll2w(*q) for q in t['pts']]) for t in _d['taxiways'] if len(t['pts']) > 1]
+    BLD_X = prep(_U([r.buffer(400) for r in _rw] + [a.buffer(350) for a in _ap]))      # aeroport layout-u bu zonanın binalarını özü çəkir
+    ROAD_X = prep(_U([r.buffer(170) for r in _rw] + [a.buffer(35) for a in _ap] + [t.buffer(45) for t in _tx]))
+    TREE_X = prep(_U([r.buffer(260) for r in _rw] + [a.buffer(120) for a in _ap] + [t.buffer(70) for t in _tx]))
 def hrand(*a):
     random.seed(hash(a) & 0xffffffff); return random.random()
 
 B = json.load(open(os.path.join(src, 'city_buildings.json')))
-GR = json.load(open(os.path.join(src, 'city_green.json')))
+if INTL:
+    B = {INTL: B[INTL]}
+    BAD = {'greenhouse_horticulture', 'stadium', 'pitch', 'track', 'playground', 'marina', 'beach_resort', 'resort', 'flowerbed'}
+    GR = {INTL: [r for r in json.load(open(os.path.join(src, 'land_use.json')))[INTL] if r['class'] not in BAD] + [r for r in json.load(open(os.path.join(src, 'land_cover.json')))[INTL] if r['subtype'] != 'grass']}
+else: GR = json.load(open(os.path.join(src, 'city_green.json')))
 ONLY = set(os.environ.get('CITIES', '').split(',')) - {''}
 for city, rows in B.items():
     if ONLY and city not in ONLY: continue
@@ -54,8 +80,9 @@ for city, rows in B.items():
         p = Polygon(ring)
         if not p.is_valid: p = p.buffer(0)
         if p.geom_type != 'Polygon': continue
+        if INTL and BLD_X.intersects(p): continue
         area = p.area
-        if area < (90 if city == 'BAK' else 40): continue
+        if area < (90 if city in ('BAK', 'IST', 'TBS', 'PRG') else 60 if INTL else 40): continue
         tol = 0.6; q = p
         while True:
             q = p.simplify(tol, preserve_topology=True)
@@ -81,6 +108,11 @@ for city, rows in B.items():
             elif area < 1600: h = 14 + rnd * 16
             else: h = 10 + rnd * 18
             if city == 'BAK' and dist < 4000 and area > 250: h *= 1.25 + rnd * 0.5
+        if INTL:   # nəhəng boz bloklar olmasın: stadion/örtük (açıq forma), televiziya qülləsi, podiumlu qüllə, kilsə
+            if cls in ('stadium', 'grandstand', 'roof', 'bridge_structure') and area > 6000: continue
+            if h >= 200 and not cls and area > 900 and area < 3000: continue
+            if h >= 90 and area > 6000: h = 45
+            if cls in ('cathedral', 'church', 'mosque', 'temple', 'religious', 'monastery') and h > 30: h *= 0.5
         h = max(3, min(h, 250))
         big = area >= 250 or h >= 16
         # Rəng: 0 əhəngdaşı bej, 1 ağ, 2 açıq boz, 3 şüşə (hündür), 4 qırmızımtıl dam (kiçik evlər)
@@ -89,7 +121,7 @@ for city, rows in B.items():
         blds.append((pts, h, base, col, 1 if big else 0))
     # ---- Xəritədə bina olmayan yaşayış küçələri boyunca kiçik evlər (yalnız boş yerlərdə) ----
     RD = os.path.join(src, 'city_roads.json')
-    if os.path.exists(RD):
+    if os.path.exists(RD) and not INTL:
         from shapely.strtree import STRtree
         from shapely.geometry import LineString, box as sbox
         from shapely import affinity
@@ -132,7 +164,7 @@ for city, rows in B.items():
     blds.sort(key=lambda b: -b[4])
     # Ağaclar: park/meşə sahələri
     trees = []
-    cap = 70000 if city == 'BAK' else 20000
+    cap = 70000 if city == 'BAK' else 35000 if INTL else 20000
     polys = []
     for r in GR[city]:
         g = shape(r['g'])
@@ -152,7 +184,8 @@ for city, rows in B.items():
     WJ = os.path.join(src, 'water.json')
     if os.path.exists(WJ):
         if not hasattr(sys, '_wat'):
-            sys._wat = [w for w in json.load(open(WJ)) if w['g']['type'] in ('Polygon', 'MultiPolygon')]
+            _wj = json.load(open(WJ)); _wj = _wj.get(RG.CITIES[INTL][0] if RG.CITIES[INTL][0] != 'AZ' else INTL, []) if INTL else _wj
+            sys._wat = [w for w in _wj if w['g']['type'] in ('Polygon', 'MultiPolygon')]
         x0c, z0c = cx - 12000, cz - 12000
         for w in sys._wat:
             g = shape(w['g'])
@@ -160,8 +193,9 @@ for city, rows in B.items():
                 b = q.bounds; bx0, bz0 = ll2w(b[3], b[0]); bx1, bz1 = ll2w(b[1], b[2])
                 if bx1 < x0c or bx0 > cx + 12000 or bz1 < z0c or bz0 > cz + 12000: continue
                 blk.append(Polygon([ll2w(lat, lon) for lon, lat in q.exterior.coords]).buffer(2))
-    bst = _ST(blk); aps = [ll2w(a, b) for a, b in AIRPORTS_LL]
+    bst = _ST(blk); aps = [] if INTL else [ll2w(a, b) for a, b in AIRPORTS_LL]
     def free(x, z):
+        if INTL and TREE_X.intersects(Point(x, z)): return False
         if any(math.hypot(x - a[0], z - a[1]) < 2200 for a in aps): return False
         return not bst.query(Point(x, z), predicate='intersects').size
     random.seed(7)

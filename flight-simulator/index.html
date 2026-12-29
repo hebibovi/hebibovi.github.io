@@ -563,15 +563,20 @@ body.spl #menu .scr,body.spl .ver,body.spl #heroCap{visibility:hidden}
 <script>
 // ================= REAL COĞRAFİYA =================
 // Koordinatlar: OurAirports (zolaq ucları), relyef: AWS Terrain Tiles, peyk: Esri World Imagery
-const LAT0=40.6, LON0=48.18;
-const MX=111320*Math.cos(LAT0*Math.PI/180), MZ=110574;
+// Xəritə çərçivələri: hər bölgənin öz lokal koordinat mərkəzi var (uzaq şəhərlərdə təhrif olmasın).
+// AZ = Azərbaycan + Tbilisi. tools/regions.py ilə eyni olmalıdır. c = mərkəz, sea = dəniz səviyyəsi (m).
+const REGIONS={AZ:{c:[40.6,48.18],sea:-28},IST:{c:[41.28,28.73],sea:0},TZX:{c:[41.0,39.79],sea:0},SVO:{c:[55.97,37.41],sea:0},TIV:{c:[42.4,18.72],sea:0},PRG:{c:[50.11,14.25],sea:0},FCO:{c:[41.8,12.25],sea:0}};
+let REG='AZ',LAT0,LON0,MX,SEA;   // SEA: Xəzər -28 m, digər dənizlər 0
+const MZ=110574;
+function useFrame(k){const R=REGIONS[k];REG=k;[LAT0,LON0]=R.c;MX=111320*Math.cos(LAT0*Math.PI/180);SEA=R.sea}
+function inFrame(k,fn){const o=REG;useFrame(k);try{return fn()}finally{useFrame(o)}}
+useFrame('AZ');
 const ll2w=(lat,lon)=>({x:(lon-LON0)*MX, z:-(lat-LAT0)*MZ});
 const w2ll=(x,z)=>({lat:LAT0-z/MZ, lon:LON0+x/MX});
 const lon2tx=(lon,z)=>(lon+180)/360*(1<<z);
 const lat2ty=(lat,z)=>{const r=lat*Math.PI/180;return (1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*(1<<z)};
 const tx2lon=(x,z)=>x/(1<<z)*360-180;
 const ty2lat=(y,z)=>Math.atan(Math.sinh(Math.PI*(1-2*y/(1<<z))))*180/Math.PI;
-const SEA=-28; // Xəzər dənizinin səviyyəsi (m)
 
 const AIRPORTS={
   // dep = qalxış zolağının ucu, arr = eniş zolağının ucu (zolaq koordinatları: OpenStreetMap)
@@ -580,26 +585,46 @@ const AIRPORTS={
   NAJ:{code:'NAJ',icao:'UBBN',city:'Naxçıvan',dat:'Naxçıvana',name:'Naxçıvan',elev:862,wid:45,dep:'32L',arr:'32L',ends:{'14R':[39.1987197,45.4448258],'32L':[39.177586,45.4696199]}},
   LLK:{code:'LLK',icao:'UBBL',city:'Lənkəran',dat:'Lənkərana',name:'Lənkəran',elev:-16,wid:45,dep:'33',arr:'33',ends:{'15':[38.7721737,48.796806],'33':[38.7452043,48.8158336]}},
   GBB:{code:'GBB',icao:'UBBQ',city:'Qəbələ',dat:'Qəbələyə',name:'Qəbələ',elev:340,wid:45,dep:'16',arr:'16',ends:{'16':[40.824003,47.7206156],'34':[40.7934817,47.7298215]}},
-  ZTU:{code:'ZTU',icao:'UBBY',city:'Zaqatala',dat:'Zaqatalaya',name:'Zaqatala',elev:382,wid:45,dep:'15',arr:'33',ends:{'15':[41.5713316,46.6623181],'33':[41.5527451,46.6720685]}}
+  ZTU:{code:'ZTU',icao:'UBBY',city:'Zaqatala',dat:'Zaqatalaya',name:'Zaqatala',elev:382,wid:45,dep:'15',arr:'33',ends:{'15':[41.5713316,46.6623181],'33':[41.5527451,46.6720685]}},
+  // ---- Beynəlxalq (reg = xəritə bölgəsi). flat: dəniz kənarında dar düzləşdirmə [min yan, ehtiyat, uclar, keçid]; sid/star: dağ/dəniz arasından keçid nöqtələri; iafd: qısa son yaxınlaşma ----
+  IST:{code:'IST',icao:'LTFM',city:'İstanbul',dat:'İstanbula',name:'İstanbul',elev:99,wid:60,dep:'35R',arr:'17L',ends:{'17L':[41.2988196,28.727016],'35R':[41.261944,28.727735]},reg:'IST'},
+  TZX:{code:'TZX',icao:'LTCG',city:'Trabzon',dat:'Trabzona',name:'Trabzon',elev:32,wid:45,dep:'11',arr:'29',ends:{'11':[40.9995596,39.7751436],'29':[40.9905549,39.8041742]},reg:'TZX',flat:[90,40,150,260],sid:{'11':[[41.06,39.90],[41.25,39.80]]},star:{'29':[[41.16,40.12]]}},
+  TBS:{code:'TBS',icao:'UGTB',city:'Tbilisi',dat:'Tbilisiyə',name:'Tbilisi · Şota Rustaveli',elev:495,wid:45,dep:'13R',arr:'31L',ends:{'13R':[41.6780596,44.9398557],'31L':[41.6582654,44.964827]},reg:'AZ'},
+  SVO:{code:'SVO',icao:'UUEE',city:'Moskva',dat:'Moskvaya',name:'Moskva · Şeremetyevo',elev:190,wid:60,dep:'24L',arr:'24L',ends:{'06R':[55.9671601,37.3866493],'24L':[55.9757022,37.4437267]},reg:'SVO'},
+  TIV:{code:'TIV',icao:'LYTV',city:'Tivat',dat:'Tivata',name:'Tivat',elev:6,wid:45,dep:'32',arr:'14',ends:{'14':[42.4131015,18.7133415],'32':[42.3962406,18.7332096]},reg:'TIV',flat:[90,40,120,260],iafd:{'14':5000},sid:{'32':[[42.4325,18.605],[42.40,18.515],[42.30,18.40]]},star:{'14':[[42.36,18.42],[42.40,18.515],[42.4325,18.605]]}},
+  PRG:{code:'PRG',icao:'LKPR',city:'Praqa',dat:'Praqaya',name:'Praqa · Vatslav Havel',elev:380,wid:45,dep:'24',arr:'24',ends:{'06':[50.10183,14.2262884],'24':[50.1159554,14.2733972]},reg:'PRG'},
+  FCO:{code:'FCO',icao:'LIRF',city:'Roma',dat:'Romaya',name:'Roma · Fiumiçino',elev:4,wid:60,dep:'34L',arr:'34L',ends:{'16R':[41.8155228,12.2263624],'34L':[41.7820135,12.2404062]},reg:'FCO',flat:[260,150,500,900]}
 };
 // Marşrut: istənilən iki aeroport arasında (sel.ap → sel.to)
 // Marşrut boyu ən yüksək relyef (m, ±6 km dəhliz, AWS Terrain Tiles z10-dan hesablanıb): kruiz hündürlüyü = bu + 600 m
-const MSA={"GYDGNJ":1012,"GYDNAJ":3646,"GYDLLK":94,"GYDGBB":2275,"GYDZTU":3558,"GNJGYD":1297,"GNJNAJ":3449,"GNJLLK":1441,"GNJGBB":741,"GNJZTU":747,"NAJGYD":3227,"NAJGNJ":3465,"NAJLLK":3753,"NAJGBB":3468,"NAJZTU":3381,"LLKGYD":320,"LLKGNJ":1072,"LLKNAJ":3680,"LLKGBB":628,"LLKZTU":781,"GBBGYD":2177,"GBBGNJ":591,"GBBNAJ":3374,"GBBLLK":647,"GBBZTU":1190,"ZTUGYD":4187,"ZTUGNJ":750,"ZTUNAJ":3544,"ZTULLK":1149,"ZTUGBB":2663};
-const crzFor=(f,t)=>Math.max(2134,Math.ceil(((MSA[f+t]||1000)+600)/0.3048/1000)*1000*0.3048);
+const MSA={"GYDGNJ":1012,"GYDNAJ":3646,"GYDLLK":94,"GYDGBB":2275,"GYDZTU":3558,"GNJGYD":1297,"GNJNAJ":3449,"GNJLLK":1441,"GNJGBB":741,"GNJZTU":747,"NAJGYD":3227,"NAJGNJ":3465,"NAJLLK":3753,"NAJGBB":3468,"NAJZTU":3381,"LLKGYD":320,"LLKGNJ":1072,"LLKNAJ":3680,"LLKGBB":628,"LLKZTU":781,"GBBGYD":2177,"GBBGNJ":591,"GBBNAJ":3374,"GBBLLK":647,"GBBZTU":1190,"ZTUGYD":4187,"ZTUGNJ":750,"ZTUNAJ":3544,"ZTULLK":1149,"ZTUGBB":2663,
+  "GYDIST":895,"GYDTZX":3200,"GYDTBS":2770,"GYDSVO":205,"GYDTIV":2520,"GYDPRG":755,"GYDFCO":1867,"GNJIST":1898,"GNJTZX":3177,"GNJTBS":805,"GNJSVO":906,"GNJTIV":2373,"GNJPRG":563,"GNJFCO":2131,"NAJIST":1986,"NAJTZX":3359,"NAJTBS":3240,"NAJSVO":2934,"NAJTIV":2450,"NAJPRG":1151,"NAJFCO":2066,"LLKIST":2125,"LLKTZX":3306,"LLKTBS":1446,"LLKSVO":254,"LLKTIV":2358,"LLKPRG":1035,"LLKFCO":2168,"GBBIST":634,"GBBTZX":3144,"GBBTBS":904,"GBBSVO":3608,"GBBTIV":2470,"GBBPRG":684,"GBBFCO":1785,"ZTUIST":978,"ZTUTZX":3228,"ZTUTBS":1066,"ZTUSVO":3536,"ZTUTIV":2470,"ZTUPRG":1658,"ZTUFCO":1871,"ISTGYD":1359,"ISTGNJ":2395,"ISTNAJ":2462,"ISTLLK":2125,"ISTGBB":634,"ISTZTU":999,"ISTTZX":1356,"ISTTBS":2632,"ISTSVO":257,"ISTTIV":2198,"ISTPRG":674,"ISTFCO":2014,"TZXGYD":1431,"TZXGNJ":2722,"TZXNAJ":3081,"TZXLLK":2898,"TZXGBB":1139,"TZXZTU":929,"TZXIST":1356,"TZXTBS":3043,"TZXSVO":244,"TZXTIV":2371,"TZXPRG":809,"TZXFCO":2062,"TBSGYD":2639,"TBSGNJ":839,"TBSNAJ":3304,"TBSLLK":1433,"TBSGBB":921,"TBSZTU":1066,"TBSIST":2632,"TBSTZX":2824,"TBSSVO":2333,"TBSTIV":2508,"TBSPRG":1289,"TBSFCO":2336,"SVOGYD":205,"SVOGNJ":1568,"SVONAJ":3334,"SVOLLK":254,"SVOGBB":3670,"SVOZTU":3872,"SVOIST":230,"SVOTZX":244,"SVOTBS":4330,"SVOTIV":2047,"SVOPRG":1458,"SVOFCO":1890,"TIVGYD":2260,"TIVGNJ":2373,"TIVNAJ":2445,"TIVLLK":2302,"TIVGBB":2303,"TIVZTU":2175,"TIVIST":1993,"TIVTZX":2363,"TIVTBS":2430,"TIVSVO":2047,"TIVPRG":1748,"TIVFCO":2116,"PRGGYD":1839,"PRGGNJ":732,"PRGNAJ":2471,"PRGLLK":1035,"PRGGBB":738,"PRGZTU":2119,"PRGIST":518,"PRGTZX":515,"PRGTBS":1723,"PRGSVO":405,"PRGTIV":1854,"PRGFCO":723,"FCOGYD":2115,"FCOGNJ":2095,"FCONAJ":2529,"FCOLLK":2168,"FCOGBB":1671,"FCOZTU":1807,"FCOIST":1486,"FCOTZX":1765,"FCOTBS":2336,"FCOSVO":1127,"FCOTIV":1724,"FCOPRG":1173};
+const isFar=(f,t)=>AIRPORTS[f].reg!==AIRPORTS[t].reg;   // başqa xəritə bölgəsi → kruizdə avtomatik keçid
+const crzFor=(f,t)=>Math.max(isFar(f,t)?4572:2134,Math.ceil(((MSA[f+t]||1000)+600)/0.3048/1000)*1000*0.3048);
 const crzFt=()=>Math.round(CRZ/0.3048/100)*100;
 function routeOf(from,to){return {from,dep:AIRPORTS[from].dep,to,arr:AIRPORTS[to].arr}}
 function curRoute(){if(!AIRPORTS[sel.to]||sel.to===sel.ap)sel.to=sel.ap==='GYD'?'GNJ':'GYD';return routeOf(sel.ap,sel.to)}
-// Zolaq həndəsəsi
-for(const A of Object.values(AIRPORTS)){
+// Zolaq həndəsəsi (hər aeroport öz bölgəsinin koordinatlarında)
+for(const A of Object.values(AIRPORTS)){A.reg=A.reg||'AZ';inFrame(A.reg,()=>{
   const ids=Object.keys(A.ends),p0=ll2w(...A.ends[ids[0]]),p1=ll2w(...A.ends[ids[1]]);
   const dx=p1.x-p0.x,dz=p1.z-p0.z,L=Math.hypot(dx,dz);
   A.len=L;A.cx=(p0.x+p1.x)/2;A.cz=(p0.z+p1.z)/2;A.ux=dx/L;A.uz=dz/L;
   A.rw={};
   ids.forEach((id,i)=>{const t=i?p1:p0,o=i?p0:p1,ux=(o.x-t.x)/L,uz=(o.z-t.z)/L;
-    A.rw[id]={id,ap:A,tx:t.x,tz:t.z,ux,uz,yaw:Math.atan2(-ux,-uz),hdg:(Math.atan2(ux,-uz)*180/Math.PI+360)%360}});
-}
+    A.rw[id]={id,ap:A,tx:t.x,tz:t.z,ux,uz,yaw:Math.atan2(-ux,-uz),hdg:(Math.atan2(ux,-uz)*180/Math.PI+360)%360,iafd:(A.iafd||{})[id]||18000,
+      sid:((A.sid||{})[id]||[]).map(q=>ll2w(...q)),star:((A.star||{})[id]||[]).map(q=>ll2w(...q))}});
+  const m=w2ll(A.cx,A.cz);A.lat=m.lat;A.lon=m.lon})}
+const hereAps=()=>Object.values(AIRPORTS).filter(A=>A.reg===REG);
+// Böyük dairə: məsafə (km) və başlanğıc istiqamət (rad)
+function gcKm(A,B){const r=Math.PI/180,a=A.lat*r,b=B.lat*r,h=Math.sin((b-a)/2)**2+Math.cos(a)*Math.cos(b)*Math.sin((B.lon-A.lon)*r/2)**2;return 12742*Math.asin(Math.sqrt(h))}
+function gcBrg(A,B){const r=Math.PI/180,a=A.lat*r,b=B.lat*r,d=(B.lon-A.lon)*r;return Math.atan2(Math.sin(d)*Math.cos(b),Math.cos(a)*Math.sin(b)-Math.sin(a)*Math.cos(b)*Math.cos(d))}
+// Başqa bölgədəki zolağın virtual surəti: O aeroportunun çərçivəsində real məsafə və istiqamətdə
+function virtRw(rw,O){const D=gcKm(O,rw.ap)*1000,b=gcBrg(O,rw.ap),ap=Object.assign({},rw.ap,{cx:O.cx+Math.sin(b)*D,cz:O.cz-Math.cos(b)*D,virt:true});
+  return Object.assign({},rw,{ap,tx:ap.cx-rw.ux*ap.len/2,tz:ap.cz-rw.uz*ap.len/2,sid:[],star:[],iafd:18000})}
 // Uçuş zonası: bütün aeroportlar + 90 km
-const ZONE=(()=>{const A=Object.values(AIRPORTS),xs=A.map(a=>a.cx),zs=A.map(a=>a.cz);return {x0:Math.min(...xs)-90000,x1:Math.max(...xs)+90000,z0:Math.min(...zs)-90000,z1:Math.max(...zs)+90000}})();
+let ZONE;
+function setZone(ext){const A=hereAps().filter(a=>ext||a.code!=='TBS'),m=REG==='AZ'?(ext?230000:90000):230000,xs=A.map(a=>a.cx),zs=A.map(a=>a.cz);ZONE={x0:Math.min(...xs)-m,x1:Math.max(...xs)+m,z0:Math.min(...zs)-m,z1:Math.max(...zs)+m}}
+setZone();
 // Real ölçülər (m): L = uzunluq, S = qanad açıqlığı, H = hündürlük. code = ICAO aerodrom kodu (stand ölçüsü).
 // eyeH/eyeBack = pilotun göz hündürlüyü yerdən və burundan arxaya məsafə (kokpit kamerası).
 const FG_LIC='GPL';   // FlightGear AI modelləri (BelugaProject-3D-Models), GPL
@@ -629,15 +654,15 @@ async function loadLayouts(){
     const A=AIRPORTS[k];
     try{const r=await fetch(url);if(!r.ok)throw new Error(r.status);A.layout=await r.json()}
     catch(e){console.warn('Layout yüklənmədi',url,e);A.layout={stands:[]}}
-    A.stands=(A.layout.stands||[]).map(s=>{const n=ll2w(s.position.lat,s.position.lon);return Object.assign({},s,{nx:n.x,nz:n.z})});
+    A.stands=(A.layout.stands||[]).map(s=>{const n=inFrame(A.reg,()=>ll2w(s.position.lat,s.position.lon));return Object.assign({},s,{nx:n.x,nz:n.z})});
     // Stand-lar və taksi yolları olan ərazidə relyefi aeroport səviyyəsinə düzəlt
-    let w=260;
+    const F=A.flat||[260,150,500,900];let w=F[0],w0=F[0],w1=F[0];A.fx=F[2];A.fb=F[3];
     const L=A.layout,pts=[];
     for(const s of A.stands){pts.push([s.position.lat,s.position.lon]);Object.values(s.taxi_out||{}).forEach(r=>r.forEach(q=>pts.push(q)))}
     (L.aprons||[]).forEach(a=>a.forEach(q=>pts.push(q)));(L.taxiways||[]).forEach(t=>t.pts.forEach(q=>pts.push(q)));
     (L.buildings||[]).forEach(b=>b.poly.forEach(q=>pts.push(q)));(L.extra_runways||[]).forEach(r=>Object.values(r.ends).forEach(e=>pts.push([e.lat,e.lon])));
-    for(const [la,lo] of pts){const p=ll2w(la,lo),rx=p.x-A.cx,rz=p.z-A.cz;w=Math.max(w,Math.abs(-rx*A.uz+rz*A.ux)+150)}
-    A.flatW=Math.min(w,3300);
+    inFrame(A.reg,()=>{for(const [la,lo] of pts){const p=ll2w(la,lo),rx=p.x-A.cx,rz=p.z-A.cz,v=-rx*A.uz+rz*A.ux;w=Math.max(w,Math.abs(v)+F[1]);w0=Math.max(w0,-v+F[1]);w1=Math.max(w1,v+F[1])}});
+    A.flatW=Math.min(w,3300);A.fw=A.flat?[Math.min(w0,3300),Math.min(w1,3300)]:[A.flatW,A.flatW];   // dəniz tərəfi ayrıca (fw = [-v, +v])
   }));
 }
 let CRZ=2134; // 7000 ft; dağlıq marşrutlarda startGame-də relyefə görə qaldırılır (MSA + 600 m)
@@ -677,7 +702,7 @@ addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updat
 const $=id=>document.getElementById(id);
 const lsGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}},lsSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
 const AC_INFO={A320:{fam:'nb',range:6300,spd:833},B744:{fam:'wb',range:13450,spd:913},A3ST:{fam:'cg',range:2800,spd:750},A225:{fam:'cg',range:4000,spd:800},B737:{fam:'nb',range:5400,spd:842},B787:{fam:'wb',range:14000,spd:903},A350:{fam:'wb',range:15000,spd:903},A380:{fam:'wb',range:14800,spd:903}};
-const AP_EN={GYD:'Baku Heydar Aliyev',GNJ:'Ganja International',NAJ:'Nakhchivan',LLK:'Lankaran',GBB:'Gabala',ZTU:'Zagatala'};
+const AP_EN={GYD:'Baku Heydar Aliyev',GNJ:'Ganja International',NAJ:'Nakhchivan',LLK:'Lankaran',GBB:'Gabala',ZTU:'Zagatala',IST:'Istanbul Airport',TZX:'Trabzon',TBS:'Tbilisi Shota Rustaveli',SVO:'Moscow Sheremetyevo',TIV:'Tivat',PRG:'Prague Václav Havel',FCO:'Rome Fiumicino'};
 const TYPE_EN={free:'Free Flight',sched:'Scheduled Flight',train:'Training',chal:'Challenges'};
 Object.assign(sel,{wx:'few',traffic:'med',cam:0,gate:'rw',rwy:null,type:'free'});
 let mScr='home',hangBack='home';
@@ -792,7 +817,7 @@ $('selTod').onchange=e=>{todKey=e.target.value;renderS2()};$('selWx').onchange=e
 function renderS3(){renderS2();const A=AIRPORTS[sel.ap],r=curRoute(),AC=AIRCRAFT[sel.ac];
   $('ovName').innerHTML=`${AC.name}<span class="badge">${AC.key}</span>`;
   const rows=[['Flight type',TYPE_EN[sel.type]],['Departure',apLabel(r.from)],['Arrival',apLabel(r.to)],['Aircraft',AC.name],['Start position',$('gateTxt').textContent],['Runway',sel.rwy],['Time of day',$('todTxt').textContent],['Weather',$('wxTxt').textContent],['Traffic',$('trTxt').textContent],['Camera',['Chase','Cockpit','Pilot'][sel.cam]],['Graphics',$('gfxTxt').textContent||'—']];
-  {const a=AIRPORTS[r.from],b=AIRPORTS[r.to];if(a&&b&&a!==b){const km=Math.hypot(a.cx-b.cx,a.cz-b.cz)/1000,min=Math.round(km/(AC_INFO[sel.ac].spd*0.8)*60+12);rows.splice(3,0,['Distance',Math.round(km)+' km · ~'+min+' min'])}}
+  {const a=AIRPORTS[r.from],b=AIRPORTS[r.to];if(a&&b&&a!==b){const km=a.reg===b.reg?Math.hypot(a.cx-b.cx,a.cz-b.cz)/1000:gcKm(a,b),min=Math.round(km/(AC_INFO[sel.ac].spd*0.8)*60+12);rows.splice(3,0,['Distance',Math.round(km)+' km · ~'+min+' min'])}}
   $('rvList').innerHTML=rows.map(([k,v])=>`<div><span>${k}</span><b>${v}</b></div>`).join('');heroSetAc(sel.ac);showSnap()}
 // Hangar
 function renderHangar(){const cash=ACCT.d?ACCT.d.cash:0;$('hgrid').innerHTML=Object.keys(AIRCRAFT).map(k=>{const A=AIRCRAFT[k],I=AC_INFO[k],own=acOwned(k),use=acUsable(k),p=ECON.price[k]||0;
@@ -969,8 +994,18 @@ function getTile(z,x,y){const k=z+'/'+x+'/'+y;let t=tiles.get(k);if(!t){
   const a=ll2w(ty2lat(y,z),tx2lon(x,z)),b=ll2w(ty2lat(y+1,z),tx2lon(x+1,z));
   t={k,z,x,y,state:0,minx:a.x,maxx:b.x,minz:a.z,maxz:b.z,hAvg:0,used:0,mesh:null,hg:null};tiles.set(k,t)}return t}
 const ROOTS=[];
-(function(){const x0=Math.floor(lon2tx(44.8,ROOTZ)),x1=Math.floor(lon2tx(51.4,ROOTZ)),y0=Math.floor(lat2ty(42.3,ROOTZ)),y1=Math.floor(lat2ty(38.4,ROOTZ));
-  for(let x=x0;x<=x1;x++)for(let y=y0;y<=y1;y++)ROOTS.push([ROOTZ,x,y])})();
+// Kök plitələr: AZ üçün sabit sahə (ext = Tbilisi və uzaq reyslər üçün qərbə/şimala genişlənir), digər bölgələrdə aeroport ətrafı ~250 km
+function setRoots(ext){ROOTS.length=0;const [a,b,c,d]=REG==='AZ'?(ext?[42.0,51.4,43.9,38.0]:[44.8,51.4,42.3,38.4]):[LON0-250000/MX,LON0+250000/MX,LAT0+2.25,LAT0-2.25];
+  const x0=Math.floor(lon2tx(a,ROOTZ)),x1=Math.floor(lon2tx(b,ROOTZ)),y0=Math.floor(lat2ty(c,ROOTZ)),y1=Math.floor(lat2ty(d,ROOTZ));
+  for(let x=x0;x<=x1;x++)for(let y=y0;y<=y1;y++)ROOTS.push([ROOTZ,x,y])}
+setRoots();
+let FRN=0;
+// Başqa bölgəyə keçid: koordinat mərkəzi dəyişir, köhnə plitələr, su və şəhərlər boşaldılır
+function setFrame(k,ext){
+  if(k!==REG){FRN++;useFrame(k);queue.clear();upQ.length=0;
+    for(const t of tiles.values()){if(t.mesh){terrainGroup.remove(t.mesh);t.mesh.geometry.dispose();const m=t.mesh.material;m.map&&m.map.dispose();m.userData.aux&&m.userData.aux.dispose();m.dispose()}t.state=-1}
+    tiles.clear();loadWater(k);if(typeof cityReset==='function')cityReset()}
+  setZone(ext);setRoots(ext)}
 function loadImg(url){return new Promise((res,rej)=>{const im=new Image();im.crossOrigin='anonymous';im.onload=()=>res(im);im.onerror=()=>rej(url);im.src=url})}
 const demURL=(z,x,y)=>`https://s3.amazonaws.com/elevation-tiles-prod/terrarium/${z}/${x}/${y}.png`;
 const satURL=(z,x,y)=>`https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${z}/${y}/${x}`;
@@ -992,15 +1027,17 @@ async function loadSat(z,x,y){
   catch(e){if(z<15)throw e;const im=await loadImg(satURL(z,x,y));g.drawImage(im,0,0,512,512)} // ən yüksək zoom bəzi yerlərdə yoxdur → bir pillə aşağı
   return new THREE.CanvasTexture(c)}
 // ---- Su xəritəsi (OSM/Overture): göllər, su anbarları, çay yataqları, Xəzər sahili, çay/kanal xətləri ----
-const WATER={ready:false,P:[],L:[]};
-const WATER_READY=fetch('assets/world/water.bin').then(r=>r.ok?r.arrayBuffer():Promise.reject(r.status)).then(buf=>{
+let WATER={ready:false,P:[],L:[]},WATER_READY=null;const WATER_C={};
+function loadWater(k){const W=WATER_C[k]||(WATER_C[k]={ready:false,P:[],L:[]});WATER=W;
+ WATER_READY=W.pr||(W.pr=fetch('assets/world/'+(k==='AZ'?'water':k)+'.bin').then(r=>r.ok?r.arrayBuffer():Promise.reject(r.status)).then(buf=>{
   const dv=new DataView(buf);let o=4;const np=dv.getUint32(o,true),nl=dv.getUint32(o+4,true);o+=8;
   const ring=()=>{const n=dv.getUint32(o,true);let x=dv.getInt32(o+4,true),z=dv.getInt32(o+8,true);o+=12;const P=new Float32Array(n*2);P[0]=x;P[1]=z;
     for(let i=1;i<n;i++){x+=dv.getInt16(o,true);z+=dv.getInt16(o+2,true);o+=4;P[i*2]=x;P[i*2+1]=z}return P};
   const bb=Rs=>{let a=1e12,b=1e12,c=-1e12,d=-1e12;for(const P of Rs)for(let i=0;i<P.length;i+=2){a=Math.min(a,P[i]);c=Math.max(c,P[i]);b=Math.min(b,P[i+1]);d=Math.max(d,P[i+1])}return [a,b,c,d]};
-  for(let i=0;i<np;i++){const nr=dv.getUint16(o,true);o+=2;const Rs=[];for(let k=0;k<nr;k++)Rs.push(ring());WATER.P.push({R:Rs,b:bb(Rs)})}
-  for(let i=0;i<nl;i++){const w=dv.getUint8(o);o+=1;const P=ring();WATER.L.push({P,w,b:bb([P])})}
-  WATER.ready=true}).catch(e=>console.warn('Su xəritəsi yüklənmədi',e));
+  for(let i=0;i<np;i++){const nr=dv.getUint16(o,true);o+=2;const Rs=[];for(let k=0;k<nr;k++)Rs.push(ring());W.P.push({R:Rs,b:bb(Rs)})}
+  for(let i=0;i<nl;i++){const w=dv.getUint8(o);o+=1;const P=ring();W.L.push({P,w,b:bb([P])})}
+  W.ready=true}).catch(e=>console.warn('Su xəritəsi yüklənmədi',k,e)))}
+loadWater(REG);
 const wmC=document.createElement('canvas'),wmX=wmC.getContext('2d',{willReadFrequently:true});
 // Plitənin su maskası (S×S, 0..255): poliqonlar 'lighter' ilə doldurulur (qonşu hissələr arasında tikiş qalmır)
 function waterMask(t,S){if(!WATER.ready)return null;if(wmC.width!==S){wmC.width=wmC.height=S}
@@ -1033,11 +1070,12 @@ function demColorTex(h,wm){ // peyk şəkli alınmasa: hündürlük qurşaqları
 function demAt(h,u,v){const px=Math.min(255,Math.max(0,u*256-0.5)),py=Math.min(255,Math.max(0,v*256-0.5));
   const x0=Math.floor(px),y0=Math.floor(py),x1=Math.min(255,x0+1),y1=Math.min(255,y0+1),fx=px-x0,fy=py-y0;
   const a=h[y0*256+x0],b=h[y0*256+x1],c=h[y1*256+x0],d=h[y1*256+x1];return (a*(1-fx)+b*fx)*(1-fy)+(c*(1-fx)+d*fx)*fy}
-function fixH(x,z,h){
+// m: kobud (uzaq) plitələrdə əlavə ehtiyat — iri üçbucaqlar apronun üstünü örtməsin
+function fixH(x,z,h,m){m=m||0;
   if(!(h>-500))h=0;h=Math.max(h,SEA);
-  for(const A of Object.values(AIRPORTS)){const rx=x-A.cx,rz=z-A.cz,u=Math.abs(rx*A.ux+rz*A.uz),v=Math.abs(-rx*A.uz+rz*A.ux);
-    const d=Math.hypot(Math.max(0,u-(A.len/2+500)),Math.max(0,v-(A.flatW||260)));
-    if(d<900){const t=d/900,s=t*t*(3-2*t);h=A.elev+(h-A.elev)*s}}
+  for(const k in AIRPORTS){const A=AIRPORTS[k];if(A.reg!==REG)continue;const rx=x-A.cx,rz=z-A.cz,u=Math.abs(rx*A.ux+rz*A.uz),v=-rx*A.uz+rz*A.ux,B=A.fb||900;
+    const d=Math.hypot(Math.max(0,u-m-(A.len/2+(A.fx||500))),Math.max(0,Math.abs(v)-m-(A.fw?A.fw[v>0?1:0]:260)));
+    if(d<B){const t=d/B,s=t*t*(3-2*t);h=A.elev+(h-A.elev)*s}}
   return h}
 // Relyef: peyk şəklinin rəng korreksiyası, günəşlə kölgələnmə, Xəzərdə dalğalı su (göy əksi + günəş parıltısı)
 const TER_U={sun:{value:new THREE.Vector3(0.4,0.75,0.3).normalize()},sunCol:{value:new THREE.Color(1,0.95,0.88)},zen:{value:new THREE.Color(0.16,0.36,0.74)},hor:{value:new THREE.Color(0.72,0.82,0.92)},time:{value:0},grade:{value:1},cam:{value:new THREE.Vector3()}};
@@ -1067,6 +1105,7 @@ async function loadTile(t){
   t.state=1;inflight++;
   await LAYOUTS_READY; // düzləşdirmə zonası (flatW) layout-dan asılıdır
   await WATER_READY;
+  if(t.state===-1){inflight--;return}
   let dem=null,tex=null;
   try{dem=t.z>DEMZ?await demSub(t.z,t.x,t.y):await loadDEM(t.z,t.x,t.y)}catch(e){dem=new Float32Array(65536)}
   const wm=waterMask(t,AUX),wm2=wm?waterMask(t,128):wm; // AUX ölçüsü mobil üçün kiçikdir; rəngli xəritə 128 istifadə edir
@@ -1074,10 +1113,10 @@ async function loadTile(t){
   const aux=auxTex(t,dem,wm);
   tex.anisotropy=Math.min(MOBILE?8:16,Math.max(4,gq('aniso',16)),renderer.capabilities.getMaxAnisotropy());tex.minFilter=THREE.LinearMipmapLinearFilter;
   const pos=new Float32Array(RG*RG*3),uv=new Float32Array(RG*RG*2),hg=new Float32Array((SEG+1)*(SEG+1)),wat=new Float32Array(RG*RG),hv=new Float32Array(RG*RG);
-  const skirt=15+tileW(t.z)*0.02;let sum=0;
+  const skirt=15+tileW(t.z)*0.02,mg=Math.min(900,Math.max(0,tileW(t.z)/SEG*1.5-60));let sum=0;
   for(let j=0;j<RG;j++){const jj=Math.min(SEG,Math.max(0,j-1)),lat=ty2lat(t.y+jj/SEG,t.z);
     for(let i=0;i<RG;i++){const ii=Math.min(SEG,Math.max(0,i-1)),lon=tx2lon(t.x+ii/SEG,t.z),w=ll2w(lat,lon);
-      const h0=demAt(dem,ii/SEG,jj/SEG);let h=fixH(w.x,w.z,h0);
+      const h0=demAt(dem,ii/SEG,jj/SEG);let h=fixH(w.x,w.z,h0,mg);
       const edge=i===0||j===0||i===RG-1||j===RG-1;
       if(edge)h-=skirt;else{hg[jj*(SEG+1)+ii]=h;sum+=h}
       const k=j*RG+i;wat[k]=wm===null&&h0<-26.5&&h<-26.5?1:0;hv[k]=edge?h+skirt:h;pos[k*3]=w.x;pos[k*3+1]=h;pos[k*3+2]=w.z;uv[k*2]=ii/SEG;uv[k*2+1]=1-jj/SEG}}
@@ -1159,8 +1198,8 @@ function drawND(){
   let x0=Math.min(...pts.map(p=>p[0])),x1=Math.max(...pts.map(p=>p[0])),z0=Math.min(...pts.map(p=>p[1])),z1=Math.max(...pts.map(p=>p[1]));
   const span=Math.max(x1-x0,z1-z0)*1.25+4000,mx=(x0+x1)/2,mz=(z0+z1)/2,k=S/span;
   const P=(x,z)=>[S/2+(x-mx)*k,S/2+(z-mz)*k];
-  const iaf=[ARR.tx-ARR.ux*IAFD,ARR.tz-ARR.uz*IAFD];
-  nc.strokeStyle='#ff4fd8';nc.lineWidth=2;nc.beginPath();nc.moveTo(...P(DEP.tx,DEP.tz));nc.lineTo(...P(...iaf));nc.lineTo(...P(ARR.tx,ARR.tz));nc.stroke();
+  const iaf=[ARR.tx-ARR.ux*ARR.iafd,ARR.tz-ARR.uz*ARR.iafd];
+  nc.strokeStyle='#ff4fd8';nc.lineWidth=2;nc.beginPath();nc.moveTo(...P(DEP.tx,DEP.tz));for(const w of [...DEP.sid,...ARR.star])nc.lineTo(...P(w.x,w.z));nc.lineTo(...P(...iaf));nc.lineTo(...P(ARR.tx,ARR.tz));nc.stroke();
   nc.font='bold 13px Inter';nc.fillStyle='#00e5ff';
   [[A,DEP],[B,ARR]].forEach(([ap])=>{const [px,py]=P(ap.cx,ap.cz);nc.beginPath();nc.arc(px,py,4,0,7);nc.fill();nc.fillText(ap.code,Math.min(px+6,S-34),py-6)});
   const [px,py]=P(st.x,st.z);nc.save();nc.translate(px,py);nc.rotate(-st.yaw);nc.fillStyle='#ffd400';nc.beginPath();nc.moveTo(0,-9);nc.lineTo(6,7);nc.lineTo(0,4);nc.lineTo(-6,7);nc.closePath();nc.fill();nc.restore();
@@ -1621,11 +1660,13 @@ function buildClouds(){
         shade=tint.clone().multiplyScalar(W===2?0.55:0.68).lerp(new THREE.Color(...T.zen),0.15);
   if(T.night){tint.multiplyScalar(0.16);shade.copy(tint).multiplyScalar(0.55)}   // gecə: buludlar ay işığında tünd boz
   const rnd=mulberry(7+W),P=[],C=[],U=[],K=[],I=[],top=new THREE.Color(),bot=new THREE.Color();CLOUDS=[];
-  const A=DEP?DEP.ap:AIRPORTS.GYD,B=ARR?ARR.ap:AIRPORTS.GNJ,rx=B.cx-A.cx,rz=B.cz-A.cz,rl=Math.hypot(rx,rz),nx=-rz/rl,nz=rx/rl;
+  const A=DEP?DEP.ap:AIRPORTS.GYD,B=ARR?ARR.ap:AIRPORTS.GNJ,rl0=Math.hypot(B.cx-A.cx,B.cz-A.cz),fk=Math.min(1,150000/rl0);
+  // uzaq reysdə marşrutun yalnız bu bölgədəki hissəsi (150 km)
+  const far=!!(A.virt||B.virt),k0=far?fk:1,ox=A.virt?B.cx+(A.cx-B.cx)*k0:A.cx,oz=A.virt?B.cz+(A.cz-B.cz)*k0:A.cz,rx=(B.cx-A.cx)*k0,rz=(B.cz-A.cz)*k0,rl=Math.hypot(rx,rz),nx=-rz/rl,nz=rx/rl;
   const cfg=[{n:30,base:[4200,5200],w:[900,1800]},{n:320,base:[1050,1600],w:[1000,2800]},{n:900,base:[850,1250],w:[1900,4400]}][W];
   const gauss=()=>(rnd()+rnd()+rnd()-1.5)*1.15;
   for(let i=0;i<cfg.n;i++){
-    let cx,cz;if(rnd()<0.75){const t=-0.15+rnd()*1.3,o=gauss()*22000;cx=A.cx+rx*t+nx*o;cz=A.cz+rz*t+nz*o}else{cx=ZONE.x0+rnd()*(ZONE.x1-ZONE.x0);cz=ZONE.z0+rnd()*(ZONE.z1-ZONE.z0)}
+    let cx,cz;if(rnd()<0.75){const t=-0.15+rnd()*1.3,o=gauss()*22000;cx=ox+rx*t+nx*o;cz=oz+rz*t+nz*o}else{cx=ZONE.x0+rnd()*(ZONE.x1-ZONE.x0);cz=ZONE.z0+rnd()*(ZONE.z1-ZONE.z0)}
     const w=cfg.w[0]+rnd()*(cfg.w[1]-cfg.w[0]),base=cfg.base[0]+rnd()*(cfg.base[1]-cfg.base[0]),hc=w*(W===0?0.18:0.42)*(0.6+rnd()*0.6);
     CLOUDS.push({x:cx,y:base+hc*0.45,z:cz,r:w*0.5,h:hc*0.6});
     const n=Math.round(5+w/260+rnd()*4);
@@ -1795,18 +1836,18 @@ function buildWorld(){
   terrainMat={color:new THREE.Color(T.tint)};TER_U.sun.value.copy(sunDir);TER_U.sunCol.value.set(T.sunCol);TER_U.zen.value.setRGB(...skyMat.uniforms.zen.value.toArray());TER_U.hor.value.setRGB(...skyMat.uniforms.hor.value.toArray());
   terrainGroup.children.forEach(m=>m.material.color.copy(terrainMat.color));
   scene.add(terrainGroup);
-  Object.values(AIRPORTS).forEach(buildAirport);APL.length=0;APL.push(...Object.values(AIRPORTS));
+  hereAps().forEach(buildAirport);APL.length=0;APL.push(...hereAps());
   GX.grassChunks=[];GX.ai=[];GX.lod=[];GX.parked=[];
   // 3D aeroport (terminal, körpülər, ot, trafik) yalnız uçuşun iki aeroportunda: yaddaş və FPS üçün
-  const USED=[DEP.ap,ARR.ap];USED.forEach(buildAirport3D);USED.forEach(gxAirportExtras);
+  const USED=[DEP.ap,ARR.ap].filter(a=>!a.virt);USED.forEach(buildAirport3D);USED.forEach(gxAirportExtras);
   // PAPI (enmə zolağı, solda)
   const lx=ARR.uz,lz=-ARR.ux; // sol vektor
-  window.papi=[];for(let i=0;i<4;i++){const p=new THREE.Mesh(new THREE.BoxGeometry(2,1,1),new THREE.MeshBasicMaterial({color:0xffffff}));const o=ARR.ap.wid/2+15+i*9;
+  window.papi=ARR.ap.virt?null:[];window.hoops=[];if(!ARR.ap.virt){for(let i=0;i<4;i++){const p=new THREE.Mesh(new THREE.BoxGeometry(2,1,1),new THREE.MeshBasicMaterial({color:0xffffff}));const o=ARR.ap.wid/2+15+i*9;
     p.position.set(ARR.tx+ARR.ux*300+lx*o,ARR.ap.elev+0.6,ARR.tz+ARR.uz*300+lz*o);scene.add(p);papi.push(p)}
   // Süzülmə yolu halqaları
-  window.hoops=[];const ax=ARR.tx+ARR.ux*300,az=ARR.tz+ARR.uz*300;
-  for(let d=9000;d>=600;d-=500){const h=new THREE.Mesh(new THREE.TorusGeometry(24,1.3,8,32),new THREE.MeshBasicMaterial({color:0x00e676,transparent:true,opacity:0.7}));
-    h.position.set(ax-ARR.ux*d,ARR.ap.elev+15+d*GS+3.2,az-ARR.uz*d);h.rotation.y=ARR.yaw;scene.add(h);hoops.push(h)}
+  const ax=ARR.tx+ARR.ux*300,az=ARR.tz+ARR.uz*300;
+  for(let d=Math.min(9000,ARR.iafd*0.7);d>=600;d-=500){const h=new THREE.Mesh(new THREE.TorusGeometry(24,1.3,8,32),new THREE.MeshBasicMaterial({color:0x00e676,transparent:true,opacity:0.7}));
+    h.position.set(ax-ARR.ux*d,ARR.ap.elev+15+d*GS+3.2,az-ARR.uz*d);h.rotation.y=ARR.yaw;scene.add(h);hoops.push(h)}}
   buildClouds();
 }
 // ================= 3D AEROPORT (OSM: aprons, taksi yolları, binalar) =================
@@ -2004,10 +2045,12 @@ function polyPath(pts){const cum=[0];for(let i=1;i<pts.length;i++)cum.push(cum[i
 // ---- Yer texnikası: yuvarlaq gövdələr, disk təkərlər, xəbərdarlıq zolaqları, işıqlar ----
 // Digər stand-larda park edilmiş təyyarələr (dekorasiya)
 async function parkAircraft(A,skip,fid){
-  const list=A.stands.filter(s=>s!==skip);let n=0;
+  const list=A.stands.filter(s=>s!==skip);let n=0;const busy=skip?[{x:skip.nx,z:skip.nz,S:ac.S}]:[];
   const TR={low:[3,4],med:[3,9],high:[99,16]}[sel.traffic]||[3,9];
   for(let i=0;i<list.length;i++){const s=list[i];if((TR[0]<99&&i%TR[0]===1)||(sel.traffic==='low'&&i%3===2)||n>=TR[1])continue;
     const hk=hash2(i*3.1,7.7),key=s.icao_code==='C'?(hk<0.4?'B737':'A320'):/^Cargo/.test(s.name)?'A3ST':(hk<0.3?'B787':hk<0.45?'B744':'A350');const AC=AIRCRAFT[key];
+    // qonşu stand üst-üstə düşürsə (MARS: bir geniş və ya iki dar) ikinci təyyarə qoyulmur
+    if(busy.some(q=>Math.hypot(q.x-s.nx,q.z-s.nz)<(q.S+AC.S)/2-2))continue;busy.push({x:s.nx,z:s.nz,S:AC.S});
     let g;try{g=await makePlane(key)}catch(e){continue}
     if(g.userData.gearG){g.userData.setGear(1);gxBake(g.userData.gearG)}   // dayanan təyyarə: şassi bir mesh
     if(fid!==FLIGHT||(!running&&!starting))return;
@@ -2170,9 +2213,10 @@ const sndBtn=document.getElementById('sndBtn');
 function updSndBtn(){sndBtn.textContent=SND.on?'🔊':'🔇';sndBtn.classList.toggle('on',SND.on)}
 sndBtn.onclick=()=>{SND.on=!SND.on;lsSet('ucusSnd',SND.on?'1':'0');if(!SND.on)vxStop();else sndInit();updSndBtn()};updSndBtn();
 // Uçuş mərhələlərinə görə elanlar və GPWS səsləri (hər addımda çağırılır)
+const remMin=()=>{const g=navInfo().togo;return ARR.ap.virt?Math.round(g/14200/5)*5+20:Math.max(5,Math.round(g/140/60)+3)};   // uzaq reys: ~850 km/saat
 function annStep(dt,agl,appr,desc){
   const A=st.ann||(st.ann={}),once=(k,f)=>{if(!A[k]){A[k]=1;VOX.k=k;f();VOX.k=null}},T=st.taxi;
-  const ft=agl*3.281,mins=Math.max(5,Math.round(navInfo().togo/140/60)+3);
+  const ft=agl*3.281,mins=remMin();
   if(T&&T.arr){
     if(['park','dock'].includes(T.stage))once('arrPark',()=>annc('Xanımlar və cənablar, təyyarə dayanacağa çatdı və mühərriklər söndürüldü. Təhlükəsizlik kəməri işarəsi söndü. Zəhmət olmasa əl yükünüzü götürün və rəflərdə əşya unutmayın.',{chime:1,en:'Ladies and gentlemen, we have arrived at the gate and the seat belt sign is now off. Please take all your belongings with you.'}));
     if(T.stage==='deboard')once('deb',()=>annc(`Kaspian Eyr ilə uçduğunuz üçün təşəkkür edirik. ${ARR.ap.city} şəhərində xoş vaxt keçirməyinizi arzulayırıq.`,{chime:0,en:`Thank you for flying Caspian Air. Enjoy your time in ${ARR.ap.city}.`}));
@@ -2184,7 +2228,7 @@ function annStep(dt,agl,appr,desc){
     return}
   if(!A.board)once('board',()=>annc(`Xanımlar və cənablar, Kaspian Eyr təyyarəsinə xoş gəlmisiniz. Təhlükəsizlik kəmərlərinizi bağlayın. ${ARR.ap.dat} uçuşumuz təxminən ${azNum(mins)} dəqiqə çəkəcək.`,{en:`Ladies and gentlemen, welcome aboard Caspian Air. Please fasten your seat belts. Our flight to ${ARR.ap.city} will take about ${mins} minutes.`}));
   if(st.autoTO&&!st.air)once('tko',()=>annc('Kabin heyəti, qalxışa hazır olun.',{chime:1,who:'cap',en:'Cabin crew, prepare for take off.'}));
-  if(st.air&&st.tookOff&&!desc&&st.y>CRZ-80)once('crz',()=>annc(`Xanımlar və cənablar, kapitan danışır. Uçuş hündürlüyümüz ${azNum(Math.round(crzFt()/1000))} min fut. ${ARR.ap.dat} təxminən ${azNum(mins)} dəqiqəyə enəcəyik. Uçuşdan zövq alın.`,{who:'cap',en:`Ladies and gentlemen, this is your captain speaking. We are cruising at seven thousand feet and expect to land in ${ARR.ap.city} in about ${mins} minutes. Enjoy the flight.`}));
+  if(st.air&&st.tookOff&&!desc&&st.y>CRZ-80)once('crz',()=>annc(`Xanımlar və cənablar, kapitan danışır. Uçuş hündürlüyümüz ${azNum(Math.round(crzFt()/1000))} min fut. ${ARR.ap.dat} təxminən ${azNum(mins)} dəqiqəyə enəcəyik. Uçuşdan zövq alın.`,{who:'cap',en:`Ladies and gentlemen, this is your captain speaking. We are cruising at ${Math.round(crzFt()/1000)} thousand feet and expect to land in ${ARR.ap.city} in about ${mins} minutes. Enjoy the flight.`}));
   if(st.air&&st.tookOff&&desc)once('desc',()=>annc('Xanımlar və cənablar, enişə keçirik. Zəhmət olmasa təhlükəsizlik kəmərlərinizi bağlayın, oturacaqlarınızı dik vəziyyətə gətirin və masaları qatlayın.',{en:'Ladies and gentlemen, we have started our descent. Please fasten your seat belts, bring your seats upright and stow your tray tables.'}));
   if(st.air&&(st.loc||appr))once('cabin',()=>annc('Kabin heyəti, enişə hazır olun.',{chime:1,who:'cap',en:'Cabin crew, prepare for landing.'}));
   if(st.air&&appr&&st.vy<0){const p=A.pft||1e9;
@@ -2254,8 +2298,13 @@ function drawTaxiLine(pts,elev){if(taxiLine){scene.remove(taxiLine);taxiLine=nul
 function pickArrStand(B){const c=(B.stands||[]).filter(s=>s.aircraft.includes(STAND_AS[ac.key]||ac.key)&&s.taxi_out&&Object.keys(s.taxi_out).length);
   const cg=c.filter(s=>/^Cargo/.test(s.name)),rem=c.filter(s=>s.type!=='contact'),con=c.filter(s=>s.type==='contact'),L=ac.cargo?(cg.length?cg:rem.length?rem:c):(con.length?con:c);return L.length?L[Math.floor(Math.random()*L.length)]:null}
 // Enişdən sonra: zolaqdan çıxış → taksi yolları (stand-ın taxi_out marşrutu tərsinə) → stand
+// Ən qısa taksi: hansı uca gedən marşrutun çıxışı qabaqda və yaxındırsa
+function bestExit(S){const al=p=>(p.x-ARR.tx)*ARR.ux+(p.z-ARR.tz)*ARR.uz,cur=al(st);let b=null,bd=1e12;
+  for(const id of Object.keys(S.taxi_out)){let r=S.taxi_out[id].map(([la,lo])=>ll2w(la,lo)).reverse();while(r.length>1&&onRunway(ARR.ap,r[0].x,r[0].z)&&al(r[0])<cur+40)r.shift();
+    const a=Math.max(cur+40,al(r[0]));let d=a-cur+Math.hypot(ARR.tx+ARR.ux*a-r[0].x,ARR.tz+ARR.uz*a-r[0].z)*(al(r[0])<cur?3:1);for(let i=1;i<r.length;i++)d+=Math.hypot(r[i].x-r[i-1].x,r[i].z-r[i-1].z);if(d<bd){bd=d;b=id}}
+  return b}
 function startArrTaxi(){
-  const B=ARR.ap,S=ARR_STAND,rid=Object.keys(S.taxi_out)[0];
+  const B=ARR.ap,S=ARR_STAND,rid=bestExit(S);
   const h=S.nose_heading*Math.PI/180,dx=Math.sin(h),dz=-Math.cos(h),C={x:S.nx-dx*ac.L/2,z:S.nz-dz*ac.L/2};
   const al=p=>(p.x-ARR.tx)*ARR.ux+(p.z-ARR.tz)*ARR.uz,cur=al(st);
   let raw=S.taxi_out[rid].map(([la,lo])=>ll2w(la,lo)).reverse();
@@ -2279,18 +2328,21 @@ async function startGame(){
   const stand=opt.kind==='st'?opt.stand:null;
   let depId=stand?(A.layout.default_departure||route.dep):opt.id.slice(3);
   if(stand&&!(stand.taxi_out||{})[depId])depId=Object.keys(stand.taxi_out||{})[0]||route.dep;
-  DEP=A.rw[depId];ARR=AIRPORTS[route.to].rw[route.arr];CRZ=crzFor(route.from,route.to);
+  const far=isFar(route.from,route.to);
+  setFrame(A.reg,far||route.from==='TBS'||route.to==='TBS');
+  DEP=A.rw[depId];ARR=AIRPORTS[route.to].rw[route.arr];if(far)ARR=virtRw(ARR,A);CRZ=crzFor(route.from,route.to);
   ac=Object.assign({},AIRCRAFT[sel.ac]);
   try{history.pushState({g:1},'')}catch(e){}
   $('menu').style.display='none';document.body.classList.remove('inMenu');$('msg').style.display='none';
   $('load').style.display='flex';$('loadTxt').textContent=`${ac.name} yüklənir…`;$('loadBar').style.width='0%';tkoBtn.style.display='none';
+  await WATER_READY;if(fid!==FLIGHT)return;   // aeroport otu suyun üstünə düşməsin
   buildWorld();
   plane=await makePlane(sel.ac,f=>{$('loadBar').style.width=Math.round(f*100)+'%'});if(fid!==FLIGHT)return;
   scene.add(plane);
   $('attrModel').textContent=plane.isGLB?` · Model: ${ac.credit} (${ac.lic||'CC BY 4.0'})`:` · Model: sadələşdirilmiş ${ac.key} (${ac.file} tapılmadı)`;
-  {const R=Math.max(gq('sbox',80),ac.S*0.75),S=sun.shadow.camera;S.left=-R;S.right=R;S.top=R;S.bottom=-R;S.updateProjectionMatrix()}
-  st={pitch:0,roll:0,spd:0,vy:0,air:false,done:false,tookOff:false,t:0,loc:false,autoTO:false,manThr:0,gearT:1,gearA:1,ann:{},flapSel:null,flapLvl:2,sb:false,rev:false};
-  ARR_STAND=pickArrStand(AIRPORTS[route.to]);
+  sunBox();
+  st={pitch:0,roll:0,spd:0,vy:0,air:false,done:false,tookOff:false,t:0,loc:false,autoTO:false,manThr:0,gearT:1,gearA:1,ann:{},flapSel:null,flapLvl:2,sb:false,rev:false,far:far?1:0,wp:[...DEP.sid,...ARR.star]};
+  ARR_STAND=far?null:pickArrStand(AIRPORTS[route.to]);
   const route2=stand&&(stand.taxi_out||{})[depId];
   if(stand&&route2){
     // Stand: burun dayanma nöqtəsi + nose_heading → təyyarənin mərkəzi burundan L/2 arxada
@@ -2308,25 +2360,47 @@ async function startGame(){
   $('tbRoute').textContent=`${route.from} → ${route.to}`;
   plane.position.set(st.x,st.y+plane.userData.yOff,st.z);plane.rotation.set(0,st.yaw,0);
   const k=ac.L/37.6;camPos.set(st.x+Math.sin(st.yaw)*55*k,st.y+14*k,st.z+Math.cos(st.yaw)*55*k);
-  running=true;loading=true;loadStart=performance.now();starting=false;
-  parkAircraft(A,stand,fid);parkAircraft(AIRPORTS[route.to],ARR_STAND,fid);
+  running=true;loading=true;transit=0;loadMin=0;loadStart=performance.now();starting=false;
+  parkAircraft(A,stand,fid);if(!far)parkAircraft(AIRPORTS[route.to],ARR_STAND,fid);
   }catch(e){console.error('Uçuş başlamadı',e);starting=false;running=false;$('load').style.display='none';$('menu').style.display='';mGo('home');flashTip&&flashTip('Uçuş başlamadı, yenidən cəhd et')}
 }
-let loadStart=0;
+let loadStart=0,loadMin=0,transit=0;
+function sunBox(){const R=Math.max(gq('sbox',80),ac.S*0.75),S=sun.shadow.camera;S.left=-R;S.right=R;S.top=R;S.bottom=-R;S.updateProjectionMatrix()}
+// Uzaq reys: kalkış bölgəsindən ~80 km çıxanda kruizin orta hissəsi ötürülür, təyyarə eniş aeroportuna ~140 km qalmış yeni bölgədə davam edir
+const FAR_OUT=80000,FAR_IN=140000;
+function startTransit(){
+  const A=AIRPORTS[route.from],B=AIRPORTS[route.to],km=gcKm(A,B),fid=FLIGHT;transit=1;timeScale=1;setT(tsBtn,'⏩ x1');
+  $('loadTxt').textContent=`Kruiz · ${Math.round(km)} km · ${A.city} → ${B.city}`;$('loadBar').style.width='0%';$('load').style.display='flex';
+  setTimeout(async()=>{try{
+    if(fid!==FLIGHT||!running){transit=0;return}
+    const flown=Math.hypot(st.x-A.cx,st.z-A.cz),dep=DEP;
+    if(taxiLine){scene.remove(taxiLine);taxiLine=null}
+    const ok=()=>fid===FLIGHT&&running;
+    scene.remove(plane);setFrame(B.reg,true);await WATER_READY;if(!ok()){transit=0;return}
+    ARR=B.rw[route.arr];DEP=virtRw(A.rw[dep.id],B);ARR_STAND=pickArrStand(B);
+    buildWorld();scene.add(plane);sunBox();
+    const b=gcBrg(B,A);
+    st.x=B.cx+Math.sin(b)*FAR_IN;st.z=B.cz-Math.cos(b)*FAR_IN;st.y=CRZ;st.vy=0;st.roll=0;st.pitch=0.02;st.spd=Math.max(st.spd,140);
+    st.wp=[...ARR.star];st.loc=false;st.far=2;st.t+=Math.max(0,km*1000-flown-FAR_IN)/236;
+    const n=navInfo();st.yaw=Math.atan2(-(n.gx-st.x),-(n.gz-st.z));
+    plane.position.set(st.x,st.y+plane.userData.yOff,st.z);plane.rotation.set(0,st.yaw,0);
+    const k=ac.L/37.6;camPos.set(st.x+Math.sin(st.yaw)*55*k,st.y+14*k,st.z+Math.cos(st.yaw)*55*k);camera.position.copy(camPos);
+    parkAircraft(B,ARR_STAND,fid);loading=true;loadMin=2200;loadStart=performance.now();transit=0;
+  }catch(e){console.error('Bölgə keçidi',e);transit=0;$('load').style.display='none';showMenu();flashTip('Uçuş başlamadı, yenidən cəhd et')}},80)}
 function checkLoaded(){
   // Təyyarənin altındakı ən incə plitə hazır olana qədər gözlə
   const {lat,lon}=w2ll(st.x,st.z);let best=0;
   for(let z=ROOTZ;z<=MAXZ;z++){const t=tiles.get(z+'/'+Math.floor(lon2tx(lon,z))+'/'+Math.floor(lat2ty(lat,z)));if(t&&t.state===2)best=z}
   const p=Math.min(1,(best-ROOTZ+1)/(13-ROOTZ));
   document.getElementById('loadBar').style.width=Math.round(p*100)+'%';
-  document.getElementById('loadTxt').textContent=`Xəritə yüklənir… ${AIRPORTS[route.from].city}`;
+  if(st.far!==2)document.getElementById('loadTxt').textContent=`Xəritə yüklənir… ${AIRPORTS[route.from].city}`;
   // orta detallı plitə hazırdırsa başla: ən incə plitələr uçuş zamanı arxa planda gəlir (gözləmə qısalır)
-  if(best>=12||performance.now()-loadStart>9000){
+  if((best>=(st.far===2?11:12)&&performance.now()-loadStart>loadMin)||performance.now()-loadStart>9000){
     loading=false;document.getElementById('load').style.display='none';
     // Kokpit və bütün materialların şeyderləri indi qurulur → sonra kamera dəyişəndə donma olmur
     try{if(!cockpit&&typeof buildCockpit==='function'){cockpit=buildCockpit();scene.add(cockpit);drawCkScreens();ckND()}
       cockpit.visible=true;cockpit.position.copy(camera.position);cockpit.quaternion.copy(camera.quaternion);cockpit.translateZ(-1.5);cockpit.updateMatrixWorld(true);
-      acEnvRefresh();renderer.compile(scene,camera);renderer.render(scene,camera);gpuWarm(null);cockpit.visible=false}catch(e){}tkoBtn.textContent=st.taxi?'PUSHBACK ▶':'TAKEOFF ▲';tkoBtn.style.display=st.taxi&&st.taxi.stage!=='ready'?'none':'block';
+      acEnvRefresh();renderer.compile(scene,camera);renderer.render(scene,camera);gpuWarm(null);cockpit.visible=false}catch(e){}tkoBtn.textContent=st.taxi?'PUSHBACK ▶':'TAKEOFF ▲';tkoBtn.style.display=st.air||(st.taxi&&st.taxi.stage!=='ready')?'none':'block';
   }
 }
 function showMenu(){if(starting)return;running=false;vxStop();if(SND.ctx&&SND.ctx.suspend)SND.ctx.suspend();if(taxiLine&&scene){scene.remove(taxiLine);taxiLine=null}loading=false;tkoBtn.style.display='none';document.getElementById('load').style.display='none';document.getElementById('menu').style.display='flex';mGo('home');document.getElementById('msg').style.display='none'}
@@ -2338,10 +2412,12 @@ function navInfo(){
   // Enmə zolağına qalan məsafə: (IAF-a qədər) + IAF-dan astanaya
   const ax=ARR.tx+ARR.ux*300,az=ARR.tz+ARR.uz*300;
   const rx=st.x-ax,rz=st.z-az,along=rx*ARR.ux+rz*ARR.uz,cross=-rx*ARR.uz+rz*ARR.ux; // cross>0 = sağda
-  const ix=ax-ARR.ux*IAFD,iz=az-ARR.uz*IAFD;
+  const D=ARR.iafd,ix=ax-ARR.ux*D,iz=az-ARR.uz*D,W=st.wp||[];
   const onFinal=st.loc;
-  const togo=onFinal?Math.max(0,-along):Math.hypot(st.x-ix,st.z-iz)+IAFD;
-  return {along,cross,togo,ix,iz}
+  // SID/STAR nöqtələri varsa yol onların üzərindən ölçülür
+  let px=st.x,pz=st.z,L=0;if(!onFinal)for(const w of W){L+=Math.hypot(w.x-px,w.z-pz);px=w.x;pz=w.z}
+  const togo=onFinal?Math.max(0,-along):L+Math.hypot(px-ix,pz-iz)+D;
+  return {along,cross,togo,ix,iz,gx:W.length?W[0].x:ix,gz:W.length?W[0].z:iz}
 }
 function onRunway(A,x,z,m){const rx=x-A.cx,rz=z-A.cz;return Math.abs(rx*A.ux+rz*A.uz)<A.len/2+(m||0)&&Math.abs(-rx*A.uz+rz*A.ux)<A.wid*0.75}
 
@@ -2436,6 +2512,7 @@ function step(dt){
   if(CTL.s!==1||CTL.inv){ix=clamp(ix*CTL.s,-1,1);iy=clamp(iy*CTL.s*(CTL.inv?-1:1),-1,1)}
   const brake=input.brake||keys['b'];
   const gH=groundH(st.x,st.z),agl=st.y-gH;
+  while(st.wp.length&&(st.loc||Math.hypot(st.wp[0].x-st.x,st.wp[0].z-st.z)<(apOn?1500:5000)))st.wp.shift();
   const nav=navInfo();
   const appr=nav.togo<25000;               // yaxınlaşma: flaplar, şassi, aşağı sürət
   // avtomatik flap pilləsi: qalxış 2, dırmanma 1, yaxınlaşma 3 → FULL, kruiz 0; pilot seçibsə onun pilləsi
@@ -2463,20 +2540,20 @@ function step(dt){
   if(st.air){
     if(agl>15)st.tookOff=true;
     // --- Lateral naviqasiya ---
-    if(!st.loc&&nav.along<-800&&-nav.along<IAFD+4000&&Math.abs(nav.cross)<3000&&Math.abs(angDiff(st.yaw,ARR.yaw))<1.9)st.loc=true;
+    if(!st.loc&&nav.along<-800&&-nav.along<ARR.iafd+4000&&Math.abs(nav.cross)<(ARR.iafd<IAFD?1500:3000)&&Math.abs(angDiff(st.yaw,ARR.yaw))<1.9)st.loc=true;
     let yawT;
     if(st.loc){yawT=ARR.yaw+clamp(nav.cross*0.0015,-0.7,0.7)}       // lokalayzer
-    else yawT=Math.atan2(-(nav.ix-st.x),-(nav.iz-st.z));            // IAF nöqtəsinə
+    else yawT=Math.atan2(-(nav.gx-st.x),-(nav.gz-st.z));            // IAF nöqtəsinə
     if(agl<300&&!st.loc&&nav.togo>30000)yawT=DEP.yaw;                // qalxışdan sonra düz
     const apTr=clamp(angDiff(st.yaw,yawT)*2.5,-0.42,0.42);
     // --- Vertikal: kruiz və ya 3° süzülmə profili ---
     const prof=Math.min(CRZ,ARR.ap.elev+15+Math.max(0,nav.togo)*GS);
     const desc=prof<CRZ;st.desc=desc;
     let vyT=clamp((prof-st.y)*0.06+(desc?-st.spd*GS:0),-9,11);
-    if(!st.loc&&desc&&st.y<ARR.ap.elev+450)vyT=Math.max(vyT,0);       // lokalayzerə qədər 1500 ft-dən aşağı enmə
+    if(!st.loc&&desc&&st.y<ARR.ap.elev+Math.min(450,ARR.iafd*GS+25))vyT=Math.max(vyT,0);       // lokalayzerə qədər 1500 ft-dən aşağı enmə
     if(agl<250&&nav.togo>30000)vyT=Math.max(vyT,8);                   // qalxış: güclü dırmanma
     // Relyef qoruyucusu (GPWS kimi): qarşıdakı 6 km-də dağ varsa enmə dayanır, dırmanır
-    if(!st.loc&&nav.togo>9000){const fx=-Math.sin(st.yaw),fz=-Math.cos(st.yaw);let hm=-1e9;for(const d of [0,1500,3000,4500,6000])hm=Math.max(hm,groundH(st.x+fx*d,st.z+fz*d));
+    if(!st.loc&&nav.togo>9000&&!(ARR.iafd<IAFD&&nav.togo<32000)){const fx=-Math.sin(st.yaw),fz=-Math.cos(st.yaw);let hm=-1e9;for(const d of [0,1500,3000,4500,6000])hm=Math.max(hm,groundH(st.x+fx*d,st.z+fz*d));
       if(st.y<hm+380)vyT=Math.max(vyT,clamp((hm+420-st.y)*0.05,1.5,11))}
     const apTp=clamp(Math.asin(clamp(vyT/Math.max(st.spd,40),-0.5,0.5)),-0.12,0.16);
     const spdT=agl<400&&nav.togo>30000?85:nav.togo<14000?ac.stall+10:nav.togo<30000?95:140;
@@ -2539,7 +2616,9 @@ function step(dt){
     if(st.touch!==undefined&&st.spd<3&&onRunway(ARR.ap,st.x,st.z,200))return arrivalDone();
   }
   if(!st.done)annStep(dt,st.y-g2,navInfo().togo<25000,!!st.desc);
-  if(st.x<ZONE.x0||st.x>ZONE.x1||st.z<ZONE.z0||st.z>ZONE.z1)return end('Uçuş zonasından çıxdın','Yenidən cəhd et.');
+  const out=st.x<ZONE.x0||st.x>ZONE.x1||st.z<ZONE.z0||st.z>ZONE.z1;
+  if(st.far===1&&!st.done&&st.air&&st.tookOff&&(out||Math.hypot(st.x-DEP.ap.cx,st.z-DEP.ap.cz)>FAR_OUT)){startTransit();return}
+  if(out)return end('Uçuş zonasından çıxdın','Yenidən cəhd et.');
 }
 const _v1=new THREE.Vector3(),_v2=new THREE.Vector3(),_v3=new THREE.Vector3(),_v4=new THREE.Vector3();
 function updPlane(dt){
@@ -2591,12 +2670,13 @@ function loop(t){
   requestAnimationFrame(loop);
   const dt=Math.min(0.05,(t-last)/1000);last=t;if(!running)last0=t;
   if(!running||!scene){if(!running&&!starting&&!document.hidden){if(V360.on)v360Render(t);else if($('menu').style.display!=='none')heroRender(t)}return}
+  if(transit)return;   // bölgə keçidi gedir (səhnə yenidən qurulur)
   if(loading)checkLoaded();else dprTick((t-last0)/1000);last0=t;
   if(!loading&&!st.done){
     if(warpWant&&canWarp()){timeScale=warpWant;warpWant=0;setT(tsBtn,'⏩ x'+timeScale)}
     if(!st.air&&!st.taxi)warpWant=0;
     if(timeScale>1&&!canWarp()){timeScale=1;setT(tsBtn,'⏩ x1');if(st.air&&st.tookOff)flashTip('Zolaq görünür: sürətli uçuş söndürüldü')}
-    for(let i=0;i<timeScale&&!st.done;i++)step(dt);
+    for(let i=0;i<timeScale&&!st.done&&!transit;i++)step(dt);
   }
   updPlane(dt);updSmoke(dt);
   // Yaxınlaşma işıqlarının "qaçan" effekti
@@ -2632,7 +2712,7 @@ function loop(t){
     setT(document.getElementById('tbPhase'),loading?'Yüklənir':st.phase||'Zolaqda');
     const togo=st.togo!==undefined?st.togo:navInfo().togo;
     setT(document.getElementById('tbDist'),Math.round(togo/1000));
-    setT(document.getElementById('tbEta'),st.air&&st.spd>30?'ETA '+Math.max(1,Math.round(togo/st.spd/60))+' dəq':TOD[todKey].name);
+    setT(document.getElementById('tbEta'),st.air&&st.spd>30?'ETA '+Math.max(1,ARR.ap.virt?remMin():Math.round(togo/st.spd/60))+' dəq':TOD[todKey].name);
     tsBtn.style.opacity=canWarp()?1:0.4;
     document.getElementById('thrFill').style.height=(input.thr*100)+'%';
     setT(document.getElementById('thrLbl'),'THR '+Math.round(input.thr*100)+'%');

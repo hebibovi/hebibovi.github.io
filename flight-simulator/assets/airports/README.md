@@ -8,6 +8,11 @@ Oyun (`ucus/index.html`) bu faylları avtomatik oxuyur:
 - `UBBL.json`: Lənkəran (ən çox E kodu, 1 stand)
 - `UBBQ.json`: Qəbələ
 - `UBBY.json`: Zaqatala (yalnız C kodu: A320/737 ölçülü)
+- `LTFM.json`: İstanbul · `LTCG.json`: Trabzon · `UGTB.json`: Tbilisi · `UUEE.json`: Moskva Şeremetyevo
+- `LYTV.json`: Tivat · `LKPR.json`: Praqa · `LIRF.json`: Roma Fiumiçino
+
+Beynəlxalq aeroportların xəritə çərçivələri (koordinat mərkəzi, düzləşdirmə) `tools/regions.py` və `index.html` → `REGIONS`-dadır; ikisi eyni olmalıdır.
+Şəhər: `CITIES=IST python3 tools/build_city.py SRC assets/city`, su: `WREG=IST python3 tools/build_water.py SRC assets/world`.
 
 Fayllar `ucus/tools/build_layouts.py` ilə OpenStreetMap məlumatından (Overture Maps vasitəsilə,
 `ucus/tools/fetch_overture.py`) yaradılır. Fayl yoxdursa, aeroportda yalnız zolaq olur, gate seçimi olmur.

@@ -674,7 +674,14 @@ function gxMask(A,hl,hw,px){
   (L.buildings||[]).forEach(b=>{x.beginPath();b.poly.forEach((q,i)=>{const [u,v]=toC(q);i?x.lineTo(u,v):x.moveTo(u,v)});x.closePath();x.fill();x.lineWidth=6/px;x.stroke()});
   x.fillRect(0,(hw-(A.wid/2+22))/px,W,(A.wid+44)/px);
   (L.extra_runways||[]).forEach(r=>{const e=Object.values(r.ends);x.lineWidth=((r.width_m||45)+40)/px;x.beginPath();const a=toC([e[0].lat,e[0].lon]),b=toC([e[1].lat,e[1].lon]);x.moveTo(...a);x.lineTo(...b);x.stroke()});
-  const d=x.getImageData(0,0,W,H).data;return {W,H,px,hl,hw,ok:(u,v)=>{const i=Math.floor(v/px)*W+Math.floor(u/px);return i>=0&&i<W*H&&d[i*4]>128},
+  let wt=null;
+  if(A.reg!=='AZ'&&WATER.ready){   // su: ot örtüyü və kollar dənizin/çayın üstünə çıxmır
+    const S=512,k=document.createElement('canvas');k.width=k.height=S;const y=k.getContext('2d');y.fillStyle='#fff';y.fillRect(0,0,S,S);y.fillStyle=y.strokeStyle='#000';y.filter='blur(3px)';
+    const P=(X,Z)=>{const rx=X-A.cx,rz=Z-A.cz;return [(rx*ax+rz*az+hl)/(2*hl)*S,(-rx*az+rz*ax+hw)/(2*hw)*S]},R=Math.hypot(hl,hw);
+    for(const p of WATER.P){const b=p.b;if(b[2]<A.cx-R||b[0]>A.cx+R||b[3]<A.cz-R||b[1]>A.cz+R)continue;y.beginPath();for(const q of p.R){y.moveTo(...P(q[0],q[1]));for(let i=2;i<q.length;i+=2)y.lineTo(...P(q[i],q[i+1]));y.closePath()}y.lineWidth=60/(2*hl)*S;y.fill('evenodd');y.stroke()}
+    x.globalCompositeOperation='multiply';x.drawImage(k,0,0,W,H);x.globalCompositeOperation='source-over';
+    wt=new THREE.CanvasTexture(k);wt.generateMipmaps=false;wt.minFilter=THREE.LinearFilter}
+  const d=x.getImageData(0,0,W,H).data;return {W,H,px,hl,hw,wt,ok:(u,v)=>{const i=Math.floor(v/px)*W+Math.floor(u/px);return i>=0&&i<W*H&&d[i*4]>128},
     w2:(lu,lv)=>({x:A.cx+ax*(lu-hl)-az*(lv-hw),z:A.cz+az*(lu-hl)+ax*(lv-hw)})}}
 function gxGrassTex(){if(GX.gTex)return GX.gTex;
   GX.gTex=gxTex(512,512,(x,w,h)=>{x.fillStyle='#7c8746';x.fillRect(0,0,w,h);
@@ -689,10 +696,11 @@ function gxGrass(A){
   // 1) Ot örtüyü (kənarlarda peyk şəklinə yumşaq keçid)
   const geo=new THREE.PlaneGeometry(2*hl,2*hw,Math.ceil(2*hl/100),Math.ceil(2*hw/100));/* böyük üçbucaqlar log-depth-də apronla qarışır */geo.rotateX(-Math.PI/2);
   const mat=new THREE.MeshLambertMaterial({map:GX.gTex,transparent:true,depthWrite:true});
-  mat.onBeforeCompile=sh=>{sh.uniforms.gRep={value:new THREE.Vector2(2*hl/9,2*hw/9)};sh.uniforms.gSize={value:new THREE.Vector2(2*hl,2*hw)};
-    sh.fragmentShader='uniform vec2 gRep;uniform vec2 gSize;\n'+sh.fragmentShader.replace('#include <map_fragment>',
+  mat.onBeforeCompile=sh=>{sh.uniforms.gRep={value:new THREE.Vector2(2*hl/9,2*hw/9)};sh.uniforms.gSize={value:new THREE.Vector2(2*hl,2*hw)};if(M.wt)sh.uniforms.gWat={value:M.wt};
+    sh.fragmentShader=(M.wt?'uniform sampler2D gWat;\n':'')+'uniform vec2 gRep;uniform vec2 gSize;\n'+sh.fragmentShader.replace('#include <map_fragment>',
       `vec4 texelColor=texture2D(map,vUv*gRep);texelColor=mapTexelToLinear(texelColor);vec4 t2=texture2D(map,vUv*gRep*0.13+0.37);diffuseColor*=mix(texelColor,t2,0.35);
-       vec2 e=min(vUv,1.0-vUv)*gSize;diffuseColor.a*=0.78*clamp(min(e.x,e.y)/650.0,0.0,1.0);`)};
+       vec2 e=min(vUv,1.0-vUv)*gSize;diffuseColor.a*=0.78*clamp(min(e.x,e.y)/650.0,0.0,1.0);${M.wt?'diffuseColor.a*=texture2D(gWat,vUv).g;if(diffuseColor.a<0.01)discard;':''}`)};
+  if(M.wt)mat.customProgramCacheKey=()=>'grassW';
   const m=new THREE.Mesh(geo,mat);m.position.set(A.cx,A.elev+0.035,A.cz);m.rotation.y=Math.atan2(-A.ux,-A.uz)+Math.PI/2;m.renderOrder=-1;m.receiveShadow=true;scene.add(m);
   // Yerləşmə yoxlaması: PlaneGeometry rotation ilə maska oxlarının uyğunluğu
   // 2) Ot kolları (instanced, külək) — 300 m-lik çanklarda, yaxında görünür
@@ -753,7 +761,7 @@ function gxMarkings(A){
     bl.forEach((p,i)=>{mt.makeTranslation(p.x-O.x,0,p.z-O.z);m.setMatrixAt(i,mt)});m.position.set(O.x,A.elev,O.z);m.frustumCulled=false;scene.add(m)}
 }
 // Ağac üçün yer yoxlaması: aeroport səkisindən (zolaq, taksi yolu, apron, bina) uzaq olmalıdır
-function gxTreeOk(x,z){for(const A of Object.values(AIRPORTS)){const G=A.gmask;if(!G)continue;
+function gxTreeOk(x,z){for(const A of hereAps()){const G=A.gmask;if(!G)continue;
     const rx=x-A.cx,rz=z-A.cz,u=rx*A.ux+rz*A.uz+G.hl,v=-rx*A.uz+rz*A.ux+G.hw;
     if(u<-60||v<-60||u>2*G.hl+60||v>2*G.hw+60)continue;
     return false;   // aeroport ərazisində (perimetr içində) ağac olmur

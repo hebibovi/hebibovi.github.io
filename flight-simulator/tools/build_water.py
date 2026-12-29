@@ -10,9 +10,16 @@ src, out = sys.argv[1], sys.argv[2]; os.makedirs(out, exist_ok=True)
 LAT0, LON0 = 40.6, 48.18
 MX = 111320 * math.cos(math.radians(LAT0)); MZ = 110574
 REG = box(43.8, 37.4, 52.4, 43.3)
+# WREG=IST kimi: beynəlxalq region üçün ayrıca fayl (assets/world/IST.bin), öz çərçivəsində
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import regions as RG
+WREG = os.environ.get('WREG'); MINA = float(os.environ.get('MINA', 2500))
+WBOX = {'IST': (27.9, 40.6, 29.7, 41.7), 'TZX': (38.9, 40.5, 40.7, 41.5), 'SVO': (36.0, 55.2, 38.9, 56.7), 'TIV': (17.8, 41.8, 19.6, 43.1), 'PRG': (13.2, 49.5, 15.4, 50.7), 'FCO': (11.3, 41.2, 13.2, 42.5)}
+if WREG: LAT0, LON0 = RG.FRAMES[WREG]; MX = 111320 * math.cos(math.radians(LAT0)); REG = box(*WBOX[WREG])
 POLY = {('water', 'water'), ('reservoir', 'reservoir'), ('lake', 'lake'), ('lake', 'oxbow'), ('lake', 'lagoon'), ('river', 'river'), ('ocean', 'ocean'), ('canal', 'canal'), ('pond', 'pond'), ('reservoir', 'basin')}
 LINE = {('river', 'river'): 16, ('canal', 'canal'): 7}
 rows = json.load(open(os.path.join(src, 'water.json')))
+if WREG: rows = rows[WREG]
 polys = []; lines = []
 for r in rows:
     k = (r['s'], r['c']); g = shape(r['g'])
@@ -20,7 +27,7 @@ for r in rows:
         g = g.buffer(0).intersection(REG)
         if g.is_empty: continue
         a = g.area * MX * MZ
-        if a < (6000 if k[0] == 'pond' else 2500): continue
+        if a < (max(6000, MINA) if k[0] == 'pond' else MINA): continue
         polys.append(g)
     elif g.geom_type == 'LineString' and k in LINE:
         g = g.intersection(REG)
@@ -66,5 +73,5 @@ for wd, l in lines:
     l = l.simplify(tol)
     w(struct.pack('<B', wd)); enc(w, list(l.coords)); npt += len(l.coords)
 data = buf.getvalue()
-open(os.path.join(out, 'water.bin'), 'wb').write(data)
+open(os.path.join(out, (WREG or 'water') + '.bin'), 'wb').write(data)
 print('hissə', len(simp), 'nöqtə', npt, 'KB', len(data) // 1024)
