@@ -62,6 +62,10 @@ Sound · camera|Sound · camera|Ses · kamera|Звук · камера
 📷 Kokpit|📷 Cockpit|📷 Kokpit|📷 Кабина
 📷 Pilot|📷 Pilot|📷 Pilot|📷 Пилот
 📷 Kənardan|📷 Outside|📷 Dışarıdan|📷 Снаружи
+📷 Qanad|📷 Wing|📷 Kanat|📷 Крыло
+📷 Kino|📷 Cinematic|📷 Sinematik|📷 Кино
+📷 Yaxınlaşma|📷 Approach|📷 Yaklaşma|📷 Заход
+📷 Eniş|📷 Landing|📷 İniş|📷 Посадка
 Arxadan|Chase|Arkadan|Сзади
 Kokpit|Cockpit|Kokpit|Кабина
 # flights · saved on this device|# flights · saved on this device|# uçuş · bu cihazda kayıtlı|Полётов: # · сохранено на этом устройстве
@@ -120,6 +124,16 @@ Start Flight|Start Flight|Uçuşu Başlat|Начать полёт
 Flight|Flight|Uçuş|Полёт
 Clear|Clear|Açık|Ясно
 Few clouds|Few clouds|Az bulutlu|Малооблачно
+Rain|Rain|Yağmur|Дождь
+Storm|Storm|Fırtına|Гроза
+Snow|Snow|Kar|Снег
+Fog|Fog|Sis|Туман
+#:# · Sunrise|#:# · Sunrise|#:# · Gün doğumu|#:# · Рассвет
+#:# · Golden hour|#:# · Golden hour|#:# · Altın saat|#:# · Золотой час
+#:# · Twilight|#:# · Twilight|#:# · Alacakaranlık|#:# · Сумерки
+Sunrise|Sunrise|Gün doğumu|Рассвет
+Golden hour|Golden hour|Altın saat|Золотой час
+Twilight|Twilight|Alacakaranlık|Сумерки
 Cloudy|Cloudy|Bulutlu|Облачно
 #:# · Morning|#:# · Morning|#:# · Sabah|#:# · Утро
 #:# · Day|#:# · Day|#:# · Gündüz|#:# · День
@@ -166,6 +180,9 @@ Romaya|to Rome|Roma'ya|в Рим
 Kruiz · # km · * → *|Cruise · # km · {1} → {2}|Seyir · # km · {1} → {2}|Крейсер · # км · {1} → {2}
 Bakı · Heydər Əliyev|Baku · Heydar Aliyev|Bakü · Haydar Aliyev|Баку · Гейдар Алиев
 Səhər|Morning|Sabah|Утро
+Günəş çıxışı|Sunrise|Gün doğumu|Рассвет
+Qızıl saat|Golden hour|Altın saat|Золотой час
+Alaqaranlıq|Twilight|Alacakaranlık|Сумерки
 Gündüz|Day|Gündüz|День
 Gün batımı|Sunset|Gün batımı|Закат
 Gecə|Night|Gece|Ночь
@@ -216,6 +233,10 @@ Zolaq görünür: sürətli uçuş söndürüldü|Runway in sight: time accelera
 Yaşıl halqalardan keç ✈ · PAPI: # ağ + # qırmızı = düzgün|Fly through the green rings ✈ · PAPI: # white + # red = on slope|Yeşil halkalardan geç ✈ · PAPI: # beyaz + # kırmızı = doğru|Пролетайте через зелёные кольца ✈ · PAPI: # белых + # красных = на глиссаде
 Yumşaq toxunuş… joystiki azca yuxarı çək|Gentle touchdown… pull the stick back slightly|Yumuşak teker koyma… kolu hafifçe geri çek|Мягкое касание… слегка потяните ручку
 Qaz ver (THR / W), joystik ilə dön, BRAKE ilə dayan · AP = avtomatik taksi|Throttle up (THR / W), steer with the stick, stop with BRAKE · AP = auto taxi|Gaz ver (THR / W), kolla dön, BRAKE ile dur · AP = otomatik taksi|Дайте газ (THR / W), рулите ручкой, тормоз BRAKE · AP = авторуление
+Qanad: ekranı sürüşdürərək ətrafa bax|Wing: drag to look around|Kanat: etrafa bakmak için kaydır|Крыло: проведите, чтобы осмотреться
+Kino: kadrlar avtomatik dəyişir|Cinematic: shots change automatically|Sinematik: çekimler otomatik değişir|Кино: планы меняются автоматически
+Yaxınlaşma: zolağın qabağından izləmə|Approach: tracking from before the runway|Yaklaşma: pist önünden izleme|Заход: съёмка перед полосой
+Eniş: zolaq kənarından izləmə|Landing: tracking from beside the runway|İniş: pist kenarından izleme|Посадка: съёмка сбоку от полосы
 Kokpit: ekranı sürüşdürərək ətrafa bax · iki dəfə toxun = irəli|Cockpit: drag to look around · double-tap = forward|Kokpit: etrafa bakmak için kaydır · çift dokun = ileri|Кабина: проведите, чтобы осмотреться · двойное касание = вперёд
 360°: ekranı barmaqla sürüşdür, iki barmaqla (və ya təkərlə) yaxınlaşdır|360°: drag to orbit, pinch (or scroll) to zoom|360°: döndürmek için kaydır, yakınlaştırmak için iki parmak (veya tekerlek)|360°: проведите для обзора, щипок (или колесо) для зума
 Körpü terminaldan təyyarənin qapısına qoşulur|Jet bridge connecting to the aircraft door|Körük uçağın kapısına bağlanıyor|Телетрап подстыковывается к двери
@@ -291,11 +312,12 @@ function setLang(l){if(!LANGS[l])return;LANG=l;try{localStorage.setItem('fsLang'
 // Qrafika presetləri. z16: bu hündürlükdən (m, yerdən) aşağıda z16 relyef plitələri (≈0.9 m/piksel peyk şəkli) yüklənir, 0 = yox.
 // ss: ekran 1x olsa belə bu qədər supersampling (kənarlar hamar, detallar kəskin); dmin 0 = ekranın öz sıxlığından aşağı düşmür
 // det: yaxın relyef detalı; shd: bina kölgəsi məsafəsi (×3.6 km); near/nearN: detallı ağac radiusu (m) və növ üzrə sayı; forest/fr: peyk meşəsi — hissə üzrə ağac sayı və radius; park: parkinqdəki maşın sayı
+// cs: buludların yerdəki kölgəsi; cir: lələkli buludlar; lamps: apron projektorlarının real işıq sayı; wet: yaş zolaqda işıq əksləri; part: yağış/qar sıxlığı
 // sbox: təyyarə ətrafında kölgə sahəsinin yarım eni (m); aniso: yer teksturlarının anizotrop filtri; ck: kokpit ekran miqyası
-const GFX_P={low:{dpr:1.25,dmin:0.9,shadow:1024,tree:1300,treeDens:0.3,tiles:160,z16:0,sbox:80,aniso:4,ck:1,det:0,shd:0,near:0,nearN:0,forest:0,fr:0,park:250},
-  med:{dpr:1.75,dmin:1,shadow:2048,tree:2300,treeDens:0.5,tiles:280,z16:0,sbox:80,aniso:8,ck:1.5,det:1,shd:.6,near:110,nearN:160,forest:420,fr:1500,park:600},
-  high:{dpr:2,dmin:1.25,shadow:4096,tree:3600,treeDens:0.75,tiles:520,z16:600,sbox:100,aniso:16,ck:2,det:1,shd:.7,near:200,nearN:420,forest:900,fr:2500,park:1200},
-  ultra:{dpr:2.5,dmin:0,ss:1.5,shadow:4096,tree:5200,treeDens:1,tiles:600,z16:1400,sbox:140,aniso:16,ck:2,det:1,shd:1.1,near:300,nearN:800,forest:1700,fr:3600,park:2000}};
+const GFX_P={low:{dpr:1.25,dmin:0.9,shadow:1024,tree:1300,treeDens:0.3,tiles:160,z16:0,sbox:80,aniso:4,ck:1,det:0,shd:0,near:0,nearN:0,forest:0,fr:0,park:250,cs:0,cir:0,lamps:0,wet:0,part:.3},
+  med:{dpr:1.75,dmin:1,shadow:2048,tree:2300,treeDens:0.5,tiles:280,z16:0,sbox:80,aniso:8,ck:1.5,det:1,shd:.6,near:110,nearN:160,forest:420,fr:1500,park:600,cs:1,cir:1,lamps:1,wet:1,part:.55},
+  high:{dpr:2,dmin:1.25,shadow:4096,tree:3600,treeDens:0.75,tiles:520,z16:600,sbox:100,aniso:16,ck:2,det:1,shd:.7,near:200,nearN:420,forest:900,fr:2500,park:1200,cs:1,cir:1,lamps:2,wet:1,part:1},
+  ultra:{dpr:2.5,dmin:0,ss:1.5,shadow:4096,tree:5200,treeDens:1,tiles:600,z16:1400,sbox:140,aniso:16,ck:2,det:1,shd:1.1,near:300,nearN:800,forest:1700,fr:3600,park:2000,cs:1,cir:1,lamps:3,wet:1,part:1.5}};
 const GFX_ORDER=['low','med','high','ultra'];
 let GFXQ=null;
 function gfxSet(q,first){if(!GFX_P[q])q='med';try{localStorage.setItem('fsGfx',q)}catch(e){}GFXQ=Object.assign({q},GFX_P[q]);

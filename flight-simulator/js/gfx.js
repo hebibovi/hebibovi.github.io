@@ -405,7 +405,7 @@ function gseAt(R,s){if(R.loop){s%=R.len;if(s<0)s+=R.len}else s=Math.max(0,Math.m
 function gseDir(R,s){if(!R.loop)s=Math.max(0.7,Math.min(R.len-0.7,s));const p=gseAt(R,s-0.7),q=gseAt(R,s+0.7),dx=q.x-p.x,dz=q.z-p.z,l=Math.hypot(dx,dz)||1;return {x:dx/l,z:dz/l}}
 // Sürücü: yol boyunca sürət (təcil 1.0, tormoz 1.8 m/s²), döngədə yanal təcil ≤ 1.2 m/s², sonda yumşaq dayanma
 function gseGo(o,pts,gear,vmax){const d={R:gsePath(pts,false),s:0,v:0,gear:gear||1,vmax:vmax||(gear<0?GSE.VR:GSE.VF),done:false};o.userData.drv=d;o.visible=true;gsePose(o,d);return d}
-function gsePose(o,d){const p=gseAt(d.R,d.s),t=gseDir(d.R,d.s),th=d.gear>0?Math.atan2(-t.x,-t.z):Math.atan2(t.x,t.z);o.position.x=p.x;o.position.z=p.z;o.rotation.y=th;
+function gsePose(o,d){if(!o.userData.beam)gseBeam(o);const p=gseAt(d.R,d.s),t=gseDir(d.R,d.s),th=d.gear>0?Math.atan2(-t.x,-t.z):Math.atan2(t.x,t.z);o.position.x=p.x;o.position.z=p.z;o.rotation.y=th;
   // qoşqular (baqaj arabaları) traktorun izini izləyir; yolun əvvəlindən geridə qalanlar başlanğıc istiqamətində uzadılır
   if(o.userData.trail&&d.gear>0){const t0=gseDir(d.R,0),c=Math.cos(th),s=Math.sin(th);
     for(const tr of o.userData.trail){const q=d.s-tr.d;let w,dir;if(q>=0){w=gseAt(d.R,q);dir=gseDir(d.R,q)}else{const a=gseAt(d.R,0);w={x:a.x+t0.x*q,z:a.z+t0.z*q};dir=t0}
@@ -699,7 +699,7 @@ function gxGrass(A){
   const GP=GRASS[A.code]||GRASS.IST,gC=k=>new THREE.Color(GP[k]).convertSRGBToLinear();
   const mat=new THREE.MeshLambertMaterial({map:GX.gTex,transparent:true,depthWrite:true});
   mat.onBeforeCompile=sh=>{sh.uniforms.gRep={value:new THREE.Vector2(2*hl/9,2*hw/9)};sh.uniforms.gSize={value:new THREE.Vector2(2*hl,2*hw)};if(M.wt)sh.uniforms.gWat={value:M.wt};
-    sh.uniforms.gDry={value:gC(0)};sh.uniforms.gGrn={value:gC(1)};sh.uniforms.gK={value:GP[2]};envUniforms(sh);
+    sh.uniforms.gDry={value:gC(0)};sh.uniforms.gGrn={value:gC(1)};sh.uniforms.gK={value:GP[2]};envUniforms(sh);if(A.fl){sh.uniforms.tFl=A.fl.tex;sh.uniforms.uFl=A.fl.box;sh.vertexShader='varying vec2 vGw;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvGw=(modelMatrix*vec4(position,1.0)).xz;');sh.fragmentShader='varying vec2 vGw;uniform sampler2D tFl;uniform vec4 uFl;\n'+sh.fragmentShader.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\nif(uFl.w>0.5){vec2 fu=(vGw-uFl.xy)*uFl.z;if(fu.x>0.0&&fu.y>0.0&&fu.x<1.0&&fu.y<1.0)totalEmissiveRadiance+=diffuseColor.rgb*vec3(1.0,0.90,0.73)*texture2D(tFl,fu).r*gWx.z*0.42;}')}
     // İqlimə uyğun ot: iri/xırda ləkələr, biçin zolaqları (yalnız zolağın yanında), uzaqda peyk şəkli görünür (alfa dəyişkəndir)
     sh.fragmentShader=(M.wt?'uniform sampler2D gWat;\n':'')+'uniform sampler2D tNoi;uniform vec2 gRep;uniform vec2 gSize;uniform vec3 gDry,gGrn;uniform float gK;\n'+sh.fragmentShader.replace('#include <map_fragment>',
       `vec2 gp=vUv*gSize;vec4 n1=texture2D(tNoi,gp/610.0),n2=texture2D(tNoi,gp/97.0),n3=texture2D(tNoi,gp/13.0);vec4 tx=texture2D(map,vUv*gRep*1.7);float tl=mapTexelToLinear(tx).g;
@@ -707,7 +707,7 @@ function gxGrass(A){
        gc=mix(gc,vec3(0.30,0.24,0.165),smoothstep(0.64,0.84,n2.g+(n1.g-0.5)*0.5)*0.55*gK*1.3);                      // çılpaq torpaq
        gc*=(0.74+0.36*n1.g+0.22*n3.g)*(0.52+0.95*tl);
        float ry=abs(vUv.y-0.5)*gSize.y,strip=1.0-smoothstep(110.0,190.0,ry+n2.g*40.0);gc*=1.0+0.07*strip*sign(sin(ry*0.42));
-       diffuseColor.rgb*=gc;
+       gc=mix(gc,vec3(0.80,0.83,0.88),gWx.y*smoothstep(0.22,0.50,n2.r*0.6+n1.g*0.5))*(1.0-0.16*gWx.x);diffuseColor.rgb*=gc;
        vec2 e=min(vUv,1.0-vUv)*gSize;diffuseColor.a*=mix(0.34+0.42*n2.r+0.22*n1.g,0.93,strip)*clamp(min(e.x,e.y)/800.0,0.0,1.0);${M.wt?'diffuseColor.a*=texture2D(gWat,vUv).g;if(diffuseColor.a<0.01)discard;':''}`)};
   mat.customProgramCacheKey=()=>'grass2'+(M.wt?'W':'');
   const m=new THREE.Mesh(geo,mat);m.position.set(A.cx,A.elev+0.035,A.cz);m.rotation.y=Math.atan2(-A.ux,-A.uz)+Math.PI/2;m.renderOrder=-1;m.receiveShadow=true;scene.add(m);
@@ -768,6 +768,7 @@ function gxMarkings(A){
   // Taksi yolu kənar işıqları (mavi)
   const bl=[];(L.taxiways||[]).forEach((t,ti)=>{t._i=ti;const pts=t.pts.map(W2),w=(t.w||23)/2+1.5;for(let i=0;i<pts.length-1;i++){const a=pts[i],b=pts[i+1],l=Math.hypot(b.x-a.x,b.z-a.z);if(l<1)continue;const nx=-(b.z-a.z)/l,nz=(b.x-a.x)/l;
     for(let d=0;d<l;d+=60)[-1,1].forEach(s=>{const x=a.x+(b.x-a.x)*d/l+nx*w*s,z=a.z+(b.z-a.z)*d/l+nz*w*s;if(!onRw(x,z,3)&&!aprP.some(P=>inPoly(x,z,P))&&!onTw(x,z,0.5,t._i))bl.push({x,z})})}});
+  if(lampK()>.05)apLamps(A,{O,poles,blue:bl,onRw});
   if(bl.length){const g=new THREE.CylinderGeometry(0.12,0.12,0.35,6);g.translate(0,0.35,0);const m=new THREE.InstancedMesh(g,new THREE.MeshBasicMaterial({color:0x2a6bff}),bl.length),mt=new THREE.Matrix4();
     bl.forEach((p,i)=>{mt.makeTranslation(p.x-O.x,0,p.z-O.z);m.setMatrixAt(i,mt)});m.position.set(O.x,A.elev,O.z);m.frustumCulled=false;scene.add(m)}
 }

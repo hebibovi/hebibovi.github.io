@@ -75,7 +75,7 @@ function cityAtlas(){
   return {map:tex(C,true),gloss:tex(G,false),lit:tex(L,true)}}
 function cityMats(){if(CITY.mats)return CITY.mats;
   const A=cityAtlas(),gl2=renderer.capabilities.isWebGL2;
-  const night=typeof todKey!=='undefined'&&(todKey==='sunset'||todKey==='night');
+  const night=lampK()>.1;
   const env=scene&&scene.environment&&scene.environment.isCubeTexture?scene.environment:null;
   const wall=new THREE.MeshPhongMaterial({map:A.map,specularMap:A.gloss,vertexColors:true,shininess:48,specular:0x4a4a4a,envMap:gq('det',1)?env:null,combine:THREE.MixOperation,reflectivity:0.42,
     emissiveMap:night?A.lit:null,emissive:night?0xffffff:0x000000});
@@ -95,7 +95,7 @@ function cityMats(){if(CITY.mats)return CITY.mats;
         diffuseColor.rgb*=(0.86+0.30*nb+0.24*ns)*mix(0.72,1.0,smoothstep(-0.5,1.6,vUv.y));
         diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(1.0,0.95,0.86),smoothstep(0.55,0.2,ns)*0.6);`)
       .replace('#include <specularmap_fragment>',`float specularStrength=${smp('specularMap','cAtlas')}.r*(1.0-cPl);`)
-      .replace('#include <emissivemap_fragment>',night?`vec4 emissiveColor=${smp('emissiveMap','cAtlas')};emissiveColor.rgb=emissiveMapTexelToLinear(emissiveColor).rgb*step(0.62,fract(cHash*7.13))*(0.5+0.5*fract(cHash*31.7))*(1.0-cPl);totalEmissiveRadiance*=emissiveColor.rgb;`:'')};
+      .replace('#include <emissivemap_fragment>',night?`vec4 emissiveColor=${smp('emissiveMap','cAtlas')};emissiveColor.rgb=emissiveMapTexelToLinear(emissiveColor).rgb*step(0.62,fract(cHash*7.13))*(0.5+0.5*fract(cHash*31.7))*(1.0-cPl)*gWx.z*gWx.z;totalEmissiveRadiance*=emissiveColor.rgb;`:'')};
   // Dam: 0 düz (bitum/çınqıl), 1 kirəmit, 2 profilli metal, 3 suvaq (frontal), 4 avadanlıq. uv metrlə
   const roof=new THREE.MeshLambertMaterial({vertexColors:true});roof.extensions={derivatives:true};
   roof.onBeforeCompile=sh=>{envUniforms(sh);sh.vertexShader='attribute float rk;varying float vRk;varying vec2 vRu;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvRk=rk;vRu=uv;');
@@ -104,7 +104,7 @@ function cityMats(){if(CITY.mats)return CITY.mats;
        if(k<0.5){f=0.70+0.42*a.r+0.20*b.g;f*=1.0-0.17*smoothstep(0.56,0.80,a.g);vec2 g=abs(fract(vRu/5.2)-0.5)*5.2;f*=1.0-0.14*(1.0-smoothstep(0.03,0.10+fw.x,2.6-max(g.x,0.0)))*clamp(1.0-fw.x*2.0,0.0,1.0);}
        else if(k<1.5){f=0.66+0.36*a.r+0.36*b.g;float v=clamp(1.0-max(fw.x,fw.y)*3.0,0.0,1.0);f*=1.0-v*(0.24*smoothstep(0.5,1.0,fract(vRu.y/0.36))+0.16*abs(fract(vRu.x/0.24)*2.0-1.0));}
        else if(k<2.5){f=0.76+0.30*a.r+0.16*b.g;float v=clamp(1.0-fw.x*2.0,0.0,1.0);f*=1.0-v*0.22*(1.0-smoothstep(0.03,0.08+fw.x,abs(fract(vRu.x/0.62)-0.5)*0.62));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(0.22,0.12,0.07),0.4*smoothstep(0.6,0.8,texture2D(tNoi,vec2(vRu.x/9.0,vRu.y/60.0)).g));}
-       diffuseColor.rgb*=f;}`)};
+       diffuseColor.rgb*=f*(1.0-0.28*gWx.x);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(0.80,0.83,0.87),gWx.y*(k>2.5?0.12:0.86)*smoothstep(0.15,0.45,a.r+0.3*b.g));}`)};
   CITY.mats={wall,roof};return CITY.mats}
 // Divar palitraları (sRGB) — bölgənin real tikinti materialına uyğun, doyğunluğu az
 const PAL={AZ:['#d8c6a0','#cdb98f','#e0d6bf','#c9bda6','#b9b2a4','#d9cdb4','#bfae8c','#a8a196'],IST:['#dcd2bf','#d8c3a4','#c9b9a6','#d9b9a0','#bcb8b0','#e2dccf','#c7a98c','#b4aa9b'],TZX:['#ddd6c8','#d3bfa2','#c4bdb1','#d9b48f','#b9c0bd','#e0d9c8'],
@@ -166,7 +166,7 @@ function roadMat(){if(CITY.roadM)return CITY.roadM;
         else if(cl<5.5)mk=max(rLn(a,0.07,aa)*step(fract(vR.y/9.0),0.42),cl<4.5?rLn(abs(a-hw+0.35),0.06,aa):0.0);
         mk*=on;if(cl>1.5&&cl<5.5&&vE>3.6&&vE<7.0)mk=max(mk,smoothstep(0.5-aa,0.5+aa,abs(fract(vR.x)-0.5)*2.0)*step(a,hw-0.4)*clamp(1.2-aa*1.4,0.35,1.0)*0.9);
         c=mix(c,vec3(0.56,0.56,0.53),mk*(0.45+0.5*n2.g));}
-      diffuseColor.rgb*=c;}`)};
+      c*=1.0-gWx.x*0.38;c=mix(c,vec3(0.62,0.64,0.67),gWx.y*smoothstep(0.35,0.8,n1.r*0.6+n2.g*0.5+0.35*a/max(hw,0.1))*0.8);diffuseColor.rgb*=c;}`)};
   return CITY.roadM=m}
 function roadNodes(R){const m=new Map();for(const r of R){const P=r.P,e=P.length-3;for(const i of [0,e]){const k=Math.round(P[i])+','+Math.round(P[i+1]);m.set(k,(m.get(k)||0)+1)}}return m}
 function buildRoads(c){const R=c.roads;if(!R||!R.length)return null;
@@ -202,11 +202,11 @@ function buildRoads(c){const R=c.roads;if(!R||!R.length)return null;
   const grp=new THREE.Group();grp.position.set(c.x,0,c.z);grp.add(mesh);
   if(dk.length){for(let i=0;i<dk.length;i+=3){dk[i]-=c.x;dk[i+2]-=c.z}const dg=new THREE.BufferGeometry();dg.setAttribute('position',new THREE.Float32BufferAttribute(dk,3));dg.computeVertexNormals();if(!CITY.deckM)CITY.deckM=new THREE.MeshLambertMaterial({color:0x8b8a85,side:THREE.DoubleSide});grp.add(new THREE.Mesh(dg,CITY.deckM))}
   if(lamps.length){if(!CITY.lampG){const pg=new THREE.CylinderGeometry(0.09,0.14,9,6);pg.translate(0,4.5,0);const ag=new THREE.BoxGeometry(0.18,0.18,2.2);ag.translate(0,8.9,1.0);const hg=new THREE.BoxGeometry(0.5,0.18,0.9);hg.translate(0,8.85,2.0);
-      CITY.lampG=[pg,ag,hg];const night=typeof todKey!=='undefined'&&(todKey==='sunset'||todKey==='night');CITY.lampM=[new THREE.MeshLambertMaterial({color:0x5d6267}),new THREE.MeshBasicMaterial({color:night?0xffd27a:0xe8e4d8})]}
+      CITY.lampG=[pg,ag,hg];const night=lampK()>.1;CITY.lampM=[new THREE.MeshLambertMaterial({color:0x5d6267}),new THREE.MeshBasicMaterial({color:night?0xffd27a:0xe8e4d8})]}
     const n=lamps.length/4,mt=new THREE.Matrix4();
     [[CITY.lampG[0],CITY.lampM[0]],[CITY.lampG[1],CITY.lampM[0]],[CITY.lampG[2],CITY.lampM[1]]].forEach(([geo,mat])=>{const im=new THREE.InstancedMesh(geo,mat,n);
       for(let i=0;i<n;i++){mt.makeRotationY(lamps[i*4+3]);mt.setPosition(lamps[i*4]-c.x,lamps[i*4+1],lamps[i*4+2]-c.z);im.setMatrixAt(i,mt)}im.frustumCulled=false;im.renderOrder=2;grp.add(im)});
-    if(typeof isNight==='function'&&isNight()){const gp=[];for(let i=0;i<n;i++){const a=lamps[i*4+3];gp.push(lamps[i*4]-c.x+Math.sin(a)*2,lamps[i*4+1]+8.7,lamps[i*4+2]-c.z+Math.cos(a)*2)}grp.add(glowPts(gp,0xffb85c,4))}}
+    if(lampK()>.3){const gp=[];for(let i=0;i<n;i++){const a=lamps[i*4+3];gp.push(lamps[i*4]-c.x+Math.sin(a)*2,lamps[i*4+1]+8.7,lamps[i*4+2]-c.z+Math.cos(a)*2)}grp.add(glowPts(gp,0xffb85c,4))}}
   grp.matrixAutoUpdate=false;grp.updateMatrix();scene.add(grp);return grp}
 // ---- Hərəkət edən avtomobillər (kamera yaxınlığında, yollar boyunca) ----
 function carGeo(){if(CITY.carG)return CITY.carG;
@@ -228,7 +228,7 @@ function cityFrame(dt,cam){
   if(!CITY.car||CITY.car.mesh[0].parent!==scene){const G=carGeo(),n=320;
     const body=new THREE.InstancedMesh(G[0],new THREE.MeshPhongMaterial({color:0xffffff,shininess:80,specular:0x666666}),n),cab=new THREE.InstancedMesh(G[1],new THREE.MeshPhongMaterial({color:0x1c2228,shininess:120,specular:0x999999}),n),wh=new THREE.InstancedMesh(G[2],new THREE.MeshLambertMaterial({color:0x111111}),n);
     const col=new THREE.Color();for(let i=0;i<n;i++){col.setHex(CAR_COL[i%CAR_COL.length]);body.setColorAt(i,col)}
-    [body,cab,wh].forEach(m=>{m.count=0;m.frustumCulled=false;m.renderOrder=2;scene.add(m)});CITY.car={mesh:[body,cab,wh],list:[],t:0}}
+    [body,cab,wh].forEach(m=>{m.count=0;m.frustumCulled=false;m.renderOrder=2;scene.add(m)});CITY.car={mesh:[body,cab,wh],list:[],t:0,lg:null};if(lampK()>.3){const a=[];for(let i=0;i<n;i++)a.push([0,0,0,...LC.W,0,0,1,.85,0,0,0],[0,0,0,...LC.r,0,0,1,.55,0,0,0]);scene.add(CITY.car.lg=lampField(a))}}
   const K=CITY.car,gh=cam.y-fixH(cam.x,cam.z,0);
   K.t-=dt;if(K.t<=0){K.t=0.8;
     K.list=K.list.filter(o=>Math.hypot(o.x-cam.x,o.z-cam.z)<2600);
@@ -242,8 +242,11 @@ function cityFrame(dt,cam){
     while(o.t<0){o.t+=1;o.seg--;if(o.seg<0){o.seg=0;o.t=0;o.dir=1;break}}
     a=o.seg;b=a+1;const dx=P[b*3]-P[a*3],dz=P[b*3+1]-P[a*3+1];l=Math.hypot(dx,dz)||1;
     const lane=r.w*0.25*o.dir,x=P[a*3]+dx*o.t+(-dz/l)*lane,z=P[a*3+1]+dz*o.t+(dx/l)*lane,e=P[a*3+2]+(P[b*3+2]-P[a*3+2])*o.t;o.x=x;o.z=z;
-    p.set(x,Math.max(fixH(x,z,e),groundH(x,z))+0.6,z);q.setFromAxisAngle(ax,Math.atan2(dx*o.dir,dz*o.dir));mt.compose(p,q,one);
+    p.set(x,Math.max(fixH(x,z,e),groundH(x,z))+0.6,z);q.setFromAxisAngle(ax,Math.atan2(-dx*o.dir,-dz*o.dir));   // maşının qabağı −z
+    if(K.lg){const f=o.dir/l,ux=dx*f,uz=dz*f,L=K.lg.geometry.attributes,i=n*2;L.position.setXYZ(i,x+ux*2.3,p.y+.7,z+uz*2.3);L.dir.setXYZ(i,ux*.62,0,uz*.62);L.position.setXYZ(i+1,x-ux*2.3,p.y+.75,z-uz*2.3);L.dir.setXYZ(i+1,-ux*.6,0,-uz*.6)}
+    mt.compose(p,q,one);
     K.mesh.forEach(mm=>mm.setMatrixAt(n,mt));n++}
+  if(K.lg){const g=K.lg.geometry;g.setDrawRange(0,n*2);g.attributes.position.needsUpdate=g.attributes.dir.needsUpdate=true}
   K.mesh.forEach(mm=>{mm.count=n;mm.instanceMatrix.needsUpdate=true;if(mm.instanceColor)mm.instanceColor.needsUpdate=true})}
 
 function parseCity(buf){

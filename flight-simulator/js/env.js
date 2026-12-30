@@ -4,16 +4,6 @@
 // index.html, city.js və gfx.js-dəki qlobal funksiyalardan istifadə edir.
 // =====================================================================
 const ENV={sets:new Set(),forest:new Map(),near:null,t:0,nt:0};
-// ---- Atmosfer: uzaqlıqla tədricən artan duman (hava perspektivi). Yalnız dünya səhnəsinə (uzaq duman) aiddir ----
-THREE.ShaderChunk.fog_fragment=`#ifdef USE_FOG
-#ifdef FOG_EXP2
-float fogFactor=1.0-exp(-fogDensity*fogDensity*fogDepth*fogDepth);
-#else
-float fogFactor=smoothstep(fogNear,fogFar,fogDepth);
-if(fogFar>50000.0){float fd=max(fogDepth-fogNear*0.2,0.0)/fogFar;fogFactor=max(fogFactor,1.0-exp(-fd*2.4));}
-#endif
-gl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor,fogFactor);
-#endif`;
 // ---- Küy teksturası (təkrarlanır): R iri fbm, G orta fbm, B xırda dənə, A "damar" (ridged) ----
 function envNoise(){if(ENV.noi)return ENV.noi;const S=MOBILE?256:512,R=mulberry(77),F=[];
   const lat=n=>{const a=new Float32Array(n*n);for(let i=0;i<n*n;i++)a[i]=R();return a};
@@ -91,12 +81,12 @@ function leafTex(){ // solda yarpaq topası, sağda iynə budağı
   t.wrapS=t.wrapT=THREE.ClampToEdgeWrapping;return gxBleed(t,190,190,180)}
 // Uzaq ağac: opaq, sadə; yaxın dairədəki (uNr) nüsxələr yığılır, onların yerinə detallı ağac çəkilir
 function treeMats(){if(ENV.tm)return ENV.tm;const flip=sh=>{sh.fragmentShader=sh.fragmentShader.replace('gl_FrontFacing ) ? vLightFront : vLightBack','gl_FrontFacing ) ? vLightFront : vLightFront').replace('gl_FrontFacing ) ? vIndirectFront : vIndirectBack','gl_FrontFacing ) ? vIndirectFront : vIndirectFront')};
-  const lo=new THREE.MeshLambertMaterial({vertexColors:true});
+  const lo=snowTree(new THREE.MeshLambertMaterial({vertexColors:true}));
   lo.onBeforeCompile=sh=>{sh.uniforms.uNc=ENV_U.nc;sh.uniforms.uNr=ENV_U.nr;envUniforms(sh);
     sh.vertexShader='uniform vec3 uNc;uniform float uNr;varying vec3 vTp;\n'+sh.vertexShader.replace('#include <begin_vertex>','vec3 transformed=vec3(position);\n#ifdef USE_INSTANCING\n{vec3 ip=(modelMatrix*vec4(instanceMatrix[3].xyz,1.0)).xyz;if(distance(ip.xz,uNc.xz)<uNr)transformed*=0.0;vTp=position*length(instanceMatrix[1].xyz)+instanceMatrix[3].xyz;}\n#else\nvTp=position;\n#endif');
     sh.fragmentShader='uniform sampler2D tNoi;varying vec3 vTp;\n'+sh.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\n{float q=texture2D(tNoi,vec2(vTp.x+vTp.z*0.6,vTp.y+vTp.z*0.4)*0.045).b;diffuseColor.rgb*=0.62+0.76*q;}')};
   const hi=new THREE.MeshLambertMaterial({vertexColors:true,map:leafTex(),alphaTest:.5,side:THREE.DoubleSide});
-  hi.onBeforeCompile=sh=>{flip(sh);sh.uniforms.uTime=GX.time;sh.vertexShader='uniform float uTime;\n'+sh.vertexShader.replace('#include <begin_vertex>','vec3 transformed=vec3(position);\n#ifdef USE_INSTANCING\n{float ph=instanceMatrix[3].x*0.17+instanceMatrix[3].z*0.13;transformed.x+=sin(uTime*1.4+ph+position.y*3.0)*0.012*position.y;transformed.z+=cos(uTime*1.1+ph+position.x*4.0)*0.010*position.y;}\n#endif')};
+  hi.onBeforeCompile=sh=>{flip(sh);sh.uniforms.uTime=GX.time;sh.vertexShader='uniform float uTime;\n'+sh.vertexShader.replace('#include <begin_vertex>','vec3 transformed=vec3(position);\n#ifdef USE_INSTANCING\n{float ph=instanceMatrix[3].x*0.17+instanceMatrix[3].z*0.13;transformed.x+=sin(uTime*1.4+ph+position.y*3.0)*0.012*position.y;transformed.z+=cos(uTime*1.1+ph+position.x*4.0)*0.010*position.y;}\n#endif')};snowTree(hi);
   const sc=document.createElement('canvas');sc.width=sc.height=64;const g=sc.getContext('2d'),gr=g.createRadialGradient(32,32,4,32,32,32);gr.addColorStop(0,'rgba(0,0,0,.62)');gr.addColorStop(.6,'rgba(0,0,0,.4)');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(0,0,64,64);
   const sh=new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(sc),transparent:true,depthWrite:false});sh.onBeforeCompile=s=>{s.vertexShader=s.vertexShader.replace('#include <project_vertex>',ENV_PULL.replace('vec4(transformed,1.0)','instanceMatrix*vec4(transformed,1.0)'))};
   return ENV.tm={lo,hi,sh}}

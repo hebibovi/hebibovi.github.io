@@ -112,7 +112,7 @@ function buildCockpit(){
   beam(V(0,-0.12,-0.98),V(0,0.42,-0.56),0.06,0.05,frame);
   beam(V(-1.06,-0.11,-0.94),V(1.06,-0.11,-0.94),0.05,0.09,dark);
   beam(V(-0.96,0.43,-0.53),V(0.96,0.43,-0.53),0.1,0.08,frame);
-  const glass=new THREE.MeshBasicMaterial({color:0xb8d4e6,transparent:true,opacity:0.06,depthWrite:false,side:THREE.DoubleSide});
+  const glass=new THREE.MeshBasicMaterial({color:0xb8d4e6,transparent:true,opacity:0.06,depthWrite:false,side:THREE.DoubleSide});glass.userData.glass=1;
   const liner=M(0x5d6670,{roughness:0.7,side:THREE.DoubleSide},0.22);
   [-1,1].forEach(s=>{
     beam(V(s*1.06,-0.12,-0.92),V(s*0.96,0.43,-0.52),0.09,0.06,frame);
