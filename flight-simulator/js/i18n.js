@@ -290,11 +290,12 @@ function setLang(l){if(!LANGS[l])return;LANG=l;try{localStorage.setItem('fsLang'
 // ---- Qrafika keyfiyyəti ----
 // Qrafika presetləri. z16: bu hündürlükdən (m, yerdən) aşağıda z16 relyef plitələri (≈0.9 m/piksel peyk şəkli) yüklənir, 0 = yox.
 // ss: ekran 1x olsa belə bu qədər supersampling (kənarlar hamar, detallar kəskin); dmin 0 = ekranın öz sıxlığından aşağı düşmür
+// det: yaxın relyef detalı; shd: bina kölgəsi məsafəsi (×3.6 km); near/nearN: detallı ağac radiusu (m) və növ üzrə sayı; forest/fr: peyk meşəsi — hissə üzrə ağac sayı və radius; park: parkinqdəki maşın sayı
 // sbox: təyyarə ətrafında kölgə sahəsinin yarım eni (m); aniso: yer teksturlarının anizotrop filtri; ck: kokpit ekran miqyası
-const GFX_P={low:{dpr:1.25,dmin:0.9,shadow:1024,tree:1300,treeDens:0.3,tiles:160,z16:0,sbox:80,aniso:4,ck:1},
-  med:{dpr:1.75,dmin:1,shadow:2048,tree:2300,treeDens:0.5,tiles:280,z16:0,sbox:80,aniso:8,ck:1.5},
-  high:{dpr:2,dmin:1.25,shadow:4096,tree:3600,treeDens:0.75,tiles:520,z16:600,sbox:100,aniso:16,ck:2},
-  ultra:{dpr:2.5,dmin:0,ss:1.5,shadow:4096,tree:5200,treeDens:1,tiles:600,z16:1400,sbox:140,aniso:16,ck:2}};
+const GFX_P={low:{dpr:1.25,dmin:0.9,shadow:1024,tree:1300,treeDens:0.3,tiles:160,z16:0,sbox:80,aniso:4,ck:1,det:0,shd:0,near:0,nearN:0,forest:0,fr:0,park:250},
+  med:{dpr:1.75,dmin:1,shadow:2048,tree:2300,treeDens:0.5,tiles:280,z16:0,sbox:80,aniso:8,ck:1.5,det:1,shd:.6,near:110,nearN:160,forest:420,fr:1500,park:600},
+  high:{dpr:2,dmin:1.25,shadow:4096,tree:3600,treeDens:0.75,tiles:520,z16:600,sbox:100,aniso:16,ck:2,det:1,shd:.7,near:200,nearN:420,forest:900,fr:2500,park:1200},
+  ultra:{dpr:2.5,dmin:0,ss:1.5,shadow:4096,tree:5200,treeDens:1,tiles:600,z16:1400,sbox:140,aniso:16,ck:2,det:1,shd:1.1,near:300,nearN:800,forest:1700,fr:3600,park:2000}};
 const GFX_ORDER=['low','med','high','ultra'];
 let GFXQ=null;
 function gfxSet(q,first){if(!GFX_P[q])q='med';try{localStorage.setItem('fsGfx',q)}catch(e){}GFXQ=Object.assign({q},GFX_P[q]);

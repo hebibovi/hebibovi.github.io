@@ -683,42 +683,53 @@ function gxMask(A,hl,hw,px){
     wt=new THREE.CanvasTexture(k);wt.generateMipmaps=false;wt.minFilter=THREE.LinearFilter}
   const d=x.getImageData(0,0,W,H).data;return {W,H,px,hl,hw,wt,ok:(u,v)=>{const i=Math.floor(v/px)*W+Math.floor(u/px);return i>=0&&i<W*H&&d[i*4]>128},
     w2:(lu,lv)=>({x:A.cx+ax*(lu-hl)-az*(lv-hw),z:A.cz+az*(lu-hl)+ax*(lv-hw)})}}
+// Ot rəngi yerin iqliminə uyğundur (Abşeron quru saman, Qəbələ/Trabzon yaşıl): [quru, yaşıl, quruluq payı]
+const GRASS={GYD:['#a89a72','#8a8a58',.62],GNJ:['#9f9566','#7f8550',.5],NAJ:['#ab9a70','#8c8657',.68],LLK:['#918f5c','#6d7c46',.3],GBB:['#96935f','#6f7e48',.32],ZTU:['#93925c','#6b7b45',.28],IST:['#9a9464','#727e4b',.42],TZX:['#8c8f5b','#677a45',.24],TBS:['#a2966b','#7f8452',.55],SVO:['#8c8f60','#66774a',.28],TIV:['#96925f','#6d7a47',.36],PRG:['#8e9060','#6a7a4a',.3],FCO:['#a19764','#77804c',.48]};
 function gxGrassTex(){if(GX.gTex)return GX.gTex;
-  GX.gTex=gxTex(512,512,(x,w,h)=>{x.fillStyle='#7c8746';x.fillRect(0,0,w,h);
-    for(let i=0;i<9000;i++){const l=28+Math.random()*26;x.strokeStyle=`hsl(${70+Math.random()*30},${35+Math.random()*25}%,${l}%)`;x.lineWidth=1+Math.random();const X=Math.random()*w,Y=Math.random()*h;x.beginPath();x.moveTo(X,Y);x.lineTo(X+(Math.random()-0.5)*4,Y-3-Math.random()*6);x.stroke()}
-    for(let i=0;i<40;i++){x.fillStyle=`rgba(${120+Math.random()*40},${110+Math.random()*30},60,.18)`;x.beginPath();x.arc(Math.random()*w,Math.random()*h,10+Math.random()*30,0,7);x.fill()}});
-  GX.tTex=gxTex(128,128,(x,w,h)=>{x.clearRect(0,0,w,h);for(let i=0;i<55;i++){const X=10+Math.random()*108,l=30+Math.random()*30;x.strokeStyle=`hsl(${68+Math.random()*35},${40+Math.random()*25}%,${l}%)`;x.lineWidth=2+Math.random()*2;
-    x.beginPath();x.moveTo(X,h);x.quadraticCurveTo(X+(Math.random()-0.5)*20,h*0.5,X+(Math.random()-0.5)*36,h*(0.05+Math.random()*0.4));x.stroke()}});
-  GX.tTex.wrapS=GX.tTex.wrapT=THREE.ClampToEdgeWrapping;GX.tTex.generateMipmaps=false;GX.tTex.minFilter=THREE.LinearFilter;GX.tTex=gxBleed(GX.tTex,96,118,52);return GX.gTex}
+  GX.gTex=gxTex(512,512,(x,w,h)=>{x.fillStyle='#bdbdb6';x.fillRect(0,0,w,h);
+    for(let i=0;i<15000;i++){const v=120+Math.random()*125|0;x.strokeStyle=`rgba(${v},${v},${v*.95|0},.8)`;x.lineWidth=.7+Math.random()*.8;const X=Math.random()*w,Y=Math.random()*h;x.beginPath();x.moveTo(X,Y);x.lineTo(X+(Math.random()-0.5)*6,Y-3-Math.random()*7);x.stroke()}});
+  GX.tTex=gxTex(128,128,(x,w,h)=>{x.clearRect(0,0,w,h);for(let i=0;i<70;i++){const X=16+Math.random()*96,v=165+Math.random()*90|0;x.strokeStyle=`rgb(${v},${v},${v*.9|0})`;x.lineWidth=1.6+Math.random()*1.8;
+    x.beginPath();x.moveTo(X,h);x.quadraticCurveTo(X+(Math.random()-0.5)*20,h*0.5,X+(Math.random()-0.5)*46,h*(0.05+Math.random()*0.6));x.stroke()}});
+  GX.tTex.wrapS=GX.tTex.wrapT=THREE.ClampToEdgeWrapping;GX.tTex.generateMipmaps=false;GX.tTex.minFilter=THREE.LinearFilter;GX.tTex=gxBleed(GX.tTex,190,190,170);return GX.gTex}
 function gxGrass(A){
   const hl=A.len/2+900,hw=Math.min(A.flatW||900,2600)+200,M=gxMask(A,hl,hw,4);gxGrassTex();
   A.gmask={M,hl,hw};
   // 1) Ot örtüyü (kənarlarda peyk şəklinə yumşaq keçid)
   const geo=new THREE.PlaneGeometry(2*hl,2*hw,Math.ceil(2*hl/100),Math.ceil(2*hw/100));/* böyük üçbucaqlar log-depth-də apronla qarışır */geo.rotateX(-Math.PI/2);
+  const GP=GRASS[A.code]||GRASS.IST,gC=k=>new THREE.Color(GP[k]).convertSRGBToLinear();
   const mat=new THREE.MeshLambertMaterial({map:GX.gTex,transparent:true,depthWrite:true});
   mat.onBeforeCompile=sh=>{sh.uniforms.gRep={value:new THREE.Vector2(2*hl/9,2*hw/9)};sh.uniforms.gSize={value:new THREE.Vector2(2*hl,2*hw)};if(M.wt)sh.uniforms.gWat={value:M.wt};
-    sh.fragmentShader=(M.wt?'uniform sampler2D gWat;\n':'')+'uniform vec2 gRep;uniform vec2 gSize;\n'+sh.fragmentShader.replace('#include <map_fragment>',
-      `vec4 texelColor=texture2D(map,vUv*gRep);texelColor=mapTexelToLinear(texelColor);vec4 t2=texture2D(map,vUv*gRep*0.13+0.37);diffuseColor*=mix(texelColor,t2,0.35);
-       vec2 e=min(vUv,1.0-vUv)*gSize;diffuseColor.a*=0.78*clamp(min(e.x,e.y)/650.0,0.0,1.0);${M.wt?'diffuseColor.a*=texture2D(gWat,vUv).g;if(diffuseColor.a<0.01)discard;':''}`)};
-  if(M.wt)mat.customProgramCacheKey=()=>'grassW';
+    sh.uniforms.gDry={value:gC(0)};sh.uniforms.gGrn={value:gC(1)};sh.uniforms.gK={value:GP[2]};envUniforms(sh);
+    // İqlimə uyğun ot: iri/xırda ləkələr, biçin zolaqları (yalnız zolağın yanında), uzaqda peyk şəkli görünür (alfa dəyişkəndir)
+    sh.fragmentShader=(M.wt?'uniform sampler2D gWat;\n':'')+'uniform sampler2D tNoi;uniform vec2 gRep;uniform vec2 gSize;uniform vec3 gDry,gGrn;uniform float gK;\n'+sh.fragmentShader.replace('#include <map_fragment>',
+      `vec2 gp=vUv*gSize;vec4 n1=texture2D(tNoi,gp/610.0),n2=texture2D(tNoi,gp/97.0),n3=texture2D(tNoi,gp/13.0);vec4 tx=texture2D(map,vUv*gRep*1.7);float tl=mapTexelToLinear(tx).g;
+       float d=clamp((n1.r-0.5)*1.5+(n2.g-0.5)*1.1+(n3.g-0.5)*0.35+gK,0.0,1.0);vec3 gc=mix(gGrn,gDry,d);
+       gc=mix(gc,vec3(0.30,0.24,0.165),smoothstep(0.64,0.84,n2.g+(n1.g-0.5)*0.5)*0.55*gK*1.3);                      // çılpaq torpaq
+       gc*=(0.74+0.36*n1.g+0.22*n3.g)*(0.52+0.95*tl);
+       float ry=abs(vUv.y-0.5)*gSize.y,strip=1.0-smoothstep(110.0,190.0,ry+n2.g*40.0);gc*=1.0+0.07*strip*sign(sin(ry*0.42));
+       diffuseColor.rgb*=gc;
+       vec2 e=min(vUv,1.0-vUv)*gSize;diffuseColor.a*=mix(0.34+0.42*n2.r+0.22*n1.g,0.93,strip)*clamp(min(e.x,e.y)/800.0,0.0,1.0);${M.wt?'diffuseColor.a*=texture2D(gWat,vUv).g;if(diffuseColor.a<0.01)discard;':''}`)};
+  mat.customProgramCacheKey=()=>'grass2'+(M.wt?'W':'');
   const m=new THREE.Mesh(geo,mat);m.position.set(A.cx,A.elev+0.035,A.cz);m.rotation.y=Math.atan2(-A.ux,-A.uz)+Math.PI/2;m.renderOrder=-1;m.receiveShadow=true;scene.add(m);
   // Yerləşmə yoxlaması: PlaneGeometry rotation ilə maska oxlarının uyğunluğu
   // 2) Ot kolları (instanced, külək) — 300 m-lik çanklarda, yaxında görünür
   if(!GX.tGeo){const g=new THREE.BufferGeometry(),P=[],U=[],N=[],I=[];
     for(let k=0;k<3;k++){const a=k*Math.PI/3,c=Math.cos(a)*0.6,s=Math.sin(a)*0.6,b=P.length/3;P.push(-c,0,-s,c,0,s,c,1,s,-c,1,-s);U.push(0,0,1,0,1,1,0,1);N.push(0,1,0,0,1,0,0,1,0,0,1,0);I.push(b,b+1,b+2,b,b+2,b+3)}
     g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));g.setAttribute('normal',new THREE.Float32BufferAttribute(N,3));g.setIndex(I);GX.tGeo=g;
-    GX.tMat=new THREE.MeshLambertMaterial({map:GX.tTex,alphaTest:0.5,side:THREE.DoubleSide});
-    GX.tMat.onBeforeCompile=sh=>{sh.uniforms.uTime=GX.time;sh.vertexShader='uniform float uTime;\n'+sh.vertexShader.replace('#include <begin_vertex>',
-      `vec3 transformed=vec3(position);float ph=instanceMatrix[3].x*0.13+instanceMatrix[3].z*0.11;transformed.x+=sin(uTime*1.7+ph)*0.12*position.y;transformed.z+=cos(uTime*1.3+ph)*0.08*position.y;`)}}
-  const CS=300,chunks=new Map(),rnd=mulberry(A.code.length*977+13),N=A.code==='GYD'?70000:40000;let placed=0;
+    GX.tMat=new THREE.MeshLambertMaterial({map:GX.tTex,alphaTest:0.45,side:THREE.DoubleSide});
+    GX.tMat.onBeforeCompile=sh=>{sh.uniforms.uTime=GX.time;sh.fragmentShader=sh.fragmentShader.replace('gl_FrontFacing ) ? vLightFront : vLightBack','gl_FrontFacing ) ? vLightFront : vLightFront').replace('gl_FrontFacing ) ? vIndirectFront : vIndirectBack','gl_FrontFacing ) ? vIndirectFront : vIndirectFront');
+      // uzaqda kollar tədricən kiçilib itir (qəfil görünmə yoxdur)
+      sh.vertexShader='uniform float uTime;\n'+sh.vertexShader.replace('#include <begin_vertex>',
+      `vec3 transformed=vec3(position);float ph=instanceMatrix[3].x*0.13+instanceMatrix[3].z*0.11;transformed*=1.0-smoothstep(110.0,260.0,distance((modelMatrix*vec4(instanceMatrix[3].xyz,1.0)).xyz,cameraPosition));transformed.x+=sin(uTime*1.7+ph)*0.12*position.y;transformed.z+=cos(uTime*1.3+ph)*0.08*position.y;`)}}
+  const CS=300,chunks=new Map(),rnd=mulberry(A.code.length*977+13),N=gq('det',1)?90000:26000;let placed=0;
   for(let i=0;i<N*3&&placed<N;i++){const u=rnd()*M.W*M.px,v=rnd()*M.H*M.px;if(!M.ok(u,v))continue;
     // səkiyə yaxın (≤140 m) yerlərdə daha sıx
     let near=false;for(const [du,dv] of [[60,0],[-60,0],[0,60],[0,-60],[140,0],[-140,0],[0,140],[0,-140]])if(!M.ok(u+du,v+dv)){near=true;break}
     if(!near&&rnd()>0.25)continue;
     const p=M.w2(u,v),k=Math.floor(p.x/CS)+','+Math.floor(p.z/CS);let c=chunks.get(k);if(!c){c={x:(Math.floor(p.x/CS)+0.5)*CS,z:(Math.floor(p.z/CS)+0.5)*CS,pts:[]};chunks.set(k,c)}c.pts.push(p.x,p.z,rnd());placed++}
-  const mt=new THREE.Matrix4(),q=new THREE.Quaternion(),s=new THREE.Vector3(),pp=new THREE.Vector3(),ay=new THREE.Vector3(0,1,0);
+  const cD=gC(0),cG=gC(1),tc=new THREE.Color(),mt=new THREE.Matrix4(),q=new THREE.Quaternion(),s=new THREE.Vector3(),pp=new THREE.Vector3(),ay=new THREE.Vector3(0,1,0);
   for(const c of chunks.values()){const n=c.pts.length/3,im=new THREE.InstancedMesh(GX.tGeo,GX.tMat,n);
-    for(let i=0;i<n;i++){const r=c.pts[i*3+2],sc=0.55+r*0.7;pp.set(c.pts[i*3]-c.x,0,c.pts[i*3+1]-c.z);q.setFromAxisAngle(ay,r*20);s.set(sc*1.4,sc*(0.7+r*0.5),sc*1.4);mt.compose(pp,q,s);im.setMatrixAt(i,mt)}
+    for(let i=0;i<n;i++){const r=c.pts[i*3+2],sc=0.34+r*0.42;pp.set(c.pts[i*3]-c.x,0,c.pts[i*3+1]-c.z);q.setFromAxisAngle(ay,r*20);s.set(sc*1.5,sc*(0.55+r*0.5),sc*1.5);mt.compose(pp,q,s);im.setMatrixAt(i,mt);const u=hash2(c.pts[i*3],c.pts[i*3+1]);im.setColorAt(i,tc.copy(cD).lerp(cG,Math.max(0,Math.min(1,u*1.5-GP[2]))).multiplyScalar(1.1+r*.5))}
     im.position.set(c.x,A.elev+0.03,c.z);im.frustumCulled=false;im.visible=false;scene.add(im);GX.grassChunks.push({m:im,x:c.x,z:c.z})}
   return M}
 // Stand nişanları: sarı giriş xətti, dayanma xətti, stand nömrəsi; işıq dirəkləri; taksi yolu kənar işıqları
@@ -833,7 +844,7 @@ function gxLodTick(cam){if(!GX.lod)return;const now=performance.now();if(now-(GX
   GX.lod=GX.lod.filter(o=>o.parent);for(const o of GX.lod){const p=o.position,far=Math.hypot(p.x-cam.x,p.y-cam.y,p.z-cam.z)>o.userData.lodR;
     if(far!==!!o.userData.far){o.userData.far=far;o.traverse(c=>c.layers.set(far?1:0))}}}
 function gxFrame(t,dt){GX.time.value=t/1000;if(typeof TER_U!=='undefined')TER_U.time.value=(t/1000)%3600;gxTick(t);if(!st||!scene)return;gxLodTick(camera.position);
-  const cam=camera.position;for(const c of GX.grassChunks)c.m.visible=Math.hypot(c.x-cam.x,c.z-cam.z)<700&&cam.y-c.m.position.y<400;
+  const cam=camera.position;for(const c of GX.grassChunks)c.m.visible=Math.hypot(c.x-cam.x,c.z-cam.z)<480&&cam.y-c.m.position.y<260;
   gxTraffic(Math.min(dt,0.1)*(typeof timeScale==='number'?Math.min(timeScale,4):1))}
 
 // ---- Birləşdirmə: qrupdakı statik meşləri materiala görə tək meşə yığır (draw call azalır) ----
