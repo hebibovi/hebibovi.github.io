@@ -1,4 +1,4 @@
 :HL["/roadsum/_next/static/chunks/00ljxia1vvt8b.css","style"]
 2:[["children",{"s":"__PAGE__","h":160}]]
 1:[["children",{"s":"/_not-found","h":96,"c":"$Q2"}]]
-0:{"b":"LCQ2fK_IjdqbiIV2JQkyb","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
+0:{"b":"u-wcs0AeQNmK8GIDayWzV","t":{"t":{"s":"","h":80,"c":"$Q1"}}}

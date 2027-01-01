@@ -4,4 +4,4 @@
 :HL["/roadsum/_next/static/media/b318f9e134bc4afd-s.p.2e9pdcw_l1521.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
 2:[["children",{"s":"__PAGE__","h":128}]]
 1:[["children",{"s":{"n":"lang","t":"d","k":"ru","s":[]},"h":131120,"c":"$Q2"}]]
-0:{"b":"LCQ2fK_IjdqbiIV2JQkyb","t":{"t":{"s":"","h":262224,"c":"$Q1"}}}
+0:{"b":"u-wcs0AeQNmK8GIDayWzV","t":{"t":{"s":"","h":262224,"c":"$Q1"}}}
