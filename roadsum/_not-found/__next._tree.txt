@@ -1,4 +1,4 @@
-:HL["/roadsum/_next/static/chunks/3xmvvr87z34of.css","style"]
+:HL["/roadsum/_next/static/chunks/1tdqsbswg_wxq.css","style"]
 2:[["children",{"s":"__PAGE__","h":160}]]
 1:[["children",{"s":"/_not-found","h":96,"c":"$Q2"}]]
-0:{"b":"CJD2KdAX9-lB_8Xp7YNyZ","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
+0:{"b":"is24XT78uraQtb6cM9bSp","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
