@@ -1,0 +1,22 @@
+1:"$Sreact.fragment"
+2:"/roadsum/_next/static/chunks/3m1ey3ae31zl2.js"
+3:I[22016,["$2"],""]
+5:I[39756,["$2"],"default"]
+6:I[37457,["$2"],"default"]
+9:I[97367,["$2"],"OutletBoundary"]
+a:"$Sreact.suspense"
+c:"ViewportBoundary"
+d:I[97367,["$2"],"$c"]
+f:"MetadataBoundary"
+10:I[97367,["$2"],"$f"]
+12:I[68027,[],"default",1]
+:HL["/roadsum/_next/static/chunks/36--38amopapl.css","style"]
+7:X
+8:[["children",{"s":"__PAGE__","h":512,"d":{"r":["$","$1","c",{"children":[null,null,["$","$L9",null,{"children":["$","$a",null,{"name":"Next.MetadataOutlet","children":"$@b"}]}]]}],"p":false,"v":null}}]]
+4:[["children",{"s":"/_not-found","h":512,"d":{"r":["$","$1","c",{"children":[null,["$","$L5",null,{"parallelRouterKey":"children","error":"$undefined","errorStyles":"$undefined","errorScripts":"$undefined","template":["$","$L6",null,{}],"templateStyles":"$undefined","templateScripts":"$undefined","notFound":"$undefined","forbidden":"$undefined","unauthorized":"$undefined"}]]}],"p":false,"v":"$7"},"c":"$Q8"}]]
+0:{"P":null,"c":["","_not-found",""],"q":"","i":false,"t":{"t":{"s":"","h":528,"d":{"r":["$","$1","c",{"children":[[["$","link","0",{"rel":"stylesheet","href":"/roadsum/_next/static/chunks/36--38amopapl.css","precedence":"next","crossOrigin":"$undefined","nonce":"$undefined"}],["$","script","script-0",{"src":"/roadsum/_next/static/chunks/3m1ey3ae31zl2.js","async":true,"nonce":"$undefined"}]],["$","html",null,{"lang":"en","className":"VbUUcG_variable antialiased","children":[["$","head",null,{"children":["$","script",null,{"dangerouslySetInnerHTML":{"__html":"(function(){var b=\"/roadsum\",r=[\"/fuel-cost-calculator\",\"/auto-loan-calculator\",\"/car-maintenance-cost\",\"/ev-charging-cost\",\"/customs-calculator\",\"/about\",\"/how-we-calculate\",\"/privacy\",\"/disclaimer\",\"/contact\"],s=[\"az\",\"en\",\"ru\"],l;\nvar p=location.pathname.slice(b.length).replace(/\\/+$/,\"\")||\"/\";if(r.indexOf(p)<0)return;\ntry{l=localStorage.getItem(\"roadsum:lang\")}catch(e){}\nif(s.indexOf(l)<0){l=\"en\";var n=navigator.languages||[navigator.language||\"\"];\nfor(var i=0;i<n.length;i++){var c=n[i].slice(0,2).toLowerCase();if(s.indexOf(c)>=0){l=c;break}}}\nlocation.replace(b+\"/\"+l+(p===\"/\"?\"\":p)+\"/\"+location.search+location.hash)})()"}}]}],["$","body",null,{"className":"min-h-dvh bg-bg text-ink","children":["$","main",null,{"className":"mx-auto flex min-h-dvh max-w-[36rem] flex-col justify-center px-4 py-12 sm:px-6","children":[["$","h1",null,{"className":"text-[2rem] leading-tight font-bold","children":"404"}],["$","div",null,{"className":"mt-4 flex flex-col gap-1 text-[1.1rem] text-muted","children":[["$","p",null,{"lang":"az","children":"Belə bir səhifə yoxdur."}],["$","p",null,{"lang":"en","children":"That page doesn’t exist."}],["$","p",null,{"lang":"ru","children":"Такой страницы нет."}]]}],["$","ul",null,{"className":"mt-8 divide-y divide-line border-y border-line","children":[["$","li","az",{"children":["$","$L3",null,{"href":"/az","hrefLang":"az","lang":"az","className":"flex min-h-14 items-center text-[1.2rem] font-medium hover:text-accent-text","children":"Azərbaycanca"}]}],["$","li","en",{"children":["$","$L3",null,{"href":"/en","hrefLang":"en","lang":"en","className":"flex min-h-14 items-center text-[1.2rem] font-medium hover:text-accent-text","children":"English"}]}],["$","li","ru",{"children":["$","$L3",null,{"href":"/ru","hrefLang":"ru","lang":"ru","className":"flex min-h-14 items-center text-[1.2rem] font-medium hover:text-accent-text","children":"Русский"}]}]]}]]}]}]]}]]}],"p":false,"v":null},"c":"$Q4"},"h":{"r":["$","$1","h",{"children":[["$","meta",null,{"name":"robots","content":"noindex"}],["$","$Ld",null,{"children":"$Le"}],["$","$L10",null,{"children":[["$","div",null,{"hidden":true,"children":["$","$a",null,{"name":"Next.Metadata","children":"$L11"}]}],null]}],["$","meta",null,{"name":"next-size-adjust","content":""}]]}],"p":false,"v":null}},"m":"$undefined","G":["$12",[]],"S":true,"r":"$undefined","s":"$undefined","a":"$undefined","p":"$undefined","d":"$undefined","b":"N1zhTus1ryI19KmoM-wrq"}
+7:C
+e:[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1"}]]
+13:I[27201,["$2"],"IconMark"]
+b:null
+11:[["$","title","0",{"children":"404 | Roadsum"}],["$","meta","1",{"name":"description","content":"Page not found"}],["$","meta","2",{"name":"robots","content":"noindex"}],["$","link","3",{"rel":"icon","href":"/roadsum/icon.svg?icon.400n4r1looum0.svg","sizes":"any","type":"image/svg+xml"}],["$","$L13","4",{}]]

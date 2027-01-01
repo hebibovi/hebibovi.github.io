@@ -2,4 +2,4 @@ User-agent: *
 Allow: /
 
 Sitemap: https://ismayilhabibov.com/sitemap.xml
-Sitemap: https://ismayilhabibov.com/carmetric/sitemap.xml
+Sitemap: https://ismayilhabibov.com/roadsum/sitemap.xml

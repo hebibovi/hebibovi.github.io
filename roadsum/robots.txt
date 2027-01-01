@@ -1,0 +1,4 @@
+User-Agent: *
+Allow: /
+
+Sitemap: https://ismayilhabibov.com/roadsum/sitemap.xml

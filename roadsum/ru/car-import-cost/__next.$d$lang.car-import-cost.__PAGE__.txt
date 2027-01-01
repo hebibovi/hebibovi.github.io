@@ -1,0 +1,26 @@
+3:"$Sreact.fragment"
+4:"/roadsum/_next/static/chunks/12zzghlqdi8c5.js"
+5:I[39756,["$4"],"default"]
+6:I[37457,["$4"],"default"]
+c:I[97367,["$4"],"OutletBoundary"]
+d:"$Sreact.suspense"
+10:"ViewportBoundary"
+11:I[97367,["$4"],"$10"]
+12:"MetadataBoundary"
+13:I[97367,["$4"],"$12"]
+14:I[27201,["$4"],"IconMark"]
+8:X
+8:C
+9:X
+a:[["children",{"s":"__PAGE__","h":160,"d":{"r":["$","$3","c",{"children":["$Lb",null,["$","$Lc",null,{"children":["$","$d",null,{"name":"Next.MetadataOutlet","children":"$@e"}]}]]}],"p":"$@f","v":null,"s":"$9"}}]]
+2:[["children",{"s":"car-import-cost","h":64,"d":{"r":["$","$3","c",{"children":[null,["$","$L5",null,{"parallelRouterKey":"children","template":["$","$L6",null,{}]}]]}],"p":"$@7","v":"$8","s":"$9"},"c":"$Qa"}]]
+1:[["children",{"s":{"n":"lang","t":"d","k":"ru","s":[]},"h":131120,"c":"$Q2"}]]
+0:{"t":{"t":{"s":"","h":262224,"c":"$Q1"},"h":{"r":["$","$3","h",{"children":[null,["$","$L11",null,{"children":[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1, interactive-widget=resizes-content"}],["$","meta","2",{"name":"theme-color","content":"#b4c4ce"}],["$","meta","3",{"name":"color-scheme","content":"only light"}]]}],["$","$L13",null,{"children":[["$","div",null,{"hidden":true,"children":["$","$d",null,{"name":"Next.Metadata","children":[["$","link","0",{"rel":"icon","href":"/roadsum/icon.svg?icon.400n4r1looum0.svg","sizes":"any","type":"image/svg+xml"}],["$","$L14","1",{}]]}]}],null]}],["$","meta",null,{"name":"next-size-adjust","content":""}]]}],"p":"$@15","v":null,"s":"$9"}},"u":"$@16","b":"N1zhTus1ryI19KmoM-wrq"}
+b:E{"digest":"NEXT_REDIRECT;replace;/ru/customs-calculator;308;"}
+e:null
+16:true
+9:300
+9:C
+7:"$undefined"
+15:"$undefined"
+f:"$undefined"

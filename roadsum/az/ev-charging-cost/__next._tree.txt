@@ -1,0 +1,8 @@
+:HL["/roadsum/_next/static/chunks/36--38amopapl.css","style"]
+:HL["/roadsum/_next/static/media/1fb3fdf05568d61c-s.p.0ynrdajmke3fn.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
+:HL["/roadsum/_next/static/media/701c31b7cf9e0c9b-s.p.2iy2e6i6cj-vh.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
+:HL["/roadsum/_next/static/media/b318f9e134bc4afd-s.p.2e9pdcw_l1521.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
+3:[["children",{"s":"__PAGE__","h":160}]]
+2:[["children",{"s":"ev-charging-cost","h":64,"c":"$Q3"}]]
+1:[["children",{"s":{"n":"lang","t":"d","k":"az","s":[]},"h":131120,"c":"$Q2"}]]
+0:{"b":"N1zhTus1ryI19KmoM-wrq","t":{"t":{"s":"","h":262224,"c":"$Q1"}}}
